@@ -76,6 +76,62 @@ function partial(string $template, array $data = []): string
  */
 function render(string $template, array $data = [], array $page = []): void
 {
+    // Рендер целиком идёт в собственный буфер: если каркас активной темы бросит исключение
+    // после частичной печати, эту часть нужно выбросить до повторной отрисовки встроенной темой.
+    // Внутрифункциональный флаг защищает от рекурсии, если смена темы не помогла.
+    static $fallbackInProgress = false;
+
+    $bufferLevel = ob_get_level();
+    ob_start();
+
+    try {
+        renderPage($template, $data, $page);
+    } catch (Throwable $error) {
+        while (ob_get_level() > $bufferLevel) {
+            ob_end_clean();
+        }
+
+        $slug = '';
+        try {
+            $slug = themeActiveSlug();
+        } catch (Throwable) {
+            // База недоступна: повторная запись настройки всё равно не поможет.
+        }
+
+        logError('theme.render_failed', [
+            'theme' => $slug,
+            'template' => $template,
+            'message' => $error->getMessage(),
+        ]);
+
+        if ($slug !== '' && !$fallbackInProgress) {
+            setOption('active_theme', '');
+            $fallbackInProgress = true;
+
+            try {
+                render($template, $data, $page);
+            } finally {
+                $fallbackInProgress = false;
+            }
+
+            return;
+        }
+
+        throw $error;
+    }
+
+    /* @safe html */ echo (string) ob_get_clean();
+}
+
+/**
+ * Сборка страницы внутри буфера render(). Вынесена отдельно, чтобы откат темы ловил любое
+ * исключение — от шаблона, хука или каркаса — и перерисовывал страницу заново.
+ *
+ * @param array<string, mixed> $data
+ * @param array{title?: string, description?: string, noindex?: bool, head?: string} $page
+ */
+function renderPage(string $template, array $data = [], array $page = []): void
+{
     $content = partial($template, $data);
 
     $title = (string) ($page['title'] ?? (string) configValue('SITE_NAME', 'Сайт'));
