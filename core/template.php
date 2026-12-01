@@ -27,6 +27,39 @@ function themeRoots(): array
     return $roots;
 }
 
+/**
+ * Разрешает теме перекрыть шаблон приложения только если она явно объявила его в `templates`
+ * манифеста. Имена проверяются регуляркой: из манифеста не должно пройти ничего, кроме пар
+ * «раздел/шаблон». Кэш живёт до конца процесса, как и у других настроек темы.
+ */
+function themeAllowsTemplateOverride(string $root, string $name): bool
+{
+    static $cache = [];
+
+    if (!function_exists('themeManifestParse')) {
+        return false;
+    }
+
+    if (!array_key_exists($root, $cache)) {
+        $json = @file_get_contents(rtrim($root, '/\\') . DIRECTORY_SEPARATOR . 'theme.json');
+        $manifest = is_string($json) ? themeManifestParse($json) : ['error' => 'theme.json не читается', 'templates' => []];
+        $allowed = [];
+
+        if ($manifest['error'] === '') {
+            foreach ((array) $manifest['templates'] as $entry) {
+                $entry = (string) $entry;
+                if (preg_match('/^[a-z0-9-]+\/[a-z0-9-]+$/', $entry) === 1) {
+                    $allowed[$entry] = true;
+                }
+            }
+        }
+
+        $cache[$root] = $allowed;
+    }
+
+    return isset($cache[$root][$name]);
+}
+
 function resolveTemplate(string $template): string
 {
     // «..» и обратный слэш вырезаются: имя шаблона приходит из кода, но лишний барьер не мешает.
@@ -35,11 +68,23 @@ function resolveTemplate(string $template): string
     $root = dirname(__DIR__);
 
     $candidates = [];
+    $roots = themeRoots();
     if (count($parts) >= 2) {
+        // Обычно приложение идёт первым. Но если тема объявила шаблон в манифесте, её файл
+        // встаёт раньше — это и есть контракт полной интеграции: тема меняет вёрстку раздела,
+        // не трогая код приложения. Без объявления приоритет остаётся прежним.
+        foreach ($roots as $theme) {
+            if (themeAllowsTemplateOverride($theme, $name)) {
+                $candidates[] = rtrim($theme, '/') . '/templates/' . $name . '.php';
+            }
+        }
         $candidates[] = $root . '/apps/' . $parts[0] . '/templates/' . implode('/', array_slice($parts, 1)) . '.php';
     }
-    foreach (themeRoots() as $theme) {
-        $candidates[] = rtrim($theme, '/') . '/' . $name . '.php';
+    foreach ($roots as $theme) {
+        $candidate = rtrim($theme, '/') . '/' . $name . '.php';
+        if (!in_array($candidate, $candidates, true)) {
+            $candidates[] = $candidate;
+        }
     }
     $candidates[] = $root . '/core/templates/' . $name . '.php';
 
