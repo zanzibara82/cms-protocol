@@ -93,6 +93,8 @@ final class ThemesAdminTest extends TestCase
         self::assertStringContainsString('Встроенная тема', $screen['body'], 'встроенная тема всегда в каталоге');
         self::assertStringContainsString('Школа', $screen['body'], 'установленная тема из themes/school');
         self::assertStringContainsString('1.0.0', $screen['body'], 'версия из манифеста');
+        self::assertStringContainsString('data:image/png;base64,', $screen['body'], 'скриншот из каталога темы');
+        self::assertStringContainsString('alt="Скриншот темы Школа"', $screen['body'], 'подпись скриншота');
         self::assertStringContainsString('noindex, nofollow', $screen['body'], 'приватный экран закрыт от поиска');
         self::assertStringContainsString('href="/admin/settings"', $screen['body'], 'вкладка настроек в каркасе админки');
     }

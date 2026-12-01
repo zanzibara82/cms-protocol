@@ -6,7 +6,7 @@
   "author": "NovaCMS",
   "license": "proprietary",
   "cms": ">=2.3.0",
-  "preview": "",
+  "preview": "preview.png",
   "colors": {
     "paper": "#fdf6ec",
     "ink": "#2b2118",

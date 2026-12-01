@@ -174,6 +174,86 @@ function themeRegistryRead(string $root): array
     return ['themes' => $themes, 'broken' => $broken, 'error' => ''];
 }
 
+/**
+ * Скриншот темы для карточки реестра: маленький файл из каталога темы, отданный data URI.
+ *
+ * Путь из манифеста не используется как путь напрямую: разрешается только имя файла без
+ * каталогов, один из четырёх типов картинки и размер до 512 КБ. Это удерживает чтение внутри
+ * каталога темы и не требует отдельного публичного маршрута — CSP разрешает data: для картинок.
+ * Отсутствующий или негодный файл означает «скриншота нет», а не испорченную тему.
+ *
+ * @param array<string, mixed> $theme
+ */
+function themePreviewSrc(array $theme): string
+{
+    $name = trim((string) ($theme['preview'] ?? ''));
+
+    if ($name === '' || $name !== basename($name)) {
+        return '';
+    }
+
+    $extension = strtolower((string) pathinfo($name, PATHINFO_EXTENSION));
+    $mime = match ($extension) {
+        'png' => 'image/png',
+        'jpg', 'jpeg' => 'image/jpeg',
+        'webp' => 'image/webp',
+        default => '',
+    };
+
+    if ($mime === '') {
+        return '';
+    }
+
+    $path = rtrim((string) ($theme['path'] ?? ''), '/\\') . DIRECTORY_SEPARATOR . $name;
+
+    if (!is_file($path) || filesize($path) > 524288) {
+        return '';
+    }
+
+    $bytes = @file_get_contents($path);
+
+    if (!is_string($bytes) || $bytes === '') {
+        return '';
+    }
+
+    return 'data:' . $mime . ';base64,' . base64_encode($bytes);
+}
+
+/**
+ * Дополнительный каркас активной темы для выбранного макета страницы.
+ *
+ * Тема объявляет имена в `layouts` манифеста и кладёт файлы `layout-<имя>.php` рядом с основным
+ * `layout.php`. Имя берётся только из whitelist макетов ядра и проверяется регуляркой, поэтому
+ * из манифеста или формы нельзя подсунуть путь. Нет объявления, файла или активной темы — пустая
+ * строка, и render() берёт обычный каркас по иерархии шаблонов.
+ */
+function themeLayoutFile(string $layout): string
+{
+    $root = themeActiveRoot();
+    if ($root === '') {
+        return '';
+    }
+
+    $name = pageLayoutPlan($layout)['layout'];
+    if (preg_match('/^[a-z0-9-]+$/', $name) !== 1) {
+        return '';
+    }
+
+    $json = @file_get_contents($root . DIRECTORY_SEPARATOR . 'theme.json');
+    if (!is_string($json)) {
+        return '';
+    }
+
+    $manifest = themeManifestParse($json);
+    if ($manifest['error'] !== '' || !in_array($name, $manifest['layouts'], true)) {
+        return '';
+    }
+
+    $file = $root . DIRECTORY_SEPARATOR . 'layout-' . $name . '.php';
+
+    return is_file($file) ? $file : '';
+}
+
 // Активная тема хранится настройкой, а не файлом: смена темы — одна запись в базе, поэтому
 // откат после неудачной активации не требует правки файлов на сервере.
 function themeActiveSlug(): string

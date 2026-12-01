@@ -53,6 +53,9 @@ $shell = match (true) {
     <?= $head /* @safe html */ ?>
 </head>
 <body class="min-h-screen bg-paper text-ink antialiased">
+<?php if (($themeLayoutVariant ?? '') === 'landing'): ?>
+    <div class="h-1 w-full bg-accent" data-theme-layout="landing"></div>
+<?php endif; ?>
 <a class="sr-only focus:not-sr-only focus:bg-white focus:px-4" href="#main">К содержимому</a>
 <?php if ($showHeader): ?>
     <?= partial('partials/header') /* @safe html */ ?>

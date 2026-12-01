@@ -44,7 +44,9 @@ foreach ($themes as $theme) {
     $version = (string) ($theme['version'] ?? '');
     $description = (string) ($theme['description'] ?? '');
     $author = (string) ($theme['author'] ?? '');
-    $preview = (string) ($theme['preview'] ?? '');
+    // Скриншот собирается из файла каталога темы: в манифесте лежит только имя файла, а путь
+    // проверяется ядром — в админку не попадает ни путь извне, ни чужой тип файла.
+    $preview = themePreviewSrc($theme);
     $isActive = $active === $slug;
 
     $state = $isActive
@@ -65,7 +67,6 @@ foreach ($themes as $theme) {
 
     $previewHtml = '';
     if ($preview !== '') {
-        // Скриншот темы — обычная картинка из её каталога: путь задаёт манифест, значение экранируется.
         $previewHtml = '<img class="mb-3 h-24 w-full rounded-lg border border-ink/10 object-cover" src="' . e($preview) . '" alt="Скриншот темы ' . e($name) . '" loading="lazy">';
     }
 

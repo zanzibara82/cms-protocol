@@ -150,7 +150,11 @@ function render(string $template, array $data = [], array $page = []): void
     // получают его даром.
     $layout = (string) ($page['layout'] ?? PAGE_LAYOUT_DEFAULT);
 
-    require resolveTemplate('layout');
+    // Тема может прислать свой каркас под конкретный макет (layout-<имя>.php). Файл проверен
+    // ядром по whitelist манифеста, поэтому это дополнение, а не путь из пользовательского ввода.
+    $layoutFile = themeLayoutFile($layout);
+
+    require $layoutFile !== '' ? $layoutFile : resolveTemplate('layout');
 }
 
 // Страницы отказа задают статус и заголовки в respond(), поэтому им нужна собранная строка, а не

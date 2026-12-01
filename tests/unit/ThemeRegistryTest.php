@@ -130,4 +130,29 @@ final class ThemeRegistryTest extends TestCase
         @rmdir($root . '/bare');
         @rmdir($root);
     }
+
+    public function testСкриншотТемыБерётсяТолькоИзЕеКаталога(): void
+    {
+        $root = sys_get_temp_dir() . '/cms-themes-preview-' . bin2hex(random_bytes(4));
+        mkdir($root, 0777, true);
+        // Один пиксель PNG: картинка нужна только для проверки сборки data URI, а не для вида.
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==', true);
+        self::assertIsString($png);
+        file_put_contents($root . '/preview.png', $png);
+
+        $theme = ['path' => $root, 'preview' => 'preview.png'];
+        $src = themePreviewSrc($theme);
+
+        self::assertStringStartsWith('data:image/png;base64,', $src);
+        self::assertSame(base64_encode($png), substr($src, strlen('data:image/png;base64,')));
+
+        // Путь из манифеста не может выйти за каталог темы и не меняет тип файла.
+        self::assertSame('', themePreviewSrc(['path' => $root, 'preview' => '../preview.png']));
+        self::assertSame('', themePreviewSrc(['path' => $root, 'preview' => 'preview.gif']));
+        self::assertSame('', themePreviewSrc(['path' => $root, 'preview' => 'net-takogo.png']));
+        self::assertSame('', themePreviewSrc(['path' => $root, 'preview' => '']));
+
+        @unlink($root . '/preview.png');
+        @rmdir($root);
+    }
 }
