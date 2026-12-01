@@ -21,6 +21,13 @@ $top = $plan['top'];
 // иначе шапка обрастала бы пустой рамкой на свежем сайте.
 $topline = function_exists('siteSettingValue') ? siteSettingValue('footer_copyright') : '';
 
+// Элементы полосы включаются на /admin/settings, но показываются только если соответствующий
+// раздел установлен: поиск читает /news, корзина ведёт в /shop/cart.
+$showSearch = function_exists('siteSettingValue') && siteSettingValue('header_search') === '1'
+    && function_exists('isAppActive') && isAppActive('news');
+$showCart = function_exists('siteSettingValue') && siteSettingValue('header_cart') === '1'
+    && function_exists('isAppActive') && isAppActive('commerce');
+
 // Строка шапки: состав и раскладка зависят от варианта, но собирается всё через партиалы.
 // Прямые переменные с разметкой здесь не печатаются — страж экранирования разрешает под
 // пометкой только агрегаторы и вызовы partial().
@@ -34,6 +41,12 @@ $rowClass = 'mx-auto flex w-full max-w-5xl flex-wrap items-center gap-3 px-4 py-
     <?php endif; ?>
     <div class="<?= e($rowClass) ?>">
         <?= partial('partials/header-brand', ['logo' => $headerLogo, 'text' => $headerText]) /* @safe html */ ?>
+        <?php if ($showSearch): ?>
+            <div class="w-full sm:w-auto sm:flex-1"><?= partial('partials/header-search') /* @safe html */ ?></div>
+        <?php endif; ?>
+        <?php if ($showCart): ?>
+            <?= partial('partials/header-cart') /* @safe html */ ?>
+        <?php endif; ?>
         <?php if ($centered): ?>
             <?= partial('partials/header-account', ['centered' => true]) /* @safe html */ ?>
             <?php if ($menu): ?>

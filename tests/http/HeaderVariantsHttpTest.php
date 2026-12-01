@@ -24,6 +24,10 @@ final class HeaderVariantsHttpTest extends TestCase
         TestDb::reset();
         TestDb::clearTable('user');
         TestDb::seedUser(self::ADMIN_EMAIL, self::ADMIN_PASSWORD, 'admin');
+        // Элементы полосы показываются только при установленных разделах: поиск читает /news,
+        // корзина ведёт в /shop/cart. Без установки приложений тест проверял бы скрытое состояние.
+        installApp('news');
+        installApp('commerce');
 
         Kernel::start();
     }
@@ -38,6 +42,8 @@ final class HeaderVariantsHttpTest extends TestCase
         Kernel::freshCookies();
         deleteOption('header_variant');
         deleteOption('footer_variant');
+        deleteOption('header_search');
+        deleteOption('header_cart');
         optionsReset();
     }
 
@@ -45,6 +51,8 @@ final class HeaderVariantsHttpTest extends TestCase
     {
         deleteOption('header_variant');
         deleteOption('footer_variant');
+        deleteOption('header_search');
+        deleteOption('header_cart');
         optionsReset();
     }
 
@@ -100,7 +108,38 @@ final class HeaderVariantsHttpTest extends TestCase
         self::assertSame(200, $page['status']);
         self::assertStringContainsString('name="header_variant"', $page['body']);
         self::assertStringContainsString('name="footer_variant"', $page['body']);
+        self::assertStringContainsString('name="header_search"', $page['body']);
+        self::assertStringContainsString('name="header_cart"', $page['body']);
         self::assertStringContainsString('Минималистичная', $page['body']);
+    }
+
+    public function testЭлементыПолосыВключаютсяИПоказываютсяНаСайте(): void
+    {
+        $this->login();
+        $saved = Kernel::post('/admin/settings', $this->settingsBody([
+            'header_search' => '1',
+            'header_cart' => '1',
+        ]));
+
+        self::assertSame(302, $saved['status']);
+        self::assertSame('1', getOption('header_search'));
+        self::assertSame('1', getOption('header_cart'));
+        optionsReset();
+
+        $page = Kernel::get('/');
+        self::assertSame(200, $page['status']);
+        self::assertStringContainsString('action="/news"', $page['body'], 'форма поиска в шапке');
+        self::assertStringContainsString('name="q"', $page['body'], 'поле поиска');
+        self::assertStringContainsString('href="/shop/cart"', $page['body'], 'ссылка на корзину');
+    }
+
+    public function testПоУмолчаниюВШапкеНетПоискаИКорзины(): void
+    {
+        $page = Kernel::get('/');
+
+        self::assertSame(200, $page['status']);
+        self::assertStringNotContainsString('action="/news"', $page['body']);
+        self::assertStringNotContainsString('href="/shop/cart"', $page['body']);
     }
 
     /** @param array<string, string> $overrides

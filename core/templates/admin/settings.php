@@ -65,6 +65,8 @@ $header = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-
     . $selectField('header_variant', 'Вид шапки', 'Минималистичная оставляет знак сайта и вход: пункты меню остаются в подвале.', headerVariantOptions())
     . $logoField('header_logo', 'header_logo_file', 'Логотип шапки')
     . $textField('header_text', 'Текст шапки', 'Печатается рядом с логотипом. Пусто — только знак сайта.')
+    . adminCheckbox('header_search', 'Поиск по материалам в шапке', '1', ($values['header_search'] ?? '') === '1')
+    . adminCheckbox('header_cart', 'Ссылка на корзину в шапке', '1', ($values['header_cart'] ?? '') === '1')
     . '</section>';
 
 $footer = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-4">'

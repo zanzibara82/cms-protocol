@@ -214,6 +214,8 @@ bash scripts/css       # пересборка public/assets/app.css из src-css
 npm run responsive     # проверка адаптивности 360…1440 в headless Chrome
 ```
 
+Состав и приёмка релиза 2.4 (темы, макеты, оформление, шаблоны и паттерны) — `docs/RELEASE_2_4.md`.
+
 ## Установка на виртуальный хостинг
 
 Пошаговая инструкция с готовой выкладкой: `docs/deploy-virtual-hosting/index.html`, короткий
