@@ -7,7 +7,7 @@ if [[ "${1:-}" == "--prod" || "${1:-}" == "--dev" ]]; then
   exit 1
 fi
 
-docker compose -f docker-compose.dev.yml exec -T db \
+docker compose -f docker-compose.dev.yml exec -T -e MYSQL_PWD="${CMS_DB_PASS:-root}" db \
   mysql -uroot -e "DROP DATABASE IF EXISTS cms_test; CREATE DATABASE cms_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
 echo 'cms_test пересоздана.'

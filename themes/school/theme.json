@@ -13,5 +13,6 @@
     "accent": "#b45309"
   },
   "layouts": ["default", "landing", "full-width"],
-  "templates": ["news/feed"]
+  "templates": ["news/feed"],
+  "supports": ["sidebar", "preview", "app-templates", "custom-layouts"]
 }

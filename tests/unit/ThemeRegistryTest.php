@@ -131,6 +131,20 @@ final class ThemeRegistryTest extends TestCase
         @rmdir($root);
     }
 
+    public function testМанифестПринимаетТолькоИзвестныеВозможности(): void
+    {
+        $manifest = themeManifestParse((string) json_encode([
+            'slug' => 'school',
+            'name' => 'Школа',
+            'version' => '1.0.0',
+            'supports' => ['sidebar', 'preview', 'unknown-feature', '../side-bar'],
+        ], JSON_THROW_ON_ERROR));
+
+        self::assertSame('', $manifest['error']);
+        self::assertSame(['sidebar', 'preview'], $manifest['supports']);
+        self::assertContains('sidebar', THEME_SUPPORTED_FEATURES);
+    }
+
     public function testСкриншотТемыБерётсяТолькоИзЕеКаталога(): void
     {
         $root = sys_get_temp_dir() . '/cms-themes-preview-' . bin2hex(random_bytes(4));

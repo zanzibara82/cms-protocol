@@ -20,7 +20,10 @@ function themesRoot(): string
 // Разбор манифеста темы. Возвращает массив с ключом `error`: пустая строка — манифест годен.
 // Ошибка возвращается значением, а не исключением: испорченный манифест одной темы не должен
 // ронять каталог целиком — остальные темы остаются доступны, а причина видна администратору.
-/** @return array{error: string, slug: string, name: string, version: string, description: string, author: string, license: string, preview: string, colors: array<string, string>, layouts: list<string>, templates: list<string>} */
+/** @var list<string> */
+const THEME_SUPPORTED_FEATURES = ['sidebar', 'preview', 'app-templates', 'custom-layouts'];
+
+/** @return array{error: string, slug: string, name: string, version: string, description: string, author: string, license: string, preview: string, colors: array<string, string>, layouts: list<string>, templates: list<string>, supports: list<string>} */
 function themeManifestParse(string $json): array
 {
     $empty = [
@@ -35,6 +38,7 @@ function themeManifestParse(string $json): array
         'colors' => [],
         'layouts' => [],
         'templates' => [],
+        'supports' => [],
     ];
 
     try {
@@ -98,6 +102,17 @@ function themeManifestParse(string $json): array
         }
     }
 
+    // Supports — объявленные темой возможности. Неизвестные имена отбрасываются: манифест не
+    // должен включать функцию, о которой ядро ничего не знает.
+    $supports = [];
+    if (is_array($decoded['supports'] ?? null)) {
+        foreach ($decoded['supports'] as $feature) {
+            if (is_string($feature) && in_array($feature, THEME_SUPPORTED_FEATURES, true)) {
+                $supports[] = $feature;
+            }
+        }
+    }
+
     return [
         'error' => '',
         'slug' => $slug,
@@ -110,6 +125,7 @@ function themeManifestParse(string $json): array
         'colors' => $colors,
         'layouts' => $layouts,
         'templates' => $templates,
+        'supports' => $supports,
     ];
 }
 
@@ -291,6 +307,33 @@ function themeActiveRoot(): string
     }
 
     return $dir;
+}
+
+/**
+ * Проверка объявленной возможности темы. Встроенная тема поддерживает все функции ядра:
+ * у неё нет манифеста, и старые сайты обязаны выглядеть как раньше. Установленная тема обязана
+ * объявить функцию в `supports`, иначе ядро не печатает соответствующую часть разметки.
+ */
+function themeSupports(string $feature): bool
+{
+    if (!in_array($feature, THEME_SUPPORTED_FEATURES, true)) {
+        return false;
+    }
+
+    $slug = themeActiveSlug();
+    if ($slug === '') {
+        return true;
+    }
+
+    static $cache = [];
+    if (!array_key_exists($slug, $cache)) {
+        $file = themesRoot() . DIRECTORY_SEPARATOR . $slug . DIRECTORY_SEPARATOR . 'theme.json';
+        $json = @file_get_contents($file);
+        $manifest = is_string($json) ? themeManifestParse($json) : ['error' => 'theme.json не читается', 'supports' => []];
+        $cache[$slug] = $manifest['error'] === '' ? (array) $manifest['supports'] : [];
+    }
+
+    return in_array($feature, (array) $cache[$slug], true);
 }
 
 // Активация: тема должна быть в реестре и иметь каркас. Возвращает результат значением —

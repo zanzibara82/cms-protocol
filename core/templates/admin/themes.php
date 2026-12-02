@@ -57,6 +57,10 @@ foreach ($themes as $theme) {
     if ($author !== '') {
         $meta .= ' · ' . e($author);
     }
+    $supports = array_map(static fn (mixed $item): string => e((string) $item), (array) ($theme['supports'] ?? []));
+    if ($supports !== []) {
+        $meta .= ' · поддерживает: ' . implode(', ', $supports);
+    }
 
     $action = $isActive
         ? ''

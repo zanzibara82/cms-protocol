@@ -25,7 +25,8 @@ $plan = pageLayoutPlan($layout ?? PAGE_LAYOUT_DEFAULT);
 $showHeader = $chrome && $plan['header'];
 $showFooter = $chrome && $plan['footer'];
 $sidebar = $plan['sidebar'];
-$hasSidebar = $sidebar !== 'none';
+// Тема объявляет поддержку сайдбара в supports; без неё ядро не печатает пустую панель.
+$hasSidebar = $sidebar !== 'none' && themeSupports('sidebar');
 $shell = match (true) {
     $plan['blank'] => 'w-full',
     $hasSidebar => 'mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[16rem_minmax(0,1fr)]',

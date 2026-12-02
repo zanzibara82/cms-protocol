@@ -19,7 +19,9 @@ $plan = pageLayoutPlan($layout ?? PAGE_LAYOUT_DEFAULT);
 $showHeader = $chrome && $plan['header'];
 $showFooter = $chrome && $plan['footer'];
 $sidebar = $plan['sidebar'];
-$hasSidebar = $sidebar !== 'none';
+// Боковая панель печатается только если тема объявила поддержку: у темы без partials/sidebar
+// пустой aside был бы дырой в вёрстке. Встроенная тема поддерживает её всегда.
+$hasSidebar = $sidebar !== 'none' && (!function_exists('themeSupports') || themeSupports('sidebar'));
 
 // Сетка и контейнер каркаса. Классы живут здесь, в теме, а не в ядре: сборка стилей читает
 // только каталоги разметки, и класс, написанный в core/, не попал бы в артефакт.
