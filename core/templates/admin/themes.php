@@ -110,10 +110,8 @@ $help = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
 
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);
 
-// Обмен оформлением: выгрузка файла и ввоз файла. Формат JSON, а не ZIP: распаковка чужого
-// архива — это Zip Slip, символические ссылки и права файлов, а перенос палитры файлов не
-// требует. Пользовательский PHP в файл не входит: тема — код на сервере, и ввозить код через
-// форму нельзя.
+// Обмен оформлением: выгрузка файла и ввоз файла. Формат JSON: перенос палитры файлов не требует
+// распаковки. Установка темы из ZIP живёт отдельной формой с собственными проверками архива.
 $transfer = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<h2 class="text-base font-semibold">Обмен оформлением</h2>'
     . '<p class="mt-1 text-sm text-ink/70">Файл несёт манифест, палитру и размеры шрифтов — то, '
@@ -142,4 +140,24 @@ $transfer = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '</form>'
     . '</div></section>';
 
-/* @safe html */ echo adminShell('Темы', $alert . $brokenHtml . $empty . '<div class="grid gap-3 sm:grid-cols-2">' . $cards . '</div>' . $transfer . $help, $notice);
+$installZip = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
+    . '<h2 class="text-base font-semibold">Установка темы из архива</h2>'
+    . '<p class="mt-1 text-sm text-ink/70">Архив с одним каталогом темы: <code>theme.json</code>, '
+    . '<code>layout.php</code> и необязательные файлы разметки. Пути, символические ссылки, '
+    . 'чужые типы и размер больше 5 МБ отклоняются. Успешная установка не включает тему — её нужно '
+    . 'активировать отдельно.</p>'
+    . '<form class="mt-3 max-w-md space-y-3" method="post" action="/admin/themes" enctype="multipart/form-data">' . csrfField()
+    . '<input type="hidden" name="op" value="install-zip">'
+    . partial('partials/file-picker', [
+        'name' => '',
+        'fileKey' => 'theme_zip',
+        'label' => 'Архив ZIP',
+        'hint' => 'Один каталог темы внутри архива, до 5 МБ.',
+        'accept' => '.zip,application/zip',
+        'buttonTitle' => 'Выбрать архив темы',
+        'required' => true,
+    ])
+    . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 text-sm font-medium text-cream hover:opacity-90" type="submit">Установить тему</button>'
+    . '</form></section>';
+
+/* @safe html */ echo adminShell('Темы', $alert . $brokenHtml . $empty . '<div class="grid gap-3 sm:grid-cols-2">' . $cards . '</div>' . $transfer . $installZip . $help, $notice);

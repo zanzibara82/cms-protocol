@@ -1277,6 +1277,32 @@ function coreAdminThemesAction(array $params = []): void
         return;
     }
 
+    // Установка из ZIP: отдельная проверка архива и запись в themes/. Успех не активирует тему —
+    // человек видит её в реестре и решает сам, что подключить.
+    if ($op === 'install-zip') {
+        $file = uploadedFile('theme_zip');
+
+        if ($file === null) {
+            finishAppAction(['ok' => false, 'error' => 'Архив не выбран.'], '/admin/themes', '');
+
+            return;
+        }
+
+        $result = themeInstallZip($file);
+
+        if (($result['ok'] ?? false) === true) {
+            auditLog('theme.zip_install', 'theme', (string) $result['slug'], [], 'Установлена тема ' . (string) $result['slug']);
+            // Ключ уведомления — литерал в вызове: страж считывает аргументы, а не вычисления.
+            finishAppAction($result, '/admin/themes', 'theme_installed');
+
+            return;
+        }
+
+        finishAppAction($result, '/admin/themes', '');
+
+        return;
+    }
+
     if ($op === 'deactivate') {
         $result = themeDeactivate();
         auditLog('theme.deactivate', 'theme', '', [], 'Возврат к встроенной теме');
