@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 /** @var list<array<string, mixed>> $sections */
+/** @var array<string, string> $seo */
 
 // Главная собирается секциями (page_id = ''); без секций остаётся прежняя заглушка: пустая зона
 // не ломает установку и демо-стенд. region('home') стоит в конце в обоих ветках: news-блоки
@@ -10,7 +11,7 @@ declare(strict_types=1);
 if ($sections === []) {
     ?>
 <section class="py-8">
-    <h1 class="text-3xl font-bold"><?= e((string) configValue('SITE_NAME', 'Школа')) ?></h1>
+    <h1 class="text-3xl font-bold"><?= e(pageSeoH1($seo ?? [], (string) configValue('SITE_NAME', 'Школа'))) ?></h1>
     <p class="mt-3 max-w-2xl text-ink/70">
         Сайт собирается на собственной CMS: ядро отвечает за маршруты, доступ и обновления, а разделы живут
         в приложениях.

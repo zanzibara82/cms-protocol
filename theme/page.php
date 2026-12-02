@@ -5,6 +5,7 @@ declare(strict_types=1);
 /** @var list<array<string, mixed>> $sections */
 /** @var array<string, mixed> $page */
 /** @var bool $preview */
+/** @var array<string, string> $seo */
 
 // Секции собираются сборкой страницы: известные виды — шаблоны ядра, чужие — вклады приложений.
 // Содержание печатается сборкой последним из видов: ему нужен список напечатавшихся мест.
@@ -23,7 +24,7 @@ $content = pagesSectionsHtml($sections);
         <?php if ($preview): ?>
             <p class="text-sm font-semibold uppercase tracking-wide text-ink/60">Предпросмотр</p>
         <?php endif; ?>
-        <h1 class="text-2xl font-bold sm:text-3xl"><?= e((string) $page['title']) ?></h1>
+        <h1 class="text-2xl font-bold sm:text-3xl"><?= e(pageSeoH1($seo ?? [], (string) $page['title'])) ?></h1>
         <p class="mt-3 max-w-2xl text-ink/70">На этой странице пока нет блоков.</p>
     </div>
 </section>

@@ -7,11 +7,20 @@ declare(strict_types=1);
 /** @var string $alertReason */
 /** @var list<array{kind: string, name: string}> $kinds */
 /** @var list<array<string, mixed>> $sections */
+/** @var array<string, string> $pageSeo */
 /** @var array{label: string, updated_at: string, section: array<string, mixed>}|null $clipboard */
 /** @var int $editorialVersion */
 
 // Блоки главной: секции живут с page_id = '' и рисуются на «/» без строки страницы.
 $sectionsCard = partial('admin/pages-sections', ['sections' => $sections, 'target' => '/admin/pages/home', 'kinds' => $kinds, 'version' => $editorialVersion]);
+
+$seoForm = partial('admin/page-seo', [
+    'seo' => $pageSeo,
+    'target' => '/admin/pages/home',
+    'version' => $editorialVersion,
+    'pageTitle' => (string) configValue('SITE_NAME', 'Школа'),
+    'pageDescription' => 'Новости, курсы и объявления школы английского языка.',
+]);
 
 $clipboardCard = '';
 
@@ -34,4 +43,4 @@ if ($clipboard !== null) {
 
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);
 
-/* @safe html */ echo adminShell('Блоки главной', $alert . $clipboardCard . $sectionsCard, $notice);
+/* @safe html */ echo adminShell('Блоки главной', $alert . $seoForm . $clipboardCard . $sectionsCard, $notice);

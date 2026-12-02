@@ -13,6 +13,7 @@ declare(strict_types=1);
 /** @var list<array{id: string, created_at: string, expires_at: string, revoked_at: string}> $previewTokens */
 /** @var int $editorialVersion */
 /** @var bool $editorialCanEdit */
+/** @var array<string, string> $pageSeo */
 
 // Редактор страницы: поля страницы (адрес, статус, noindex) и секции под ними. Удаление —
 // отдельная форма: формы не вкладываются друг в друга.
@@ -83,6 +84,14 @@ $pageForm = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<span class="mt-1.5 block text-ink/60">Макет меняет только обвязку: блоки, адрес и SEO остаются прежними.</span></label>'
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">Сохранить страницу</button>'
     . '</form></section>';
+
+$seoForm = partial('admin/page-seo', [
+    'seo' => $pageSeo,
+    'target' => $target,
+    'version' => $editorialVersion,
+    'pageTitle' => (string) $page['title'],
+    'pageDescription' => (string) $page['description'],
+]);
 
 $deleteForm = '<section class="rounded-lg border border-bad/30 bg-white p-4">'
     . '<form class="flex flex-wrap items-center justify-between gap-3" method="post" action="' . e($target) . '">' . csrfField()
@@ -171,4 +180,4 @@ $sectionsCard = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
 
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);
 
-/* @safe html */ echo adminShell('Страница «' . (string) $page['title'] . '»', $alert . $editorialPanel . $pageForm . $previewSection . $clipboardSection . $sectionsCard . $deleteForm, $notice);
+/* @safe html */ echo adminShell('Страница «' . (string) $page['title'] . '»', $alert . $editorialPanel . $pageForm . $seoForm . $previewSection . $clipboardSection . $sectionsCard . $deleteForm, $notice);

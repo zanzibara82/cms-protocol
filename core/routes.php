@@ -114,7 +114,14 @@ function registerCoreRoutes(): void
 /** @param array<string, string> $params */
 function coreHome(array $params = []): void
 {
-    render('home', ['sections' => homeSections(true)], [
+    $seo = pageSeoByPageId(PAGES_HOME_ID);
+
+    render('home', [
+        'sections' => homeSections(true),
+        'seo' => $seo,
+        'page_seo' => $seo,
+        'page_path' => '/',
+    ], [
         'title' => (string) configValue('SITE_NAME', 'Школа'),
         'description' => 'Новости, курсы и объявления школы английского языка.',
     ]);
@@ -165,10 +172,15 @@ function corePage(array $params = []): void
         notFound();
     }
 
+    $seo = pageSeoByPageId((string) $page['id']);
+
     render('page', [
         'sections' => pageSections((string) $page['id'], true),
         'page' => $page,
         'preview' => !$published,
+        'seo' => $seo,
+        'page_seo' => $seo,
+        'page_path' => '/' . (string) $page['slug'],
     ], [
         'title' => (string) $page['title'],
         'description' => (string) $page['description'],
@@ -707,6 +719,8 @@ function coreAdminPageScreen(string $pageId): void
         'previewTokens' => [],
         'editorialVersion' => $editorialVersion,
         'editorialCanEdit' => editorialCan('edit', is_array($editor) ? $editor : null),
+        // SEO-вкладка: строка есть и у главной (page_id = '').
+        'pageSeo' => pageSeoByPageId($pageId),
     ];
 
     if ($page === null) {
@@ -876,6 +890,61 @@ function coreAdminPagesAction(array $params = []): void
         'expected_version' => postInt('expected_version'),
         'idempotency_key' => postString('idempotency_key'),
     ];
+
+    // SEO-вкладка: значения добавляются в отдельную строку, но проходят ту же проверку версии.
+    if ($op === 'save-page-seo') {
+        $seoPage = $pageId === PAGES_HOME_ID ? null : pageById($pageId);
+        $seoValues = [
+            'seo_title' => postString('seo_title'),
+            'h1' => postString('seo_h1'),
+            'seo_description' => postString('seo_description'),
+            'canonical' => postString('seo_canonical'),
+            'og_title' => postString('og_title'),
+            'og_description' => postString('og_description'),
+            'og_image' => postString('og_image'),
+            'seo_index' => postString('seo_index'),
+            'seo_follow' => postString('seo_follow'),
+            'schema_mode' => postString('seo_schema'),
+        ];
+
+        $ogFile = uploadedFile('og_image_file');
+        $ogHref = '';
+        if ($ogFile !== null) {
+            $stored = pageImageStore($ogFile);
+            if (($stored['ok'] ?? false) !== true) {
+                finishAppAction(['ok' => false, 'error' => (string) ($stored['error'] ?? '')], $to, '');
+
+                return;
+            }
+            $ogHref = (string) $stored['href'];
+            $seoValues['og_image'] = $ogHref;
+        }
+
+        $checked = pageSeoValidate($seoValues, $seoPage !== null && (int) $seoPage['noindex'] === 1);
+        if (!$checked['ok']) {
+            if ($ogHref !== '') {
+                pageImageDelete($ogHref);
+            }
+            finishAppAction($checked, $to, '');
+
+            return;
+        }
+
+        $saved = pageSeoSave($pageId, $checked['values'], nowUtc(), $revisionMeta);
+        if (($saved['ok'] ?? false) !== true) {
+            if ($ogHref !== '') {
+                pageImageDelete($ogHref);
+            }
+            finishAppAction($saved, $to, '');
+
+            return;
+        }
+
+        auditLog('page.seo_saved', 'page', $pageId, [], 'Сохранено SEO страницы');
+        finishAppAction(['ok' => true, 'error' => ''], $to, 'page_saved');
+
+        return;
+    }
 
     $result = match ($op) {
         'save-page' => updatePage($pageId, pagesPageValuesFromPost(), nowUtc(), $revisionMeta),

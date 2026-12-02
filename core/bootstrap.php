@@ -103,6 +103,9 @@ require_once __DIR__ . '/maintenance.php';
 // Seo-слой строит адреса из конфигурации сборки: absoluteUrl читает configValue из config-loader.php,
 // поэтому подключается после него и раньше своих потребителей — маршрутов /sitemap.xml и /robots.txt.
 require_once __DIR__ . '/seo.php';
+// SEO-вкладка страниц: читает tbl_page_seo и подключается к page_meta после SEO-приложения.
+require_once __DIR__ . '/page-seo.php';
+addFilter('page_meta', 'pageSeoPageMeta', 20);
 // Каркас админки подключается последним: его функции зовут appManifests(), isAppActive() и getOption(),
 // а сами экраны админки их только вызывают. В установщике этот каркас не нужен, но лишний require
 // безопасен — public/setup.php ничего из него не печатает.
