@@ -150,7 +150,13 @@ function render(string $template, array $data = [], array $page = []): void
         ]);
 
         if ($slug !== '' && !$fallbackInProgress) {
-            setOption('active_theme', '');
+            try {
+                setOption('active_theme', '');
+            } catch (Throwable $fallbackError) {
+                // Запись настройки тоже упала: скрывать исходную причину отказа нельзя.
+                logError('theme.fallback_failed', ['message' => $fallbackError->getMessage()]);
+                throw $error;
+            }
             $fallbackInProgress = true;
 
             try {

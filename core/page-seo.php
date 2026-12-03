@@ -295,6 +295,11 @@ function pageSeoPageMeta(array $meta, string $template, array $data): array
     if (str_contains($head, 'property="og:title"')) {
         $tags = (string) preg_replace('/<meta property="og:[^>]*>/', '', $tags);
     }
+    // Разметку мог уже добавить раздел SEO или блок «Вопросы и ответы»: второй JSON-LD
+    // с тем же типом только мешает поисковику.
+    if (str_contains($head, 'application/ld+json')) {
+        $tags = (string) preg_replace('/<script type="application\/ld\+json">.*?<\/script>/s', '', $tags);
+    }
     if ($tags !== '') {
         $meta['head'] = $head . $tags;
     }

@@ -1483,6 +1483,7 @@ function coreAdminTemplates(array $params = []): void
         'categories' => TEMPLATE_LIBRARY_CATEGORIES,
         'category' => $category,
         'pages' => templateLibraryPageOptions(),
+        'studioTemplates' => templateStudioAll(),
     ], ['title' => 'Библиотека шаблонов — админка', 'noindex' => true]);
 }
 
@@ -1537,6 +1538,70 @@ function coreAdminTemplatesAction(array $params = []): void
     csrfCheck();
 
     $op = postString('op');
+
+    // Template Studio: свои шаблоны собираются из блоков существующей страницы. Создание и
+    // удаление меняют каталог разделов — только администратор; применение — право конструктора.
+    if ($op === 'studio-save' || $op === 'studio-delete') {
+        if (!roleGrantsManage(currentUser())) {
+            finishAppAction(['ok' => false, 'error' => 'Управлять шаблонами Studio может только администратор.'], '/admin/templates', '');
+
+            return;
+        }
+
+        if ($op === 'studio-save') {
+            $sourceId = postString('source_page');
+            $rows = pageSections($sourceId);
+            $sections = array_map(static fn (array $row): array => templateStudioSectionValues($row), $rows);
+
+            $saved = templateStudioSave(null, [
+                'title' => postString('studio_title'),
+                'slug' => postString('studio_slug'),
+                'description' => postString('studio_description'),
+                'layout' => postString('studio_layout'),
+                'sections' => $sections,
+            ]);
+
+            if (($saved['ok'] ?? false) === true) {
+                auditLog('studio.save', 'template', (string) $saved['id'], [], 'Создан шаблон Studio');
+                finishAppAction(['ok' => true, 'error' => ''], '/admin/templates', 'studio_saved');
+
+                return;
+            }
+
+            finishAppAction($saved, '/admin/templates', '');
+
+            return;
+        }
+
+        $deleted = templateStudioDelete(postString('studio_id'));
+        if (($deleted['ok'] ?? false) === true) {
+            auditLog('studio.delete', 'template', postString('studio_id'), [], 'Удалён шаблон Studio');
+            finishAppAction(['ok' => true, 'error' => ''], '/admin/templates', 'studio_deleted');
+
+            return;
+        }
+
+        finishAppAction($deleted, '/admin/templates', '');
+
+        return;
+    }
+
+    if ($op === 'studio-apply') {
+        $studioPageId = postString('page');
+        $appliedStudio = templateStudioApply(postString('studio_template'), $studioPageId, postString('replace') === '1', nowUtc());
+        $toStudio = $studioPageId === PAGES_HOME_ID ? '/admin/pages/home' : '/admin/pages/' . $studioPageId;
+
+        if (($appliedStudio['ok'] ?? false) === true) {
+            auditLog('studio.apply', 'page', $studioPageId, [], 'Применён шаблон Studio');
+            finishAppAction(['ok' => true, 'error' => ''], $toStudio, 'studio_applied');
+
+            return;
+        }
+
+        finishAppAction($appliedStudio, '/admin/templates', '');
+
+        return;
+    }
 
     if ($op !== 'apply') {
         finishAppAction(['ok' => false, 'error' => 'Неизвестное действие.'], '/admin/templates', '');

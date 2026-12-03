@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cms\Tests\http;
+
+use Cms\Tests\TestDb;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Template Studio в админке: форма сохранения из страницы, карточка со структурой и применение
+ * к другой странице через существующий обработчик /admin/templates.
+ */
+final class TemplateStudioAdminTest extends TestCase
+{
+    private const ADMIN_EMAIL = 'admin@school.dev';
+    private const ADMIN_PASSWORD = 'админ-пароль';
+
+    public static function setUpBeforeClass(): void
+    {
+        TestDb::reset();
+        TestDb::clearTable('user');
+        TestDb::seedUser(self::ADMIN_EMAIL, self::ADMIN_PASSWORD, 'admin');
+
+        Kernel::start();
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        Kernel::stop();
+    }
+
+    protected function setUp(): void
+    {
+        Kernel::freshCookies();
+        foreach (['trash', 'page_old_slug', 'page_section', 'page_template', 'page'] as $table) {
+            run('DELETE FROM ' . t($table));
+        }
+    }
+
+    private function login(): void
+    {
+        $login = Kernel::get('/login');
+        Kernel::post('/login', [
+            '_token' => Kernel::tokenFrom($login['body']),
+            'email' => self::ADMIN_EMAIL,
+            'password' => self::ADMIN_PASSWORD,
+        ]);
+    }
+
+    /** @return array{id: string, token: string} */
+    private function sourcePage(): array
+    {
+        $created = createPage([
+            'title' => 'Страница для Studio',
+            'slug' => 'stranitsa-dlya-studio',
+            'description' => '',
+            'status' => PAGES_STATUS_DRAFT,
+            'noindex' => '1',
+        ]);
+        self::assertTrue($created['ok'], $created['error']);
+        self::assertTrue(createSection((string) $created['id'], [
+            'kind' => 'prose', 'title' => 'Блок источника', 'lead_text' => 'Текст.',
+        ])['ok']);
+
+        $screen = Kernel::get('/admin/templates');
+
+        return ['id' => (string) $created['id'], 'token' => Kernel::tokenFrom($screen['body'])];
+    }
+
+    public function testФормаStudioЕстьНаЭкранеШаблонов(): void
+    {
+        $this->login();
+        $this->sourcePage();
+
+        $screen = Kernel::get('/admin/templates');
+
+        self::assertSame(200, $screen['status']);
+        self::assertStringContainsString('Template Studio', $screen['body']);
+        self::assertStringContainsString('name="source_page"', $screen['body']);
+        self::assertStringContainsString('name="studio_title"', $screen['body']);
+    }
+
+    public function testСохранениеИПрименениеЧерезАдминку(): void
+    {
+        $this->login();
+        $source = $this->sourcePage();
+
+        $saved = Kernel::post('/admin/templates', [
+            '_token' => $source['token'],
+            'op' => 'studio-save',
+            'source_page' => $source['id'],
+            'studio_title' => 'Шаблон из админки',
+            'studio_slug' => 'shablon-iz-adminki',
+            'studio_description' => 'Набор блоков',
+            'studio_layout' => 'default',
+        ]);
+        self::assertSame(302, $saved['status']);
+        self::assertStringContainsString('notice=studio_saved', $saved['headers']['location']);
+
+        $studio = templateStudioAll()[0] ?? null;
+        self::assertNotNull($studio);
+        self::assertSame('Шаблон из админки', $studio['title']);
+
+        $screen = Kernel::get('/admin/templates');
+        self::assertStringContainsString('Шаблон из админки', $screen['body']);
+        self::assertStringContainsString('Текстовый блок', $screen['body'], 'визуальная карточка показывает структуру');
+        self::assertStringContainsString('name="studio_template"', $screen['body']);
+
+        $target = createPage([
+            'title' => 'Цель Studio',
+            'slug' => 'tsel-studio',
+            'description' => '',
+            'status' => PAGES_STATUS_DRAFT,
+            'noindex' => '1',
+        ]);
+        self::assertTrue($target['ok'], $target['error']);
+
+        $applied = Kernel::post('/admin/templates', [
+            '_token' => Kernel::tokenFrom(Kernel::get('/admin/templates')['body']),
+            'op' => 'studio-apply',
+            'page' => (string) $target['id'],
+            'studio_template' => $studio['id'],
+        ]);
+        self::assertSame(302, $applied['status']);
+        self::assertStringContainsString('notice=studio_applied', $applied['headers']['location']);
+        self::assertCount(1, pageSections((string) $target['id']));
+    }
+}

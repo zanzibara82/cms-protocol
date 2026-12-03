@@ -9,6 +9,7 @@ declare(strict_types=1);
 /** @var array<string, string> $categories */
 /** @var string $category */
 /** @var list<array{id: string, title: string, slug: string, sections: int}> $pages */
+/** @var list<array{id: string, slug: string, title: string, description: string, layout: string, sections: int}> $studioTemplates */
 
 // Библиотека готовых шаблонов: каталог и форма применения.
 //
@@ -91,12 +92,101 @@ $noteBlock = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
 
 $filterBlock = '<nav class="flex flex-wrap gap-2" aria-label="Категории шаблонов">' . $filterLinks . '</nav>';
 
+// Template Studio: свои шаблоны из блоков существующих страниц. Визуальная карточка показывает
+// последовательность блоков и ширину каждого — человек видит структуру до применения.
+$studioPageOptions = '';
+foreach ($pages as $page) {
+    $studioPageOptions .= '<option value="' . e($page['id']) . '">' . e($page['title']) . ' (/' . e($page['slug']) . ')</option>';
+}
+$studioTemplateOptions = '';
+$studioDeleteForms = '';
+foreach ($studioTemplates as $studio) {
+    $studioTemplateOptions .= '<option value="' . e($studio['id']) . '">' . e($studio['title']) . '</option>';
+    $studioDeleteForms .= '<form class="inline" method="post" action="/admin/templates">' . csrfField()
+        . '<input type="hidden" name="op" value="studio-delete">'
+        . '<input type="hidden" name="studio_id" value="' . e($studio['id']) . '">'
+        . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-bad/30 px-3 py-1.5 text-sm text-bad hover:bg-bad/10" type="submit">Удалить «' . e($studio['title']) . '»</button>'
+        . '</form>';
+}
+
+$studioLayoutOptions = '';
+foreach (PAGE_LAYOUTS as $layout) {
+    $studioLayoutOptions .= '<option value="' . e($layout) . '">' . e(PAGE_LAYOUT_NAMES[$layout]) . '</option>';
+}
+
+$studioSaveForm = '';
+if ($studioPageOptions !== '') {
+    $studioSaveForm = '<form class="space-y-3 rounded-lg border border-ink/10 p-3" method="post" action="/admin/templates">' . csrfField()
+        . '<input type="hidden" name="op" value="studio-save">'
+        . '<h3 class="text-base font-semibold">Сохранить страницу как шаблон</h3>'
+        . '<label class="block text-sm"><span class="block font-medium">Страница-источник</span>'
+        . '<select class="min-h-[44px] ' . e($input) . '" name="source_page" required>' . $studioPageOptions . '</select></label>'
+        . '<label class="block text-sm"><span class="block font-medium">Название</span>'
+        . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="studio_title" required maxlength="190"></label>'
+        . '<label class="block text-sm"><span class="block font-medium">Адрес шаблона</span>'
+        . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="studio_slug" maxlength="80">'
+        . '<span class="mt-1.5 block text-ink/60">Пусто — собрать из названия.</span></label>'
+        . '<label class="block text-sm"><span class="block font-medium">Описание</span>'
+        . '<textarea class="min-h-[44px] ' . e($input) . '" name="studio_description" rows="2" maxlength="500"></textarea></label>'
+        . '<label class="block text-sm"><span class="block font-medium">Макет источника (справочно)</span>'
+        . '<select class="min-h-[44px] ' . e($input) . '" name="studio_layout">' . $studioLayoutOptions . '</select>'
+        . '<span class="mt-1.5 block text-ink/60">Применение меняет только блоки; макет страницы настраивается в редакторе.</span></label>'
+        . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 text-sm font-medium text-cream hover:opacity-90" type="submit">Сохранить шаблон</button>'
+        . '</form>';
+}
+
+$studioApplyForm = '';
+if ($studioPageOptions !== '' && $studioTemplateOptions !== '') {
+    $studioApplyForm = '<form class="space-y-3 rounded-lg border border-ink/10 p-3" method="post" action="/admin/templates">' . csrfField()
+        . '<input type="hidden" name="op" value="studio-apply">'
+        . '<h3 class="text-base font-semibold">Применить шаблон Studio</h3>'
+        . '<label class="block text-sm"><span class="block font-medium">Страница</span>'
+        . '<select class="min-h-[44px] ' . e($input) . '" name="page" required>' . $studioPageOptions . '</select></label>'
+        . '<label class="block text-sm"><span class="block font-medium">Шаблон</span>'
+        . '<select class="min-h-[44px] ' . e($input) . '" name="studio_template" required>' . $studioTemplateOptions . '</select></label>'
+        . '<label class="flex items-center gap-2 text-sm"><input class="min-h-[44px] h-5 w-5 shrink-0" type="checkbox" name="replace" value="1">'
+        . '<span>Заменить содержимое страницы. Прежние блоки уйдут в корзину.</span></label>'
+        . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 text-sm font-medium text-cream hover:opacity-90" type="submit">Применить шаблон</button>'
+        . '</form>';
+}
+
+$studioCards = '';
+foreach ($studioTemplates as $studio) {
+    $stored = templateStudioFind($studio['id']);
+    $structure = '';
+    foreach (($stored['sections'] ?? []) as $section) {
+        $kind = (string) ($section['kind'] ?? '');
+        $name = PAGES_KIND_NAMES[$kind] ?? $kind;
+        $width = sectionWidthOf($section['width'] ?? null);
+        $structure .= '<li class="flex flex-wrap justify-between gap-2 border-b border-ink/10 py-1">'
+            . '<span class="text-sm">' . e($name) . '</span>'
+            . '<span class="text-xs text-ink/50">' . e(PAGE_WIDTH_NAMES[$width] ?? $width) . '</span></li>';
+    }
+
+    $studioCards .= '<article class="rounded-lg border border-ink/10 bg-white p-4">'
+        . '<h3 class="text-base font-semibold">' . e($studio['title']) . '</h3>'
+        . '<p class="mt-1 text-xs text-ink/50">Макет: '
+        . e(PAGE_LAYOUT_NAMES[pageLayoutPlan($studio['layout'])['layout']] ?? $studio['layout'])
+        . ' · блоков: ' . e((string) $studio['sections']) . '</p>'
+        . ($studio['description'] !== '' ? '<p class="mt-1 text-sm text-ink/70">' . e($studio['description']) . '</p>' : '')
+        . '<ul class="mt-3">' . $structure . '</ul></article>';
+}
+
+$studioSection = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
+    . '<h2 class="text-base font-semibold">Template Studio</h2>'
+    . '<p class="mt-1 text-sm text-ink/70">Соберите свой шаблон из блоков готовой страницы, затем применяйте его к другим страницам. Карточка показывает структуру: вид блока и ширину.</p>'
+    . '<div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">' . $studioCards . '</div>'
+    . '<div class="mt-3 grid gap-3 lg:grid-cols-2">' . $studioSaveForm . $studioApplyForm . '</div>'
+    . ($studioDeleteForms !== '' ? '<div class="mt-3 flex flex-wrap gap-2">' . $studioDeleteForms . '</div>' : '')
+    . '</section>';
+
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);
 
 $body = $alert
     . $filterBlock
     . '<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">' . $cards . '</div>'
     . $applyBlock
+    . $studioSection
     . $noteBlock;
 
 /* @safe html */ echo adminShell('Библиотека шаблонов', $body, $notice);

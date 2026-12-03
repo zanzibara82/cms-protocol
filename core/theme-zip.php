@@ -157,6 +157,12 @@ function themeZipPlan(string $tmp): array
             return $fail('Распакованный архив больше 20 МБ.');
         }
 
+        if (!$directory && isset($paths[$relative])) {
+            $zip->close();
+
+            return $fail('В архиве дублируется файл: ' . $relative);
+        }
+
         $paths[$relative] = true;
         $entries[] = ['index' => $index, 'relative' => $relative, 'directory' => $directory];
     }
