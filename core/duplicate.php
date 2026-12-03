@@ -57,6 +57,25 @@ function duplicatePage(string $id, array $meta = []): array
                 insert('page_section', trashSectionRow($section));
             }
 
+            // SEO — часть страницы: копия наследует те же значения, что и блоки.
+            if (tableExists('page_seo')) {
+                $seo = pageSeoByPageId((string) $page['id']);
+                insert('page_seo', [
+                    'page_id' => $newPageId,
+                    'seo_title' => $seo['seo_title'],
+                    'h1' => $seo['h1'],
+                    'seo_description' => $seo['seo_description'],
+                    'canonical' => $seo['canonical'],
+                    'robots' => $seo['robots'],
+                    'og_title' => $seo['og_title'],
+                    'og_description' => $seo['og_description'],
+                    'og_image' => $seo['og_image'],
+                    'schema_mode' => $seo['schema_mode'],
+                    'created_at' => $moment,
+                    'updated_at' => $moment,
+                ]);
+            }
+
             contentRevisionCommit('page', $newPageId, $revisionMeta, $now);
         });
     } catch (Throwable $error) {

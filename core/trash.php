@@ -26,9 +26,10 @@ function trashPage(string $id, array $meta = []): array
         [$id]
     );
     $oldSlugs = all('SELECT slug, page_id, created_at FROM ' . t('page_old_slug') . ' WHERE page_id = ? LIMIT 500', [$id]);
+    $seo = pageSeoByPageId($id);
 
     $payload = json_encode(
-        ['page' => $page, 'sections' => $sections, 'old_slugs' => $oldSlugs],
+        ['page' => $page, 'sections' => $sections, 'old_slugs' => $oldSlugs, 'seo' => $seo],
         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
     );
 
@@ -45,6 +46,9 @@ function trashPage(string $id, array $meta = []): array
     try {
         tx(static function () use ($trashId, $id, $page, $payload, $user, $moment, $revisionMeta): void {
             contentRevisionGuard('page', $id, $revisionMeta, $moment);
+            if (tableExists('page_seo')) {
+                run('DELETE FROM ' . t('page_seo') . ' WHERE page_id = ?', [$id]);
+            }
             insert('trash', [
                 'id' => $trashId,
                 'kind' => 'page',
@@ -219,11 +223,12 @@ function trashRestorePage(array $trash): array
 
     $sections = is_array($data['sections'] ?? null) ? $data['sections'] : [];
     $oldSlugs = is_array($data['old_slugs'] ?? null) ? $data['old_slugs'] : [];
+    $seo = is_array($data['seo'] ?? null) ? $data['seo'] : [];
     $moment = nowUtc();
     $revisionMeta = contentRevisionMeta(['operation' => 'restore', 'source' => 'system', 'comment' => 'Страница восстановлена из корзины']);
 
     try {
-        tx(static function () use ($page, $sections, $oldSlugs, $id, $moment, $revisionMeta): void {
+        tx(static function () use ($page, $sections, $oldSlugs, $seo, $id, $moment, $revisionMeta): void {
             contentRevisionGuard('page', $id, $revisionMeta, $moment);
             insert('page', [
                 'id' => (string) $page['id'],
@@ -256,6 +261,24 @@ function trashRestorePage(array $trash): array
                     'slug' => (string) $old['slug'],
                     'page_id' => (string) $page['id'],
                     'created_at' => (string) $old['created_at'],
+                ]);
+            }
+
+            if ($seo !== [] && tableExists('page_seo')) {
+                $momentDb = utcStamp($moment);
+                insert('page_seo', [
+                    'page_id' => $id,
+                    'seo_title' => (string) ($seo['seo_title'] ?? ''),
+                    'h1' => (string) ($seo['h1'] ?? ''),
+                    'seo_description' => (string) ($seo['seo_description'] ?? ''),
+                    'canonical' => (string) ($seo['canonical'] ?? ''),
+                    'robots' => (string) ($seo['robots'] ?? 'index, follow'),
+                    'og_title' => (string) ($seo['og_title'] ?? ''),
+                    'og_description' => (string) ($seo['og_description'] ?? ''),
+                    'og_image' => (string) ($seo['og_image'] ?? ''),
+                    'schema_mode' => (string) ($seo['schema_mode'] ?? 'auto'),
+                    'created_at' => $momentDb,
+                    'updated_at' => $momentDb,
                 ]);
             }
 

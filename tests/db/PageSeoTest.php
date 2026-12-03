@@ -20,7 +20,9 @@ final class PageSeoTest extends TestCase
 
     protected function setUp(): void
     {
-        run('DELETE FROM ' . t('page_seo'));
+        foreach (['trash', 'page_old_slug', 'page_section', 'page_seo', 'page'] as $table) {
+            run('DELETE FROM ' . t($table));
+        }
     }
 
     public function testПустаяСтрокаДаётЗначенияПоУмолчанию(): void
@@ -87,6 +89,81 @@ final class PageSeoTest extends TestCase
 
         self::assertSame('noindex, nofollow', pageSeoRobots($seo, true));
         self::assertSame('index, follow', pageSeoRobots($seo, false));
+    }
+
+    /** @return array<string, mixed> */
+    private function page(string $slug): array
+    {
+        $created = createPage([
+            'title' => 'Страница ' . $slug,
+            'slug' => $slug,
+            'description' => 'Описание ' . $slug,
+            'status' => PAGES_STATUS_PUBLISHED,
+            'noindex' => '0',
+        ]);
+        self::assertTrue($created['ok'], $created['error']);
+        $page = pageById($created['id']);
+        self::assertNotNull($page);
+
+        return $page;
+    }
+
+    /** @return array<string, string> */
+    private function seoValues(): array
+    {
+        return [
+            'seo_title' => 'SEO в ревизии',
+            'h1' => 'H1 в ревизии',
+            'seo_description' => 'Описание в ревизии',
+            'canonical' => '/seo-revision',
+            'robots' => 'index, nofollow',
+            'og_title' => 'OG в ревизии',
+            'og_description' => 'OG описание',
+            'og_image' => '/uploads/images/cover.png',
+            'schema_mode' => 'auto',
+        ];
+    }
+
+    public function testРевизияСтраницыВидитЗначенияВкладки(): void
+    {
+        $page = $this->page('seo-revision');
+        $id = (string) $page['id'];
+        self::assertTrue(pageSeoSave($id, $this->seoValues())['ok']);
+
+        $snapshot = contentRevisionPageSnapshot($id);
+
+        self::assertSame('SEO в ревизии', $snapshot['seo']['title']);
+        self::assertSame('Описание в ревизии', $snapshot['seo']['description']);
+        self::assertSame('index, nofollow', $snapshot['seo']['robots']);
+        self::assertSame('OG в ревизии', $snapshot['seo']['open_graph']['title']);
+    }
+
+    public function testКопияСтраницыНаследуетSEO(): void
+    {
+        $page = $this->page('seo-original');
+        $id = (string) $page['id'];
+        self::assertTrue(pageSeoSave($id, $this->seoValues())['ok']);
+
+        $copy = duplicatePage($id);
+        self::assertTrue($copy['ok'], $copy['error']);
+
+        self::assertSame('SEO в ревизии', pageSeoByPageId((string) $copy['id'])['seo_title']);
+    }
+
+    public function testКорзинаСохраняетSEOПриВосстановлении(): void
+    {
+        $page = $this->page('seo-trash');
+        $id = (string) $page['id'];
+        self::assertTrue(pageSeoSave($id, $this->seoValues())['ok']);
+
+        self::assertTrue(trashPage($id)['ok']);
+        self::assertSame('', pageSeoByPageId($id)['seo_title']);
+
+        $trash = one('SELECT * FROM ' . t('trash') . ' WHERE entity_id = ? LIMIT 1', [$id]);
+        self::assertNotNull($trash);
+        $restored = trashRestore((string) $trash['id']);
+        self::assertTrue($restored['ok'], $restored['error']);
+        self::assertSame('SEO в ревизии', pageSeoByPageId($id)['seo_title']);
     }
 
     public function testHeadСодержитКаноникалOgИБезопаснуюРазметку(): void

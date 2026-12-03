@@ -247,6 +247,7 @@ function contentRevisionPageSnapshot(string $key): array
     $slug = $page === null ? '' : (string) $page['slug'];
     $status = $page === null ? PAGES_STATUS_PUBLISHED : (string) $page['status'];
     $noindex = $page === null ? 0 : (int) $page['noindex'];
+    $seoRow = pageSeoByPageId($key === 'home' ? PAGES_HOME_ID : $key);
 
     return [
         'available' => true,
@@ -262,13 +263,17 @@ function contentRevisionPageSnapshot(string $key): array
         'updated_at' => $page === null ? '' : (string) $page['updated_at'],
         'sections' => $sections,
         'seo' => [
-            'title' => $title,
-            'description' => $description,
-            'canonical' => '',
-            'robots' => $noindex === 1 ? 'noindex, nofollow' : 'index, follow',
+            'title' => $seoRow['seo_title'] !== '' ? $seoRow['seo_title'] : $title,
+            'description' => $seoRow['seo_description'] !== '' ? $seoRow['seo_description'] : $description,
+            'canonical' => $seoRow['canonical'],
+            'robots' => pageSeoRobots($seoRow, $noindex === 1),
             'url' => $slug === '' ? '/' : '/' . $slug,
-            'schema' => [],
-            'open_graph' => [],
+            'schema' => $seoRow['schema_mode'] === 'auto' ? ['mode' => 'auto'] : [],
+            'open_graph' => [
+                'title' => $seoRow['og_title'],
+                'description' => $seoRow['og_description'],
+                'image' => $seoRow['og_image'],
+            ],
             'images' => contentRevisionPageImages($sections),
         ],
     ];
