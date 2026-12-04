@@ -199,7 +199,8 @@ docker compose -f docker-compose.dev.yml up -d
 `scripts/seed-template-pages.php`: сначала пробег без записи, затем тот же вызов с `--write`.
 Страницы опубликованы, но помечены `noindex`; демо-контент скрипт не трогает. Все 29 видов блоков
 со всеми полями проверяет `scripts/check-all-blocks.php --write` — он собирает страницу
-`/test-vse-bloki` и печатает маркеры для проверки публичной отдачи.
+`/test-vse-bloki` и печатает маркеры для проверки публичной отдачи. Лендинг-пример по структуре
+themashina.ru создаёт `scripts/seed-landing-themashina.php --write` — страница `/test-themashina`.
 
 Стенд: PHP 8.3.36, MySQL и Mailpit в контейнерах; все порты открыты только на loopback.
 Синтаксис кода совместим с PHP 8.1, но установщик не пропускает 8.1 и версии ниже исправленной
