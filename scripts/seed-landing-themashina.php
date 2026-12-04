@@ -252,7 +252,7 @@ function landingSections(callable $asset, string $app): array
             'buttons' => [['label' => 'Скачать приложение', 'href' => $app, 'blank' => '1']],
         ]),
         landingSection('press', [
-            'kind' => 'cards_slider',
+            'kind' => 'press_carousel',
             'badge' => 'Если хотите узнать больше',
             'title' => 'Про нас пишут',
             'lead_text' => 'Публикации в деловых и автомобильных изданиях — листайте карусель.',

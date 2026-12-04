@@ -40,7 +40,7 @@ const PAGES_RESERVED_SLUGS = ['admin', 'login', 'logout', 'news', 'shop', 'comme
 // добираются своими пачками. Чужой вид ядро не рисует само — уходит фильтру pages_block_<kind>
 // (вклад приложения).
 /** @var list<string> */
-const PAGES_KINDS = ['hero', 'band', 'cards', 'steps', 'prose', 'split', 'quote', 'pricing', 'toc', 'gallery', 'related', 'table', 'tabs', 'banner', 'video', 'slider', 'review', 'float', 'files', 'contacts', 'chain', 'cta', 'faq', 'lead', 'partners', 'share', 'cards_slider', 'promo', 'page_nav', 'coverage_map'];
+const PAGES_KINDS = ['hero', 'band', 'cards', 'steps', 'prose', 'split', 'quote', 'pricing', 'toc', 'gallery', 'related', 'table', 'tabs', 'banner', 'video', 'slider', 'review', 'float', 'files', 'contacts', 'chain', 'cta', 'faq', 'lead', 'partners', 'share', 'cards_slider', 'promo', 'page_nav', 'coverage_map', 'press_carousel'];
 
 // Подписи видов в конструкторе: человек выбирает «Большой первый экран», а не «hero».
 /** @var array<string, string> */
@@ -75,6 +75,7 @@ const PAGES_KIND_NAMES = [
     'promo' => 'Промо и счётчик',
     'page_nav' => 'Навигация по странице',
     'coverage_map' => 'Карта покрытия',
+    'press_carousel' => 'Карусель публикаций',
 ];
 
 // Набор полей формы у каждого вида: конструктор рисует только то, что шаблон вида читает.
@@ -114,6 +115,7 @@ const PAGES_KIND_FIELDS = [
     'promo' => ['anchor', 'badge', 'title', 'lead_text', 'note', 'image', 'buttons', 'items'],
     'page_nav' => ['anchor', 'badge', 'title', 'lead_text'],
     'coverage_map' => ['anchor', 'badge', 'title', 'lead_text', 'note', 'image', 'buttons', 'items'],
+    'press_carousel' => ['anchor', 'badge', 'title', 'lead_text', 'note', 'items'],
 ];
 
 // Подполя строки по виду: у шагов только заголовок и текст, у карточек — картинка, ссылка и
@@ -144,6 +146,7 @@ const PAGES_KIND_ITEM_FIELDS = [
     'cards_slider' => ['image', 'title', 'text', 'href', 'note'],
     'promo' => ['title', 'text', 'note'],
     'coverage_map' => ['title', 'text', 'note'],
+    'press_carousel' => ['image', 'title', 'text', 'href'],
 ];
 
 // Подписи подполей строки: один ключ в разных видах значит разное (title у карточки —
@@ -173,6 +176,7 @@ const PAGES_KIND_ITEM_LABELS = [
     'cards_slider' => ['image' => 'Картинка', 'title' => 'Заголовок', 'text' => 'Текст', 'href' => 'Адрес ссылки', 'note' => 'Надпись'],
     'promo' => ['title' => 'Промокод', 'text' => 'Окончание (ISO)', 'note' => 'Подпись к промокоду'],
     'coverage_map' => ['title' => 'Регион', 'text' => 'Условие', 'note' => 'Подпись'],
+    'press_carousel' => ['image' => 'Логотип', 'title' => 'Издание', 'text' => 'Цитата', 'href' => 'Адрес статьи'],
 ];
 
 // Вид приложения (вклад конструктора) не описан в ядре: ему остаются общие поля шапки, а

@@ -1029,6 +1029,17 @@ function demoVitrinaSections(): array
             'settings' => ['source' => 'news', 'limit' => '3'],
         ]),
 
+        demoSection('karusel-pressy', [
+            'kind' => 'press_carousel',
+            'badge' => 'Пресса',
+            'title' => 'Карусель публикаций',
+            'lead_text' => 'Логотип издания, цитата и ссылка на статью; листание кнопками.',
+            'items' => [
+                ['image' => '/assets/demo/themashina/logo-vedomosti.png', 'title' => 'Ведомости', 'text' => 'О подписочных сервисах.', 'href' => 'https://www.vedomosti.ru/'],
+                ['image' => '/assets/demo/themashina/logo-kommersant.png', 'title' => 'Коммерсантъ', 'text' => 'Гибкость и свобода.', 'href' => 'https://www.kommersant.ru/'],
+            ],
+        ]),
+
         demoSection('podelitsya', [
             'kind' => 'share',
             'badge' => 'Поделиться',

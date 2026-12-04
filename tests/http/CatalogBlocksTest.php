@@ -68,6 +68,27 @@ final class CatalogBlocksTest extends TestCase
         self::assertStringContainsString('Москва', $response['body']);
     }
 
+    public function testКарусельПубликацийИмеетКнопкиИСкрипт(): void
+    {
+        $page = $this->page('karusel-publicacij');
+        self::assertTrue(createSection((string) $page['id'], [
+            'kind' => 'press_carousel',
+            'anchor' => 'pressa',
+            'title' => 'Про нас пишут',
+            'items' => [
+                ['image' => '/assets/demo/themashina/logo-vedomosti.png', 'title' => 'Ведомости', 'text' => 'Цитата', 'href' => 'https://www.vedomosti.ru/'],
+            ],
+        ])['ok']);
+
+        $response = Kernel::get('/karusel-publicacij');
+
+        self::assertSame(200, $response['status']);
+        self::assertStringContainsString('data-carousel-track', $response['body']);
+        self::assertStringContainsString('data-carousel-prev', $response['body']);
+        self::assertStringContainsString('data-carousel-next', $response['body']);
+        self::assertStringContainsString('/assets/js/carousel.js', $response['body']);
+    }
+
     public function testПопулярныеЗаписиБерутОпубликованныеМатериалы(): void
     {
         $category = one('SELECT id FROM ' . t('news_category') . ' ORDER BY id LIMIT 1');
