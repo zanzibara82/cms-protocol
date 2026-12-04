@@ -657,10 +657,24 @@ function pagesSectionValuesFromPost(?array $existing = null): array
         'items' => $allows('items') && array_key_exists('items', $post)
             ? pagesFormRows($post['items'], $itemKeys)
             : $existingItems,
-        // Настройки объявляет только вклад приложения; у вида ядра их нет и трогать нечего.
-        'settings' => !in_array($kind, PAGES_KINDS, true) && array_key_exists('settings', $post)
-            ? pagesSettingsOf($post['settings'])
-            : $existingSettings,
+        // Настройки присылает вклад приложения либо свой вид ядра (например, автопрокрутка);
+        // если поле не пришло, прежние значения сохраняются.
+        'settings' => (static function () use ($post, $existingSettings): array {
+            $settings = array_key_exists('settings', $post)
+                ? pagesSettingsOf($post['settings'])
+                : $existingSettings;
+
+            if (postString('settings_reset') === '1') {
+                // Неотмеченный чекбокс отсутствует в POST: пишем «0» только для известных флажков.
+                foreach (['autoplay'] as $flag) {
+                    if (!array_key_exists($flag, $settings)) {
+                        $settings[$flag] = '0';
+                    }
+                }
+            }
+
+            return $settings;
+        })(),
         'visible' => postString('visible') !== '0',
     ];
 }

@@ -21,6 +21,7 @@ foreach (pagesItemsOf($section['items'] ?? null) as $row) {
 }
 
 $anchor = (string) $section['anchor'];
+$autoplay = (string) (($section['settings']['autoplay'] ?? '')) === '1';
 
 if ($items !== []) {
     pagesHeadFragment('<script src="/assets/js/carousel.js" defer></script>');
@@ -30,8 +31,8 @@ if ($items !== []) {
     <section class="py-12"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
         <?= partial('partials/section-open', ['section' => $section]) ?>
             <?= partial('sections/head', ['section' => $section, 'tag' => 'h2']) ?>
-            <div class="mt-8" data-carousel>
-                <div class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4" data-carousel-track>
+            <div class="mt-8" data-carousel<?php if ($autoplay): ?> data-carousel-autoplay="1"<?php endif; ?>>
+                <div class="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4" data-carousel-track>
                     <?php foreach ($items as $item): ?>
                         <article class="w-4/5 shrink-0 snap-center rounded-xl border border-ink/10 bg-cream p-6 sm:w-1/2 lg:w-1/3" data-carousel-item>
                             <?php if ($item['image'] !== ''): ?>
@@ -50,10 +51,12 @@ if ($items !== []) {
                         </article>
                     <?php endforeach; ?>
                 </div>
-                <div class="mt-4 flex gap-3">
-                    <button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 text-sm font-medium hover:bg-ink/5" type="button" data-carousel-prev aria-label="Предыдущая публикация">Назад</button>
-                    <button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 text-sm font-medium hover:bg-ink/5" type="button" data-carousel-next aria-label="Следующая публикация">Вперёд</button>
-                </div>
+                <?php if (!$autoplay): ?>
+                    <div class="mt-4 flex gap-3">
+                        <button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 text-sm font-medium hover:bg-ink/5" type="button" data-carousel-prev aria-label="Предыдущая публикация">Назад</button>
+                        <button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 text-sm font-medium hover:bg-ink/5" type="button" data-carousel-next aria-label="Следующая публикация">Вперёд</button>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </section>

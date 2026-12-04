@@ -836,12 +836,24 @@ function pagesLayoutOptionsOf(string $kind): array
 }
 
 /**
+ * Настройки своих видов ядра, которые конструктор показывает обычной формой. Пока это только
+ * автопрокрутка каруселей; приложения объявляют свои поля через pages_block_kinds.
+ *
+ * @var array<string, list<array{key: string, label: string, hint: string, type?: string}>>
+ */
+const PAGES_KIND_SETTING_FIELDS = [
+    'slider' => [['key' => 'autoplay', 'label' => 'Автопрокрутка', 'hint' => 'Карусель листается сама раз в 5 секунд.', 'type' => 'checkbox']],
+    'cards_slider' => [['key' => 'autoplay', 'label' => 'Автопрокрутка', 'hint' => 'Карточки листаются сами раз в 5 секунд.', 'type' => 'checkbox']],
+    'press_carousel' => [['key' => 'autoplay', 'label' => 'Автопрокрутка', 'hint' => 'Публикации листаются сами раз в 5 секунд.', 'type' => 'checkbox']],
+];
+
+/**
  * Перечень видов для селекта конструктора: виды ядра плюс вклады приложений, которые
  * отвечают на pages_block_kinds (задача вклада живых новостей). Название вида человек выбирает
  * по подписи, а не по технической метке; поля настроек вклада конструктор рисует формой из
  * этого же ответа — значения ядро хранит как есть и смысла их не понимает.
  *
- * @return list<array{kind: string, name: string, fields: list<array{key: string, label: string, hint: string}>}>
+ * @return list<array{kind: string, name: string, fields: list<array{key: string, label: string, hint: string, type?: string}>}>
  */
 function pagesKindOptions(): array
 {
@@ -850,7 +862,11 @@ function pagesKindOptions(): array
     // Имена видов ядра держатся рядом с перечнем (PAGES_KIND_NAMES): PHPStan знает, что они
     // синхронны, поэтому без «??» — вид без подписи был бы рассинхроном констант.
     foreach (PAGES_KINDS as $kind) {
-        $options[] = ['kind' => $kind, 'name' => PAGES_KIND_NAMES[$kind], 'fields' => []];
+        $options[] = [
+            'kind' => $kind,
+            'name' => PAGES_KIND_NAMES[$kind],
+            'fields' => PAGES_KIND_SETTING_FIELDS[$kind] ?? [],
+        ];
         $taken[] = $kind;
     }
 

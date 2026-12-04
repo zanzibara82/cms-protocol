@@ -68,6 +68,38 @@ final class CatalogBlocksTest extends TestCase
         self::assertStringContainsString('Москва', $response['body']);
     }
 
+    public function testЧекбоксАвтопрокруткиСохраняетсяИВключаетСкрипт(): void
+    {
+        TestDb::clearTable('user');
+        TestDb::seedUser('admin@school.dev', 'админ-пароль', 'admin');
+        $login = Kernel::get('/login');
+        Kernel::post('/login', [
+            '_token' => Kernel::tokenFrom($login['body']),
+            'email' => 'admin@school.dev',
+            'password' => 'админ-пароль',
+        ]);
+
+        $page = $this->page('slider-avto');
+
+        self::assertTrue(createSection((string) $page['id'], [
+            'kind' => 'slider',
+            'anchor' => '',
+            'title' => 'Карусель',
+            'items' => [
+                ['image' => '/assets/demo/themashina/best-1.png', 'title' => 'Первый', 'text' => '', 'note' => ''],
+            ],
+            'settings' => ['autoplay' => '1'],
+        ])['ok']);
+
+        $screen = Kernel::get('/admin/pages/' . (string) $page['id']);
+        self::assertStringContainsString('name="settings[autoplay]"', $screen['body']);
+
+        $public = Kernel::get('/slider-avto');
+        self::assertStringContainsString('data-carousel-autoplay="1"', $public['body']);
+        self::assertStringContainsString('/assets/js/carousel.js', $public['body']);
+        self::assertStringContainsString('no-scrollbar', $public['body']);
+    }
+
     public function testКарусельПубликацийИмеетКнопкиИСкрипт(): void
     {
         $page = $this->page('karusel-publicacij');
@@ -87,6 +119,27 @@ final class CatalogBlocksTest extends TestCase
         self::assertStringContainsString('data-carousel-prev', $response['body']);
         self::assertStringContainsString('data-carousel-next', $response['body']);
         self::assertStringContainsString('/assets/js/carousel.js', $response['body']);
+    }
+
+    public function testПриАвтопрокруткеКнопкиКаруселиНеПечатаются(): void
+    {
+        $page = $this->page('press-avto');
+        self::assertTrue(createSection((string) $page['id'], [
+            'kind' => 'press_carousel',
+            'anchor' => '',
+            'title' => 'Про нас пишут',
+            'items' => [
+                ['image' => '/assets/demo/themashina/logo-vedomosti.png', 'title' => 'Ведомости', 'text' => 'Цитата', 'href' => 'https://www.vedomosti.ru/'],
+            ],
+            'settings' => ['autoplay' => '1'],
+        ])['ok']);
+
+        $response = Kernel::get('/press-avto');
+
+        self::assertSame(200, $response['status']);
+        self::assertStringContainsString('data-carousel-autoplay="1"', $response['body']);
+        self::assertStringNotContainsString('data-carousel-prev', $response['body']);
+        self::assertStringNotContainsString('data-carousel-next', $response['body']);
     }
 
     public function testПопулярныеЗаписиБерутОпубликованныеМатериалы(): void

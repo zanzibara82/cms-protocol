@@ -99,3 +99,13 @@ details[open] .section-chevron {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+/* Полоса прокрутки каруселей мешает вёрстке: листание остаётся, сама полоса не рисуется. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

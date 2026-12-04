@@ -21,16 +21,35 @@
         var prev = root.querySelector('[data-carousel-prev]');
         var next = root.querySelector('[data-carousel-next]');
 
-        if (!track || !prev || !next) {
+        if (!track) {
             return;
         }
 
-        prev.addEventListener('click', function () {
-            track.scrollBy({ left: -stepOf(track), behavior: 'smooth' });
-        });
+        if (prev && next) {
+            prev.addEventListener('click', function () {
+                track.scrollBy({ left: -stepOf(track), behavior: 'smooth' });
+            });
 
-        next.addEventListener('click', function () {
-            track.scrollBy({ left: stepOf(track), behavior: 'smooth' });
-        });
+            next.addEventListener('click', function () {
+                track.scrollBy({ left: stepOf(track), behavior: 'smooth' });
+            });
+        }
+
+        if (root.getAttribute('data-carousel-autoplay') === '1'
+            && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            var timer = window.setInterval(function () {
+                track.scrollBy({ left: stepOf(track), behavior: 'smooth' });
+            }, 5000);
+
+            root.addEventListener('mouseenter', function () {
+                window.clearInterval(timer);
+            });
+
+            root.addEventListener('mouseleave', function () {
+                timer = window.setInterval(function () {
+                    track.scrollBy({ left: stepOf(track), behavior: 'smooth' });
+                }, 5000);
+            });
+        }
     });
 })();

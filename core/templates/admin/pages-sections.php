@@ -211,14 +211,29 @@ $sectionForm = static function (array $section) use ($input, $target, $kindSelec
     if ($exists && $fields !== []) {
         $settings = (array) ($section['settings'] ?? []);
         $settingsRows = '';
+        $hasCheckbox = false;
         foreach ($fields as $setting) {
             $key = (string) $setting['key'];
             $label = (string) $setting['label'];
             $hint = (string) $setting['hint'];
+
+            if (($setting['type'] ?? '') === 'checkbox') {
+                $hasCheckbox = true;
+                $settingsRows .= adminCheckbox('settings[' . $key . ']', $label, '1', (string) ($settings[$key] ?? '') === '1')
+                    . ($hint !== '' ? '<span class="mt-1.5 block text-sm text-ink/60">' . e($hint) . '</span>' : '');
+
+                continue;
+            }
+
             $settingsRows .= '<label class="block text-sm"><span class="block font-medium">' . e($label) . '</span>'
                 . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="settings[' . e($key) . ']" value="' . e((string) ($settings[$key] ?? '')) . '">'
                 . ($hint !== '' ? '<span class="mt-1.5 block text-ink/60">' . e($hint) . '</span>' : '')
                 . '</label>';
+        }
+
+        // Неотмеченный чекбокс не приходит в POST: маркер позволяет записать «0» вместо прежней «1».
+        if ($hasCheckbox) {
+            $settingsRows = '<input type="hidden" name="settings_reset" value="1">' . $settingsRows;
         }
 
         $settingsBlock = '<div class="space-y-2"><h4 class="text-sm font-medium">Настройки вклада</h4>' . $settingsRows . '</div>';
