@@ -8,6 +8,7 @@ declare(strict_types=1);
 /** @var string $tab */
 /** @var list<array<string, mixed>> $headerRows */
 /** @var list<array<string, mixed>> $footerRows */
+/** @var bool $menuSticky */
 
 // Меню шапки и подвала: две вкладки, в каждой карта своего слота со строками пунктов (правка
 // полей) и inline-формами действий (формы нельзя вкладывать друг в друга, образец — секции
@@ -125,9 +126,21 @@ foreach ($rows as $row) {
 
 $empty = $rows === [] ? '<p class="text-sm text-ink/60">Пунктов ещё нет — добавьте первый формой ниже.</p>' : '';
 
+$stickyForm = '';
+if ($tab === 'header') {
+    $stickyForm = '<form class="mt-3 space-y-2 rounded-lg border border-ink/10 p-3" method="post" action="/admin/menu">' . csrfField()
+        . '<input type="hidden" name="op" value="save-sticky">'
+        . '<h3 class="text-base font-semibold">Поведение полосы</h3>'
+        . adminCheckbox('sticky', 'Липкое меню', '1', $menuSticky)
+        . '<p class="text-sm text-ink/60">Включённая полоса остаётся на экране при прокрутке.</p>'
+        . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">Сохранить поведение</button>'
+        . '</form>';
+}
+
 $cardsHtml = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<h2 class="font-semibold">' . e($slot === 'FOOTER' ? 'Меню в футере' : 'Верхнее меню') . '</h2>'
     . '<p class="mt-1.5 text-sm text-ink/70">' . e($hint) . '</p>'
+    . $stickyForm
     . $empty
     . $itemsHtml
     . $addForm($slot)

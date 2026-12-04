@@ -523,7 +523,7 @@ final class PagesAdminTest extends TestCase
             'hero' => ['media' => ['note', 'image', 'image_alt', 'image_file'], 'buttons' => true, 'items' => []],
             'band' => ['media' => ['note'], 'buttons' => false, 'items' => []],
             'cards' => ['media' => [], 'buttons' => false, 'items' => ['image', 'title', 'text', 'href', 'note']],
-            'steps' => ['media' => [], 'buttons' => false, 'items' => ['title', 'text']],
+            'steps' => ['media' => [], 'buttons' => false, 'items' => ['image', 'title', 'text']],
             'prose' => ['media' => ['note'], 'buttons' => false, 'items' => []],
             'split' => ['media' => ['note', 'image', 'image_alt', 'image_file'], 'buttons' => true, 'items' => ['title', 'text']],
             'quote' => ['media' => [], 'buttons' => false, 'items' => ['text', 'title', 'note', 'image']],

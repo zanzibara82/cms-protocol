@@ -1000,6 +1000,13 @@ function demoVitrinaSections(): array
             ],
         ]),
 
+        demoSection('navigaciya', [
+            'kind' => 'page_nav',
+            'badge' => 'Навигация',
+            'title' => 'Разделы этой страницы',
+            'lead_text' => 'Пункты собираются из блоков с якорами; полоса остаётся на экране при прокрутке.',
+        ]),
+
         demoSection('podelitsya', [
             'kind' => 'share',
             'badge' => 'Поделиться',

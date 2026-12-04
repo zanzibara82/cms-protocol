@@ -20,6 +20,8 @@ $top = $plan['top'];
 // Верхняя полоса: подпись сайта мелким кеглем над шапкой. Пустой текст полосу не рисует —
 // иначе шапка обрастала бы пустой рамкой на свежем сайте.
 $topline = function_exists('siteSettingValue') ? siteSettingValue('footer_copyright') : '';
+$sticky = function_exists('siteSettingValue') && siteSettingValue('menu_sticky') === '1';
+$headerClass = 'border-b border-ink/10 bg-cream' . ($sticky ? ' sticky top-0 z-30' : '');
 
 // Элементы полосы включаются на /admin/settings, но показываются только если соответствующий
 // раздел установлен: поиск читает /news, корзина ведёт в /shop/cart.
@@ -33,7 +35,7 @@ $showCart = function_exists('siteSettingValue') && siteSettingValue('header_cart
 // пометкой только агрегаторы и вызовы partial().
 $rowClass = 'mx-auto flex w-full max-w-5xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6' . ($centered ? ' justify-center' : '');
 ?>
-<header class="border-b border-ink/10 bg-cream">
+<header class="<?= e($headerClass) ?>">
     <?php if ($top && $topline !== ''): ?>
         <div class="border-b border-ink/10 bg-ink/5">
             <div class="mx-auto w-full max-w-5xl px-4 py-1 text-xs text-ink/70 sm:px-6"><?= e($topline) ?></div>

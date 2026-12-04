@@ -1101,6 +1101,7 @@ function coreAdminMenu(array $params = []): void
         'tab' => menuAdminTab(queryString('tab')),
         'headerRows' => menuRowsForAdmin('HEADER'),
         'footerRows' => menuRowsForAdmin('FOOTER'),
+        'menuSticky' => getOption('menu_sticky', '') === '1',
     ], ['title' => 'Меню — админка', 'noindex' => true]);
 }
 
@@ -1119,6 +1120,16 @@ function coreAdminMenuAction(array $params = []): void
 
     $op = postString('op');
     $itemId = postString('item');
+
+    // Липкая шапка — настройка всего меню, а не отдельного пункта. Чекбокс живёт на вкладке
+    // «Верхнее меню»; снятая галочка пишет пустую опцию и снимает липкость тем же сохранением.
+    if ($op === 'save-sticky') {
+        setOption('menu_sticky', postString('sticky') === '1' ? '1' : '');
+        auditLog('menu.sticky', 'menu', 'HEADER', [], 'Настройка липкого меню сохранена');
+        finishAppAction(['ok' => true, 'error' => ''], '/admin/menu?tab=header', 'menu_saved');
+
+        return;
+    }
 
     $result = match ($op) {
         'create-item' => createMenuItem(postString('slot'), menuRawFromPost(), nowUtc()),

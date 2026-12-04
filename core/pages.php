@@ -40,7 +40,7 @@ const PAGES_RESERVED_SLUGS = ['admin', 'login', 'logout', 'news', 'shop', 'comme
 // добираются своими пачками. Чужой вид ядро не рисует само — уходит фильтру pages_block_<kind>
 // (вклад приложения).
 /** @var list<string> */
-const PAGES_KINDS = ['hero', 'band', 'cards', 'steps', 'prose', 'split', 'quote', 'pricing', 'toc', 'gallery', 'related', 'table', 'tabs', 'banner', 'video', 'slider', 'review', 'float', 'files', 'contacts', 'chain', 'cta', 'faq', 'lead', 'partners', 'share', 'cards_slider', 'promo'];
+const PAGES_KINDS = ['hero', 'band', 'cards', 'steps', 'prose', 'split', 'quote', 'pricing', 'toc', 'gallery', 'related', 'table', 'tabs', 'banner', 'video', 'slider', 'review', 'float', 'files', 'contacts', 'chain', 'cta', 'faq', 'lead', 'partners', 'share', 'cards_slider', 'promo', 'page_nav'];
 
 // Подписи видов в конструкторе: человек выбирает «Большой первый экран», а не «hero».
 /** @var array<string, string> */
@@ -73,6 +73,7 @@ const PAGES_KIND_NAMES = [
     'share' => 'Поделиться',
     'cards_slider' => 'Карусель карточек',
     'promo' => 'Промо и счётчик',
+    'page_nav' => 'Навигация по странице',
 ];
 
 // Набор полей формы у каждого вида: конструктор рисует только то, что шаблон вида читает.
@@ -110,6 +111,7 @@ const PAGES_KIND_FIELDS = [
     'share' => ['anchor', 'badge', 'title', 'lead_text'],
     'cards_slider' => ['anchor', 'badge', 'title', 'lead_text', 'note', 'items'],
     'promo' => ['anchor', 'badge', 'title', 'lead_text', 'note', 'image', 'buttons', 'items'],
+    'page_nav' => ['anchor', 'badge', 'title', 'lead_text'],
 ];
 
 // Подполя строки по виду: у шагов только заголовок и текст, у карточек — картинка, ссылка и
@@ -118,7 +120,7 @@ const PAGES_KIND_FIELDS = [
 /** @var array<string, list<string>> */
 const PAGES_KIND_ITEM_FIELDS = [
     'cards' => ['image', 'title', 'text', 'href', 'note'],
-    'steps' => ['title', 'text'],
+    'steps' => ['image', 'title', 'text'],
     'split' => ['title', 'text'],
     'quote' => ['text', 'title', 'note', 'image'],
     'pricing' => ['title', 'text', 'note', 'href'],
@@ -146,7 +148,7 @@ const PAGES_KIND_ITEM_FIELDS = [
 /** @var array<string, array<string, string>> */
 const PAGES_KIND_ITEM_LABELS = [
     'cards' => ['image' => 'Картинка', 'title' => 'Заголовок', 'text' => 'Текст', 'href' => 'Адрес ссылки', 'note' => 'Подпись'],
-    'steps' => ['title' => 'Шаг', 'text' => 'Описание'],
+    'steps' => ['image' => 'Картинка', 'title' => 'Шаг', 'text' => 'Описание'],
     'split' => ['title' => 'Пункт', 'text' => 'Пояснение'],
     'quote' => ['text' => 'Цитата', 'title' => 'Автор', 'note' => 'Подпись', 'image' => 'Фото'],
     'pricing' => ['title' => 'Тариф', 'text' => 'Что входит', 'note' => 'Цена и период', 'href' => 'Адрес кнопки'],

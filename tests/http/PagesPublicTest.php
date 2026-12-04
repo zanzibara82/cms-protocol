@@ -656,12 +656,11 @@ final class PagesPublicTest extends TestCase
 
         self::assertStringContainsString('Как начать', $page['body']);
         self::assertMatchesRegularExpression('~<ol\b[^>]*>.*?Заявка.*?Пробный урок.*?</ol>~s', $page['body'], 'шаги — нумерованный список по порядку');
-        // Кружок номера больше строки заголовка (32 px против 24): без сдвига его центр на 4 px
-        // ниже центра первой строки, и номер стоит «утопленным» относительно названия шага.
+        // Кружок номера стоит в отдельной колонке; под ним идёт соединительная линия.
         self::assertStringContainsString(
-            '<span class="-mt-1 flex h-8 w-8 flex-none items-center justify-center rounded-full bg-ink font-semibold text-cream">',
+            '<span class="flex h-8 w-8 items-center justify-center rounded-full bg-ink font-semibold text-cream">',
             $page['body'],
-            'кружок номера выровнен по центру первой строки названия шага'
+            'кружок номера и линия между шагами на месте'
         );
         self::assertStringContainsString('Оставьте заявку на сайте.', $page['body']);
         self::assertStringContainsString('Приходите на пробное занятие.', $page['body']);

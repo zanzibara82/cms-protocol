@@ -81,6 +81,12 @@ function landingSections(callable $asset, string $app): array
             ],
             'buttons' => [['label' => 'Скачать приложение', 'href' => $app, 'blank' => '1']],
         ]),
+        landingSection('site-nav', [
+            'kind' => 'page_nav',
+            'badge' => 'Навигация',
+            'title' => 'Что в подписке',
+            'lead_text' => 'Переходите к нужному разделу — полоса остаётся на экране при прокрутке.',
+        ]),
         landingSection('subscription', [
             'kind' => 'cards',
             'badge' => 'Что в подписке',
@@ -161,16 +167,16 @@ function landingSections(callable $asset, string $app): array
             ],
         ]),
         landingSection('steps', [
-            'kind' => 'cards',
+            'kind' => 'steps',
             'badge' => 'Для получения своего авто',
             'title' => 'Пять простых шагов',
             'lead_text' => 'Все через приложение: никакого ожидания, звонков и документов по почте.',
             'items' => [
-                ['image' => $asset('step1.png'), 'title' => '1. Скачайте приложение', 'text' => 'Никакого ожидания и отправки документов по почте.', 'href' => $app, 'note' => ''],
-                ['image' => $asset('step2-v2.png'), 'title' => '2. Выберите автомобиль', 'text' => 'Все машины уже в наличии. Доставим быстрее всех.', 'note' => ''],
-                ['image' => $asset('step3.png'), 'title' => '3. Пройдите проверку', 'text' => 'Мгновенная проверка документов, в среднем 4 минуты.', 'note' => ''],
-                ['image' => $asset('step4.png'), 'title' => '4. Оплатите первый месяц', 'text' => 'Только подписка, без залогов и комиссий.', 'note' => ''],
-                ['image' => $asset('step5-v2.png'), 'title' => '5. Получите автомобиль', 'text' => 'Привезем в любую точку Москвы и в 50 км от МКАД.', 'note' => ''],
+                ['image' => $asset('step1.png'), 'title' => 'Скачайте приложение', 'text' => 'Никакого ожидания и отправки документов по почте.'],
+                ['image' => $asset('step2-v2.png'), 'title' => 'Выберите автомобиль', 'text' => 'Все машины уже в наличии. Доставим быстрее всех.'],
+                ['image' => $asset('step3.png'), 'title' => 'Пройдите проверку', 'text' => 'Мгновенная проверка документов, в среднем 4 минуты.'],
+                ['image' => $asset('step4.png'), 'title' => 'Оплатите первый месяц', 'text' => 'Только подписка, без залогов и комиссий.'],
+                ['image' => $asset('step5-v2.png'), 'title' => 'Получите автомобиль', 'text' => 'Привезем в любую точку Москвы и в 50 км от МКАД.'],
             ],
         ]),
         landingSection('bestsellers', [
