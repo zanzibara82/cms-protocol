@@ -1007,6 +1007,28 @@ function demoVitrinaSections(): array
             'lead_text' => 'Пункты собираются из блоков с якорами; полоса остаётся на экране при прокрутке.',
         ]),
 
+        demoSection('karta-pokrytiya', [
+            'kind' => 'coverage_map',
+            'badge' => 'География',
+            'title' => 'Карта покрытия',
+            'lead_text' => 'Картинка лежит на сайте, а регионы — строками секции.',
+            'image' => '/assets/demo/themashina/geo.png',
+            'image_alt' => 'Машина на карте',
+            'items' => [
+                ['title' => 'Москва и область', 'text' => 'Доставка в любую точку', 'note' => ''],
+                ['title' => 'Регионы', 'text' => 'По предварительной заявке', 'note' => ''],
+            ],
+        ]),
+
+        demoSection('popularnye-zapisi', [
+            'kind' => 'popular_entries',
+            'anchor' => '',
+            'badge' => 'Живые данные',
+            'title' => 'Популярные записи',
+            'lead_text' => 'Список строится из опубликованных материалов раздела «Новости».',
+            'settings' => ['source' => 'news', 'limit' => '3'],
+        ]),
+
         demoSection('podelitsya', [
             'kind' => 'share',
             'badge' => 'Поделиться',

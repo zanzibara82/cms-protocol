@@ -63,6 +63,10 @@ require_once __DIR__ . '/scheduler.php';
 // routes.php ссылаются на обработчики по имени в момент запроса.
 require_once __DIR__ . '/content-types.php';
 require_once __DIR__ . '/content-public.php';
+// Живая подборка популярных записей: вклад конструктора через page_meta-похожий фильтр блоков.
+require_once __DIR__ . '/popular-entries.php';
+addFilter('pages_block_kinds', 'popularEntriesBlockKinds');
+addFilter('pages_block_popular_entries', 'popularEntriesHtml');
 require_once __DIR__ . '/content-admin.php';
 // Экраны и JSON-обработчики редакции: функции слоя уже подключены, маршруты регистрирует routes.php.
 require_once __DIR__ . '/editorial-routes.php';

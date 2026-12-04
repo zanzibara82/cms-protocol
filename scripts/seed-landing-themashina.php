@@ -179,6 +179,28 @@ function landingSections(callable $asset, string $app): array
                 ['image' => $asset('step5-v2.png'), 'title' => 'Получите автомобиль', 'text' => 'Привезем в любую точку Москвы и в 50 км от МКАД.'],
             ],
         ]),
+        landingSection('coverage', [
+            'kind' => 'coverage_map',
+            'badge' => 'По всей территории России',
+            'title' => 'География подписки',
+            'lead_text' => 'Только предупредите — и мы привезём автомобиль.',
+            'image' => $asset('geo.png'),
+            'image_alt' => 'Машина и карта России',
+            'items' => [
+                ['title' => 'Москва', 'text' => 'В любую точку города', 'note' => ''],
+                ['title' => '50 км от МКАД', 'text' => 'Без дополнительных условий', 'note' => ''],
+                ['title' => 'Регионы', 'text' => 'По предварительной заявке', 'note' => ''],
+            ],
+            'buttons' => [['label' => 'Скачать приложение', 'href' => $app, 'blank' => '1']],
+        ]),
+        landingSection('popular-news', [
+            'kind' => 'popular_entries',
+            'anchor' => '',
+            'badge' => 'Живые данные',
+            'title' => 'Что читают чаще всего',
+            'lead_text' => 'Подборка строится из опубликованных материалов раздела «Новости».',
+            'settings' => ['source' => 'news', 'limit' => '3'],
+        ]),
         landingSection('bestsellers', [
             'kind' => 'cards_slider',
             'badge' => 'Лидеры в подписке',

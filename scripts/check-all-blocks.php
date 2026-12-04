@@ -54,6 +54,11 @@ function checkAllKinds(): array
         }
     }
 
+    // Живая подборка регистрируется ядром в bootstrap, но в kinds её тоже надо покрыть.
+    if (!in_array('popular_entries', $kinds, true)) {
+        $kinds[] = 'popular_entries';
+    }
+
     return $kinds;
 }
 
@@ -101,6 +106,10 @@ function checkSettingsFor(string $kind): array
         return ['block'];
     }
 
+    if ($kind === 'popular_entries') {
+        return ['source', 'limit'];
+    }
+
     return [];
 }
 
@@ -131,6 +140,8 @@ function checkSectionValues(string $kind, string $marker): array
         $settings = ['count' => '3', 'cta_label' => 'Проверить уровни', 'cta_href' => '/placement-test'];
     } elseif ($kind === 'global_block') {
         $settings = ['block' => 'test-vse-bloki-block'];
+    } elseif ($kind === 'popular_entries') {
+        $settings = ['source' => 'news', 'limit' => '3'];
     }
 
     $layout = '';
