@@ -973,6 +973,33 @@ function demoVitrinaSections(): array
             'note' => 'Примечание блока — сноска под сеткой партнёров.',
         ]),
 
+        demoSection('avtokarusel', [
+            'kind' => 'cards_slider',
+            'badge' => 'Карусель',
+            'title' => 'Карточки в горизонтальной карусели',
+            'lead_text' => 'Один блок на каталог авто и на подборку публикаций: прокрутка со snap-точками, без скрипта.',
+            'items' => [
+                ['image' => '/assets/demo/themashina/best-1.png', 'title' => 'Haval Jolion', 'text' => 'Универсальное решение', 'href' => '/test-themashina', 'note' => 'new'],
+                ['image' => '/assets/demo/themashina/best-2.png', 'title' => 'Geely Monjaro', 'text' => 'Надёжно и стильно', 'href' => '/test-themashina', 'note' => 'new'],
+                ['image' => '/assets/demo/themashina/logo-vedomosti.png', 'title' => 'Ведомости', 'text' => 'О подписочных сервисах', 'href' => '/test-themashina', 'note' => 'пресса'],
+            ],
+        ]),
+
+        demoSection('promo', [
+            'kind' => 'promo',
+            'badge' => 'Скидка',
+            'title' => 'Промокод на первый платеж',
+            'lead_text' => 'Код и срок действия берутся из строки items; живой счётчик читает ISO-дату из поля «Окончание».',
+            'image' => '/assets/demo/themashina/iphone-hero-04.png',
+            'image_alt' => 'Экран приложения',
+            'items' => [
+                ['title' => 'NEW5000', 'text' => '2027-01-01T00:00', 'note' => 'Скидка 5000 рублей на первый платеж'],
+            ],
+            'buttons' => [
+                ['label' => 'Скачать приложение', 'href' => 'https://themashina.onelink.me/AW64?pid=website', 'blank' => '1'],
+            ],
+        ]),
+
         demoSection('podelitsya', [
             'kind' => 'share',
             'badge' => 'Поделиться',

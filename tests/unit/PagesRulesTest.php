@@ -58,13 +58,13 @@ final class PagesRulesTest extends TestCase
     public function testВидыПервогоЗаходаСперечнемИмен(): void
     {
         self::assertSame(
-            ['hero', 'band', 'cards', 'steps', 'prose', 'split', 'quote', 'pricing', 'toc', 'gallery', 'related', 'table', 'tabs', 'banner', 'video', 'slider', 'review', 'float', 'files', 'contacts', 'chain', 'cta', 'faq', 'lead', 'partners', 'share'],
+            ['hero', 'band', 'cards', 'steps', 'prose', 'split', 'quote', 'pricing', 'toc', 'gallery', 'related', 'table', 'tabs', 'banner', 'video', 'slider', 'review', 'float', 'files', 'contacts', 'chain', 'cta', 'faq', 'lead', 'partners', 'share', 'cards_slider', 'promo'],
             PAGES_KINDS,
             'Решение 3 штурма: каркас и виды первого захода, остальные добираются пачками '
             . '(split и quote — вторая, pricing и toc — третья, gallery и related — четвёртая, '
             . 'table и tabs — пятая, banner и video — шестая, slider и review — седьмая, '
             . 'float и files — восьмая, contacts и chain — девятая, lead — десятая, '
-            . 'partners и share — одиннадцатая)'
+            . 'partners и share — одиннадцатая, cards_slider и promo — двенадцатая)'
         );
 
         foreach (PAGES_KINDS as $kind) {
