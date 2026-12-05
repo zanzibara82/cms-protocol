@@ -1393,6 +1393,61 @@ function sectionMove(string $sectionId, string $direction, array $meta = []): ar
 }
 
 /**
+ * Перестановка секции в указанную позицию списка — для перетаскивания в конструкторе.
+ * Порядок пересчитывается целиком, поэтому после любой перестановки sort остаётся плотным.
+ *
+ * @param array<string, mixed> $meta
+ * @return array{ok: bool, error: string, notice: string}
+ */
+function sectionMoveTo(string $sectionId, int $position, array $meta = []): array
+{
+    $row = sectionById($sectionId);
+
+    if ($row === null) {
+        return ['ok' => false, 'error' => 'Секция исчезла — обновите список.', 'notice' => ''];
+    }
+
+    $pageId = (string) $row['page_id'];
+    $rows = all(
+        'SELECT id FROM ' . t('page_section') . ' WHERE page_id = ? ORDER BY sort, id LIMIT ' . PAGES_SECTIONS_LIMIT,
+        [$pageId]
+    );
+    $ids = array_map(static fn (array $item): string => (string) $item['id'], $rows);
+    $from = array_search($sectionId, $ids, true);
+
+    if ($from === false) {
+        return ['ok' => false, 'error' => 'Секция исчезла — обновите список.', 'notice' => ''];
+    }
+
+    $target = max(0, min(count($ids) - 1, $position));
+    if ($from === $target) {
+        return ['ok' => true, 'error' => '', 'notice' => 'section_moved'];
+    }
+
+    $moved = $ids[$from];
+    array_splice($ids, $from, 1);
+    array_splice($ids, $target, 0, [$moved]);
+    $revisionMeta = contentRevisionMeta($meta);
+    contentRevisionEnsureBaseline('page', $pageId);
+
+    try {
+        tx(static function () use ($ids, $pageId, $revisionMeta): void {
+            contentRevisionGuard('page', $pageId, $revisionMeta);
+            foreach ($ids as $index => $id) {
+                run('UPDATE ' . t('page_section') . ' SET sort = ? WHERE id = ?', [$index, $id]);
+            }
+            contentRevisionCommit('page', $pageId, $revisionMeta);
+        });
+    } catch (ContentVersionConflict $conflict) {
+        return ['ok' => false, 'error' => $conflict->getMessage(), 'notice' => ''];
+    }
+
+    logInfo('pages.section_moved', ['id' => $sectionId, 'position' => $target]);
+
+    return ['ok' => true, 'error' => '', 'notice' => 'section_moved'];
+}
+
+/**
  * Видимость секции: скрытая остаётся в базе и видна конструктору.
  *
  * @param array<string, mixed> $meta

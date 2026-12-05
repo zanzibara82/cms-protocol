@@ -498,6 +498,35 @@ final class PagesTest extends TestCase
         return $id;
     }
 
+    public function testПеретаскиваниеСекцииЗадаётПозициюИПлотныйПорядок(): void
+    {
+        $page = createPage([
+            'title' => 'Порядок перетаскиванием',
+            'slug' => 'poryadok-peretaskivaniem',
+            'description' => '',
+            'status' => PAGES_STATUS_DRAFT,
+            'noindex' => '1',
+        ]);
+        self::assertTrue($page['ok'], $page['error']);
+        $pageId = (string) $page['id'];
+
+        $first = createSection($pageId, ['kind' => 'prose', 'title' => 'Первая', 'lead_text' => 'Текст']);
+        $second = createSection($pageId, ['kind' => 'prose', 'title' => 'Вторая', 'lead_text' => 'Текст']);
+        $third = createSection($pageId, ['kind' => 'prose', 'title' => 'Третья', 'lead_text' => 'Текст']);
+        self::assertTrue($first['ok'] && $second['ok'] && $third['ok']);
+
+        $moved = sectionMoveTo($third['id'], 0);
+        self::assertTrue($moved['ok'], $moved['error']);
+        self::assertSame(['Третья', 'Первая', 'Вторая'], array_map(
+            static fn (array $row): string => (string) $row['title'],
+            pageSections($pageId)
+        ));
+        self::assertSame([0, 1, 2], array_map(
+            static fn (array $row): int => (int) $row['sort'],
+            pageSections($pageId)
+        ));
+    }
+
     /**
      * Секция строки в базу: sort — явный, sec_key по умолчанию уникален в пределах страницы.
      *

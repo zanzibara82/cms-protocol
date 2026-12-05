@@ -332,7 +332,10 @@ foreach ($sections as $section) {
 
     $content .= '<details class="rounded-lg border border-ink/10 bg-white" data-section-id="' . e((string) $section['id']) . '" open>'
         . '<summary class="section-summary flex min-h-[44px] cursor-pointer items-center justify-between gap-3 px-4 py-3">'
+        . '<div class="flex min-w-0 flex-wrap items-center gap-2">'
+        . '<button class="inline-flex min-h-[44px] min-w-[44px] cursor-grab items-center justify-center rounded-lg border border-ink/20 bg-white hover:bg-ink/5" type="button" draggable="true" data-drag-handle aria-label="Перетащить блок" title="Перетащить блок">⋮⋮</button>'
         . '<h3 class="font-semibold">' . e($kindName) . $state . '</h3>'
+        . '</div>'
         . '<svg class="section-chevron h-5 w-5 shrink-0 text-ink/60 transition-transform" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
         . '<path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         . '</summary>'

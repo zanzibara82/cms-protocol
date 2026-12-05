@@ -53,6 +53,30 @@ final class PagesAdminTest extends TestCase
         return Kernel::tokenFrom(Kernel::get($screen)['body']);
     }
 
+    public function testПеретаскиваниеБлоковПодключеноНаЭкране(): void
+    {
+        $this->login();
+
+        $created = createPage([
+            'title' => 'Перетаскивание',
+            'slug' => 'peretaskivanie',
+            'description' => '',
+            'status' => PAGES_STATUS_DRAFT,
+            'noindex' => '1',
+        ]);
+        self::assertTrue($created['ok'], $created['error']);
+        self::assertTrue(createSection((string) $created['id'], [
+            'kind' => 'prose', 'title' => 'Блок', 'lead_text' => 'Текст',
+        ])['ok']);
+
+        $screen = Kernel::get('/admin/pages/' . (string) $created['id']);
+
+        self::assertSame(200, $screen['status']);
+        self::assertStringContainsString('/assets/js/admin-section-dnd.js', $screen['body']);
+        self::assertStringContainsString('data-drag-handle', $screen['body']);
+        self::assertStringContainsString('data-section-id', $screen['body']);
+    }
+
     public function testГостюКонструкторНедоступен(): void
     {
         $page = Kernel::get('/admin/pages', ['follow' => false]);
