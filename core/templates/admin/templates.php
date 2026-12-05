@@ -150,17 +150,37 @@ if ($studioPageOptions !== '' && $studioTemplateOptions !== '') {
         . '</form>';
 }
 
+// Кнопки «Выше/Ниже» — запасной способ без JavaScript; перетаскивание шлёт ту же операцию
+// с двумя позициями. Формы стоят внутри карточки, но не вложены друг в друга.
+$studioMoveForm = static function (string $id, int $from, int $to, string $label): string {
+    return '<form class="inline" method="post" action="/admin/templates">' . csrfField()
+        . '<input type="hidden" name="op" value="studio-move">'
+        . '<input type="hidden" name="studio_id" value="' . e($id) . '">'
+        . '<input type="hidden" name="from" value="' . e((string) $from) . '">'
+        . '<input type="hidden" name="to" value="' . e((string) $to) . '">'
+        . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-2 text-xs hover:bg-ink/5" type="submit">' . e($label) . '</button>'
+        . '</form>';
+};
+
 $studioCards = '';
 foreach ($studioTemplates as $studio) {
     $stored = templateStudioFind($studio['id']);
+    $sections = $stored['sections'] ?? [];
     $structure = '';
-    foreach (($stored['sections'] ?? []) as $section) {
+    foreach ($sections as $index => $section) {
         $kind = (string) ($section['kind'] ?? '');
         $name = PAGES_KIND_NAMES[$kind] ?? $kind;
         $width = sectionWidthOf($section['width'] ?? null);
-        $structure .= '<li class="flex flex-wrap justify-between gap-2 border-b border-ink/10 py-1">'
-            . '<span class="text-sm">' . e($name) . '</span>'
-            . '<span class="text-xs text-ink/50">' . e(PAGE_WIDTH_NAMES[$width] ?? $width) . '</span></li>';
+        $structure .= '<li class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 py-1"'
+            . ' draggable="true" data-studio-block="' . e($studio['id']) . '" data-studio-from="' . e((string) $index) . '">'
+            . '<span class="flex min-w-0 items-center gap-2">'
+            . '<button class="inline-flex min-h-[44px] min-w-[44px] cursor-grab items-center justify-center rounded-lg border border-ink/20 bg-white hover:bg-ink/5"'
+            . ' type="button" draggable="true" data-studio-handle aria-label="Перетащить блок">⋮⋮</button>'
+            . '<span class="text-sm">' . e($name) . '</span></span>'
+            . '<span class="flex flex-wrap items-center gap-2"><span class="text-xs text-ink/50">' . e(PAGE_WIDTH_NAMES[$width] ?? $width) . '</span>'
+            . ($index > 0 ? $studioMoveForm($studio['id'], (int) $index, (int) $index - 1, 'Выше') : '')
+            . ($index < count($sections) - 1 ? $studioMoveForm($studio['id'], (int) $index, (int) $index + 1, 'Ниже') : '')
+            . '</span></li>';
     }
 
     $studioCards .= '<article class="rounded-lg border border-ink/10 bg-white p-4">'

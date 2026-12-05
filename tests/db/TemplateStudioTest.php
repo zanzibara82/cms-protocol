@@ -147,6 +147,37 @@ final class TemplateStudioTest extends TestCase
         self::assertNull(templateStudioFind($first['id']));
     }
 
+    public function testПеретаскиваниеМеняетПорядокБлоковШаблона(): void
+    {
+        $source = $this->page('studio-move-source');
+        $this->section((string) $source['id'], 'hero', 'Первый');
+        $this->section((string) $source['id'], 'faq', 'Второй');
+        $this->section((string) $source['id'], 'prose', 'Третий');
+
+        $sections = array_map(static fn (array $row): array => templateStudioSectionValues($row), pageSections((string) $source['id']));
+        $saved = templateStudioSave(null, [
+            'title' => 'Перетаскиваемый',
+            'slug' => 'peretaskivaemyj',
+            'layout' => 'default',
+            'sections' => $sections,
+        ]);
+        self::assertTrue($saved['ok'], $saved['error']);
+
+        $moved = templateStudioMove($saved['id'], 2, 0);
+        self::assertTrue($moved['ok'], $moved['error']);
+        self::assertSame('studio_moved', $moved['notice']);
+
+        $found = templateStudioFind($saved['id']);
+        self::assertNotNull($found);
+        self::assertSame(['prose', 'hero', 'faq'], array_map(
+            static fn (array $row): string => (string) $row['kind'],
+            $found['sections']
+        ));
+
+        $bad = templateStudioMove($saved['id'], 5, 0);
+        self::assertFalse($bad['ok']);
+    }
+
     /** @return array<string, mixed> */
     private function page(string $slug): array
     {

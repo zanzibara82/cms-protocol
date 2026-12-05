@@ -274,3 +274,51 @@ function templateStudioDelete(string $id): array
 
     return ['ok' => true, 'error' => '', 'id' => $id];
 }
+
+/**
+ * Перестановка блока в сохранённом шаблоне. Порядок пересобирается целиком, чтобы в JSON
+ * не осталось пропусков; поля блоков не меняются — меняется только их последовательность.
+ *
+ * @return array{ok: bool, error: string, notice: string}
+ */
+function templateStudioMove(string $id, int $from, int $to): array
+{
+    if (!tableExists('page_template')) {
+        return ['ok' => false, 'error' => 'Таблицы шаблонов нет — примените обновление ядра.', 'notice' => ''];
+    }
+
+    $template = templateStudioFind($id);
+    if ($template === null) {
+        return ['ok' => false, 'error' => 'Шаблон не найден — обновите список.', 'notice' => ''];
+    }
+
+    $sections = $template['sections'];
+    $count = count($sections);
+    if ($from < 0 || $from >= $count || $to < 0 || $to >= $count) {
+        return ['ok' => false, 'error' => 'Блок не найден — обновите список.', 'notice' => ''];
+    }
+    if ($from === $to) {
+        return ['ok' => true, 'error' => '', 'notice' => 'studio_moved'];
+    }
+
+    $moved = $sections[$from];
+    array_splice($sections, $from, 1);
+    array_splice($sections, $to, 0, [$moved]);
+
+    $json = json_encode(
+        array_map(static fn (array $row): array => templateStudioSectionValues($row), $sections),
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+    );
+    if (!is_string($json)) {
+        return ['ok' => false, 'error' => 'Не удалось собрать набор блоков.', 'notice' => ''];
+    }
+
+    run('UPDATE ' . t('page_template') . ' SET sections = ?, updated_at = ? WHERE id = ?', [
+        $json,
+        utcStamp(nowUtc()),
+        $id,
+    ]);
+    logInfo('studio.section_moved', ['id' => $id, 'from' => $from, 'to' => $to]);
+
+    return ['ok' => true, 'error' => '', 'notice' => 'studio_moved'];
+}

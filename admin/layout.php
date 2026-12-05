@@ -36,6 +36,8 @@ const ADMIN_CORE_TABS = [
 // сохранения должна работать без перезагрузки на каждое изменение.
 const ADMIN_SECTIONS_HEAD = '<script src="/assets/js/admin-sections.js" defer></script>'
     . '<script src="/assets/js/admin-section-dnd.js" defer></script>';
+// Template Studio: перетаскивание блоков в карточке сохранённого шаблона.
+const ADMIN_STUDIO_HEAD = '<script src="/assets/js/admin-studio-dnd.js" defer></script>';
 // Редакция: автосохранение полей страницы, локальный черновик, heartbeat блокировки и присутствия.
 const ADMIN_EDITORIAL_HEAD = '<script src="/assets/js/admin-editorial.js" defer></script>';
 // Поля файла: имя выбранного файла в строке-плейсхолдере рядом с кнопкой-иконкой (медиатека).

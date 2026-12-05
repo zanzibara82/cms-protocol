@@ -81,6 +81,50 @@ final class TemplateStudioAdminTest extends TestCase
         self::assertStringContainsString('name="studio_title"', $screen['body']);
     }
 
+    public function testПеретаскиваниеБлоковВКарточкеStudioРаботает(): void
+    {
+        $this->login();
+        $source = $this->sourcePage();
+        self::assertTrue(createSection($source['id'], [
+            'kind' => 'faq', 'title' => 'Второй блок', 'lead_text' => 'Текст.',
+        ])['ok']);
+
+        $saved = Kernel::post('/admin/templates', [
+            '_token' => $source['token'],
+            'op' => 'studio-save',
+            'source_page' => $source['id'],
+            'studio_title' => 'Шаблон для перетаскивания',
+            'studio_slug' => 'shablon-dlya-peretaskivaniya',
+            'studio_layout' => 'default',
+        ]);
+        self::assertSame(302, $saved['status']);
+        $studio = templateStudioAll()[0] ?? null;
+        self::assertNotNull($studio);
+
+        $screen = Kernel::get('/admin/templates');
+        self::assertStringContainsString('/assets/js/admin-studio-dnd.js', $screen['body']);
+        self::assertStringContainsString('data-studio-handle', $screen['body']);
+        self::assertStringContainsString('name="op" value="studio-move"', $screen['body']);
+        self::assertStringContainsString('Выше', $screen['body']);
+
+        $moved = Kernel::post('/admin/templates', [
+            '_token' => Kernel::tokenFrom($screen['body']),
+            'op' => 'studio-move',
+            'studio_id' => $studio['id'],
+            'from' => '1',
+            'to' => '0',
+        ]);
+        self::assertSame(302, $moved['status']);
+        self::assertStringContainsString('notice=studio_moved', $moved['headers']['location']);
+
+        $found = templateStudioFind($studio['id']);
+        self::assertNotNull($found);
+        self::assertSame(['faq', 'prose'], array_map(
+            static fn (array $row): string => (string) $row['kind'],
+            $found['sections']
+        ));
+    }
+
     public function testСохранениеИПрименениеЧерезАдминку(): void
     {
         $this->login();

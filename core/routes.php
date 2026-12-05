@@ -1545,7 +1545,7 @@ function coreAdminTemplates(array $params = []): void
         'category' => $category,
         'pages' => templateLibraryPageOptions(),
         'studioTemplates' => templateStudioAll(),
-    ], ['title' => 'Библиотека шаблонов — админка', 'noindex' => true]);
+    ], ['head' => ADMIN_STUDIO_HEAD, 'title' => 'Библиотека шаблонов — админка', 'noindex' => true]);
 }
 
 /**
@@ -1643,6 +1643,26 @@ function coreAdminTemplatesAction(array $params = []): void
         }
 
         finishAppAction($deleted, '/admin/templates', '');
+
+        return;
+    }
+
+    // Порядок блоков в шаблоне Studio меняет сам шаблон, поэтому право — администратора.
+    if ($op === 'studio-move') {
+        if (!roleGrantsManage(currentUser())) {
+            finishAppAction(['ok' => false, 'error' => 'Управлять шаблонами Studio может только администратор.'], '/admin/templates', '');
+
+            return;
+        }
+
+        $moved = templateStudioMove(postString('studio_id'), postInt('from') ?? -1, postInt('to') ?? -1);
+        if (($moved['ok'] ?? false) === true) {
+            finishAppAction($moved, '/admin/templates', 'studio_moved');
+
+            return;
+        }
+
+        finishAppAction($moved, '/admin/templates', '');
 
         return;
     }
