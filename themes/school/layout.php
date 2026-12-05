@@ -34,7 +34,7 @@ $shell = match (true) {
 };
 ?>
 <!doctype html>
-<html lang="ru">
+<html lang="<?= e(localizationCurrent()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,7 +57,7 @@ $shell = match (true) {
 <?php if (($themeLayoutVariant ?? '') === 'landing'): ?>
     <div class="h-1 w-full bg-accent" data-theme-layout="landing"></div>
 <?php endif; ?>
-<a class="sr-only focus:not-sr-only focus:bg-white focus:px-4" href="#main">К содержимому</a>
+<a class="sr-only focus:not-sr-only focus:bg-white focus:px-4" href="#main"><?= e(loc('skip', 'К содержимому')) ?></a>
 <?php if ($showHeader): ?>
     <?= partial('partials/header') /* @safe html */ ?>
     <div class="h-1 w-full bg-accent"></div>

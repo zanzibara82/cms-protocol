@@ -25,6 +25,9 @@ const SITE_SETTINGS_FIELDS = [
     // приходит из чекбокса формы настроек и проходит ту же транзакцию, что и тексты.
     'header_search' => ['max' => 1],
     'header_cart' => ['max' => 1],
+    // Языки переключателя: по строке «код | подпись». Нормализуется перед записью, чтобы
+    // подделанный список не вывел сайт без языка и не раздул опцию.
+    'site_languages' => ['max' => 600],
 ];
 
 // Значение по умолчанию — то, что человек видит на свежем сайте до первой правки. Пустая строка
@@ -37,6 +40,7 @@ function siteSettingDefault(string $key): string
         'header_text' => $siteName,
         'footer_text' => $siteName . ' — новости, курсы и объявления школы.',
         'footer_copyright' => 'Сделано с котом и заботой о языке.',
+        'site_languages' => LOCALIZATION_DEFAULT_LINES,
         'header_variant' => HEADER_VARIANT_DEFAULT,
         'footer_variant' => FOOTER_VARIANT_DEFAULT,
         default => '',
@@ -72,6 +76,8 @@ function siteSettingsFromPost(): array
  */
 function siteSettingsSave(array $values): void
 {
+    $values['site_languages'] = localizationNormalize((string) ($values['site_languages'] ?? ''));
+
     tx(static function () use ($values): void {
         foreach (SITE_SETTINGS_FIELDS as $key => $field) {
             setOption($key, (string) ($values[$key] ?? ''));

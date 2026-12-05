@@ -55,6 +55,8 @@ $rowClass = 'mx-auto flex w-full max-w-5xl flex-wrap items-center gap-3 px-4 py-
                 <?= partial('partials/header-account', ['centered' => $centered]) /* @safe html */ ?>
             <?php elseif ($element === 'links'): ?>
                 <?= partial('partials/bar-links', ['classes' => 'ml-auto']) /* @safe html */ ?>
+            <?php elseif ($element === 'languages'): ?>
+                <?= partial('partials/bar-languages', ['classes' => 'ml-auto']) /* @safe html */ ?>
             <?php endif; ?>
         <?php endforeach; ?>
     </div>

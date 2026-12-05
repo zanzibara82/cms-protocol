@@ -83,6 +83,8 @@ require_once __DIR__ . '/leads.php';
 require_once __DIR__ . '/lead-mail.php';
 // Настройки сайта читают установщик и экраны админки, поэтому подключаются до них.
 require_once __DIR__ . '/options.php';
+// Локализация читает список языков из опций; тема печатает язык и переключатель на своей стороне.
+require_once __DIR__ . '/localization.php';
 // Оформление темы (цвета и типографика) лежит в опциях, поэтому подключается после options.php.
 // Каркас темы печатает свой <style> из designSystemCurrent(), маршруты админки правят значения.
 require_once __DIR__ . '/design-system.php';

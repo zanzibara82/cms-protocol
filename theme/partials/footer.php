@@ -55,6 +55,8 @@ $showCopyright = in_array('copyright', $elements, true);
                     <?php endif; ?>
                 <?php elseif ($element === 'links'): ?>
                     <?= partial('partials/bar-links', ['classes' => '']) /* @safe html */ ?>
+                <?php elseif ($element === 'languages'): ?>
+                    <?= partial('partials/bar-languages', ['classes' => '']) /* @safe html */ ?>
                 <?php elseif ($element === 'search' && $showSearch): ?>
                     <div class="w-full sm:w-auto sm:flex-1"><?= partial('partials/header-search') /* @safe html */ ?></div>
                 <?php elseif ($element === 'cart' && $showCart): ?>

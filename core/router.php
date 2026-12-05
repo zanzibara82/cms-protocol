@@ -153,6 +153,8 @@ function dispatch(): void
     // читает из неё номер версии, а /login — сразу после входа.
     if (($match['meta']['sessionless'] ?? false) !== true) {
         startSession();
+        // Выбор языка запоминается только для обычных страниц: счётчик без cookies остаётся без них.
+        localizationRemember();
     }
 
     $permission = (string) ($match['meta']['permission'] ?? '');

@@ -78,6 +78,14 @@ $footer = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-
     . $textField('footer_copyright', 'Копирайт подвала', 'Строка в самом низу подвала. Пусто — строки нет.')
     . '</section>';
 
+// Языки переводят только служебные подписи полос: контент остаётся таким, как его написали
+// редакторы. Сам переключатель появляется на сайте, когда элемент «Языки» отмечен на /admin/menu.
+$languages = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-4">'
+    . '<h2 class="font-semibold">Языки сайта</h2>'
+    . '<p class="text-sm text-ink/70">Список задаёт языки переключателя и язык служебных подписей — «К содержимому», «Вход», поиск. Тексты страниц не переводятся.</p>'
+    . $textField('site_languages', 'Список языков', 'Одна строка на язык: «ru | Русский». Код — две строчные буквы, можно с областью: en_US. Пустой список возвращает русский и английский.', true)
+    . '</section>';
+
 // Режим техобслуживания: флажок и текст заглушки в одной форме с шапкой и подвалом — включение
 // режима это тоже настройка сайта, а не отдельное действие. Публичная часть при включённом
 // флажке отдаёт заглушку (503, noindex, no-store), а вход и админка остаются открытыми: иначе
@@ -92,6 +100,7 @@ $maintenance = '<section class="space-y-4 rounded-lg border border-ink/10 bg-whi
 $form = '<form class="space-y-4" method="post" action="/admin/settings" enctype="multipart/form-data">' . csrfField()
     . $header
     . $footer
+    . $languages
     . $maintenance
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:opacity-90" type="submit">Сохранить настройки</button>'
     . '</form>';

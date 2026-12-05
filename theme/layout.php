@@ -36,7 +36,7 @@ $shell = match (true) {
 // есть. Пустая колонка не печатается: страница без навигации не обрастает пустой рамкой.
 ?>
 <!doctype html>
-<html lang="ru">
+<html lang="<?= e(localizationCurrent()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -56,7 +56,7 @@ $shell = match (true) {
     <?= $head /* @safe html */ ?>
 </head>
 <body class="min-h-screen bg-paper text-ink antialiased">
-<a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:px-4 focus:py-2" href="#main">К содержимому</a>
+<a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:px-4 focus:py-2" href="#main"><?= e(loc('skip', 'К содержимому')) ?></a>
 <?php if ($showHeader): ?><?= partial('partials/header') /* @safe html */ ?><?php endif; ?>
 <main id="main" class="<?= e($shell) ?>">
     <?php if ($hasSidebar): ?>

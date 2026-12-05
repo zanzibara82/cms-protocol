@@ -10,8 +10,8 @@ $blockClass = 'flex items-center text-sm' . ($centered ? ' justify-center' : ' m
 ?>
 <div class="<?= e($blockClass) ?>">
     <?php if ($user !== null): ?>
-        <a class="inline-flex min-h-[44px] items-center hover:underline" href="/admin">Админка</a>
+        <a class="inline-flex min-h-[44px] items-center hover:underline" href="/admin"><?= e(loc('admin', 'Админка')) ?></a>
     <?php else: ?>
-        <a class="inline-flex min-h-[44px] items-center hover:underline" href="/login">Вход</a>
+        <a class="inline-flex min-h-[44px] items-center hover:underline" href="/login"><?= e(loc('login', 'Вход')) ?></a>
     <?php endif; ?>
 </div>
