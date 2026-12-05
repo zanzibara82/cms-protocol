@@ -19,10 +19,18 @@ $footerCopyright = function_exists('siteSettingValue')
 $footerVariant = function_exists('siteSettingValue') ? siteSettingValue('footer_variant') : FOOTER_VARIANT_DEFAULT;
 $plan = function_exists('footerPlan') ? footerPlan($footerVariant) : ['variant' => 'standard', 'columns' => 4, 'brand' => true];
 $columns = $plan['columns'] > 0 ? array_slice($footerSections, 0, $plan['columns']) : [];
+$elements = function_exists('siteBarElements') ? siteBarElements('footer') : SITE_BAR_DEFAULTS['footer'];
+$showMenu = in_array('menu', $elements, true) && $columns !== [];
+$showBrand = in_array('brand', $elements, true);
+$showSearch = in_array('search', $elements, true)
+    && function_exists('isAppActive') && isAppActive('news');
+$showCart = in_array('cart', $elements, true)
+    && function_exists('isAppActive') && isAppActive('commerce');
+$showCopyright = in_array('copyright', $elements, true);
 ?>
 <footer class="mt-12 border-t border-ink/10 bg-cream">
     <div class="mx-auto w-full max-w-5xl px-4 py-8 text-sm sm:px-6">
-        <?php if ($columns !== []): ?>
+        <?php if ($showMenu): ?>
             <div class="flex flex-wrap gap-x-4 gap-y-2">
                 <?php foreach ($columns as $section): ?>
                     <div class="space-y-2">
@@ -35,19 +43,27 @@ $columns = $plan['columns'] > 0 ? array_slice($footerSections, 0, $plan['columns
                     </div>
                 <?php endforeach; ?>
             </div>
-            <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <?php else: ?>
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
         <?php endif; ?>
-            <?php if ($plan['brand'] && $footerLogo !== ''): ?>
-                <img class="h-8 w-auto" src="<?= e($footerLogo) ?>" alt="">
-            <?php endif; ?>
-            <?php if ($plan['brand'] && $footerText !== ''): ?>
-                <p><?= e($footerText) ?></p>
-            <?php endif; ?>
+        <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <?php foreach ($elements as $element): ?>
+                <?php if ($element === 'brand' && $showBrand): ?>
+                    <?php if ($footerLogo !== ''): ?>
+                        <img class="h-8 w-auto" src="<?= e($footerLogo) ?>" alt="">
+                    <?php endif; ?>
+                    <?php if ($footerText !== ''): ?>
+                        <p><?= e($footerText) ?></p>
+                    <?php endif; ?>
+                <?php elseif ($element === 'links'): ?>
+                    <?= partial('partials/bar-links', ['classes' => '']) /* @safe html */ ?>
+                <?php elseif ($element === 'search' && $showSearch): ?>
+                    <div class="w-full sm:w-auto sm:flex-1"><?= partial('partials/header-search') /* @safe html */ ?></div>
+                <?php elseif ($element === 'cart' && $showCart): ?>
+                    <?= partial('partials/header-cart') /* @safe html */ ?>
+                <?php endif; ?>
+            <?php endforeach; ?>
         </div>
     </div>
-    <?php if ($footerCopyright !== ''): ?>
+    <?php if ($showCopyright && $footerCopyright !== ''): ?>
         <div class="pb-6 text-center text-xs text-ink/60"><?= e($footerCopyright) ?></div>
     <?php endif; ?>
 </footer>

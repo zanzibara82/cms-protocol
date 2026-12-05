@@ -35,6 +35,18 @@ final class MenuAdminTest extends TestCase
     protected function setUp(): void
     {
         Kernel::freshCookies();
+        deleteOption('header_elements');
+        deleteOption('footer_elements');
+        deleteOption('site_links');
+        optionsReset();
+    }
+
+    protected function tearDown(): void
+    {
+        deleteOption('header_elements');
+        deleteOption('footer_elements');
+        deleteOption('site_links');
+        optionsReset();
     }
 
     private function login(): void
@@ -96,6 +108,34 @@ final class MenuAdminTest extends TestCase
         $unknown = Kernel::get('/admin/menu?tab=chuzhaya');
 
         self::assertStringContainsString('Пункты шапки печатаются', $unknown['body'], 'неизвестная вкладка возвращает к шапке');
+    }
+
+    public function testКонструкторПолосыСохраняетСоставИСсылки(): void
+    {
+        $this->login();
+        $screen = Kernel::get('/admin/menu?tab=header');
+
+        self::assertStringContainsString('name="element[brand]"', $screen['body']);
+        self::assertStringContainsString('name="element[menu]"', $screen['body']);
+        self::assertStringContainsString('name="site_links"', $screen['body']);
+
+        $saved = Kernel::post('/admin/menu', [
+            '_token' => Kernel::tokenFrom($screen['body']),
+            'op' => 'save-bar',
+            'slot' => 'header',
+            'element[brand]' => '1',
+            'element[links]' => '1',
+            'site_links' => "FR | https://example.com/fr\nРусский | /",
+        ]);
+
+        self::assertSame(302, $saved['status']);
+        self::assertStringContainsString('notice=menu_saved', $saved['headers']['location']);
+        self::assertSame(['brand', 'links', 'account'], siteBarElements('header'), getOption('header_elements', ''));
+
+        $public = Kernel::get('/');
+        self::assertStringContainsString('FR', $public['body']);
+        self::assertStringContainsString('https://example.com/fr', $public['body']);
+        self::assertStringContainsString('Админка', $public['body'], 'элемент входа остаётся в любом составе');
     }
 
     public function testДействиеВПодвалеВозвращаетНаВкладкуПодвала(): void

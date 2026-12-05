@@ -1108,15 +1108,18 @@ function menuAdminTab(mixed $raw): string
 function coreAdminMenu(array $params = []): void
 {
     $alertReason = takeAdminFlashReason();
+    $tab = menuAdminTab(queryString('tab'));
 
     render('admin/menu', [
         'notice' => noticeForAdminScreen(CORE_NOTICE_TEXT),
         'alertTitle' => adminFailureTitle($alertReason),
         'alertReason' => $alertReason,
-        'tab' => menuAdminTab(queryString('tab')),
+        'tab' => $tab,
         'headerRows' => menuRowsForAdmin('HEADER'),
         'footerRows' => menuRowsForAdmin('FOOTER'),
         'menuSticky' => getOption('menu_sticky', '') === '1',
+        'barElements' => siteBarElements($tab === 'footer' ? 'footer' : 'header'),
+        'siteLinksRaw' => getOption('site_links', ''),
     ], ['title' => 'Меню — админка', 'noindex' => true]);
 }
 
@@ -1135,6 +1138,38 @@ function coreAdminMenuAction(array $params = []): void
 
     $op = postString('op');
     $itemId = postString('item');
+
+    // Состав полосы и ссылки: отдельная форма, общий обработчик с CSRF на входе.
+    if ($op === 'save-bar') {
+        $slot = postString('slot') === 'footer' ? 'footer' : 'header';
+        $posted = postAll()['element'] ?? [];
+        $chosen = [];
+
+        if (is_array($posted)) {
+            foreach ($posted as $id => $value) {
+                if ((string) $value === '1') {
+                    $chosen[] = (string) $id;
+                }
+            }
+        }
+
+        $saved = siteBarSave($slot, $chosen);
+        if (!$saved['ok']) {
+            finishAppAction($saved, '/admin/menu?tab=' . $slot, '');
+
+            return;
+        }
+
+        $lines = [];
+        foreach (siteLinksParse(postString('site_links')) as $link) {
+            $lines[] = $link['label'] . ' | ' . $link['href'];
+        }
+        setOption('site_links', implode("\n", $lines));
+        auditLog('menu.bar', 'menu', strtoupper($slot), [], 'Состав полосы сохранён');
+        finishAppAction(['ok' => true, 'error' => ''], '/admin/menu?tab=' . $slot, 'menu_saved');
+
+        return;
+    }
 
     // Липкая шапка — настройка всего меню, а не отдельного пункта. Чекбокс живёт на вкладке
     // «Верхнее меню»; снятая галочка пишет пустую опцию и снимает липкость тем же сохранением.
