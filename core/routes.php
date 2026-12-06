@@ -30,6 +30,8 @@ function registerCoreRoutes(): void
     // Текст и логотипы шапки/подвала — настройки контента, поэтому право то же, что у меню.
     addRoute('GET', '/admin/settings', 'coreAdminSettings', ['private' => true, 'permission' => 'login']);
     addRoute('POST', '/admin/settings', 'coreAdminSettingsAction', ['private' => true, 'permission' => 'login']);
+    // Генерация текста — private POST с CSRF: ключ модели остаётся на сервере, браузер получает только текст.
+    addRoute('POST', '/admin/ai/generate', 'coreAiGenerate', ['private' => true, 'permission' => 'login']);
     // Дизайн → Темы: каталог установленных тем и переключение активной. Установка темы меняет
     // оформление всего сайта, поэтому право — администратора (manage), а не редактора контента.
     addRoute('GET', '/admin/themes', 'coreAdminThemes', ['private' => true, 'permission' => 'manage']);
@@ -748,7 +750,7 @@ function coreAdminPageScreen(string $pageId): void
         render('admin/pages-home', $data, [
             'title' => 'Блоки главной — админка',
             'noindex' => true,
-            'head' => ADMIN_SECTIONS_HEAD,
+            'head' => ADMIN_SECTIONS_HEAD . ADMIN_AI_HEAD,
         ]);
 
         return;
@@ -765,7 +767,7 @@ function coreAdminPageScreen(string $pageId): void
     render('admin/pages-edit', $data, [
         'title' => 'Страницы — админка',
         'noindex' => true,
-        'head' => ADMIN_SECTIONS_HEAD,
+        'head' => ADMIN_SECTIONS_HEAD . ADMIN_AI_HEAD,
     ]);
 }
 
@@ -1225,12 +1227,16 @@ function coreAdminSettings(array $params = []): void
         $values[$key] = siteSettingValue($key);
     }
 
+    $tab = queryString('tab', '');
+
     render('admin/settings', [
         'notice' => noticeForAdminScreen(CORE_NOTICE_TEXT),
         'alertTitle' => adminFailureTitle($alertReason),
         'alertReason' => $alertReason,
         'values' => $values,
-    ], ['title' => 'Настройки — админка', 'noindex' => true]);
+        'tab' => $tab === 'ai' ? 'ai' : 'site',
+        'aiSettings' => aiAgentSettings(),
+    ], ['head' => ADMIN_AI_HEAD, 'title' => 'Настройки — админка', 'noindex' => true]);
 }
 
 /**
@@ -1243,6 +1249,27 @@ function coreAdminSettings(array $params = []): void
 function coreAdminSettingsAction(array $params = []): void
 {
     csrfCheck();
+
+    // Вкладка «ИИ» — отдельная форма и свои опции: ключ не должен ехать в общей форме сайта.
+    if (postString('op') === 'save-ai') {
+        $checked = aiAgentValidate([
+            'model' => postString('ai_model'),
+            'api_key' => postString('ai_api_key'),
+            'base_url' => postString('ai_base_url'),
+            'clear_key' => postString('ai_clear_key'),
+        ]);
+        if (!$checked['ok']) {
+            finishAppAction($checked, '/admin/settings?tab=ai', '');
+
+            return;
+        }
+
+        aiAgentSave($checked);
+        auditLog('ai.settings', 'settings', '', ['model' => $checked['model']], 'Настройки ИИ сохранены');
+        finishAppAction(['ok' => true, 'error' => ''], '/admin/settings?tab=ai', 'ai_saved');
+
+        return;
+    }
 
     $values = siteSettingsFromPost();
     $uploaded = [];
@@ -1288,6 +1315,20 @@ function coreAdminSettingsAction(array $params = []): void
     auditLog('settings.update', 'settings', '', ['keys' => implode(',', array_keys(SITE_SETTINGS_FIELDS))], 'Сохранены настройки шапки и подвала');
 
     finishAppAction(['ok' => true, 'error' => ''], '/admin/settings', 'settings_saved');
+}
+
+/**
+ * Генерация текста для поля редактора. Ответ — JSON с готовым текстом или причиной отказа;
+ * ключ API остаётся в опциях и в ответе не появляется.
+ *
+ * @param array<string, string> $params
+ */
+function coreAiGenerate(array $params = []): void
+{
+    csrfCheck();
+
+    $result = aiAgentGenerate(postString('prompt'), postString('value'));
+    aiJson($result, ($result['ok'] ?? false) === true ? 200 : 400);
 }
 
 // ---------------------------------------------------------------------------

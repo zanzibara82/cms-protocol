@@ -6,6 +6,8 @@ declare(strict_types=1);
 /** @var string $alertTitle */
 /** @var string $alertReason */
 /** @var array<string, string> $values */
+/** @var string $tab */
+/** @var array{model: string, base_url: string, has_key: bool, key_hint: string} $aiSettings */
 
 // Настройки шапки и подвала: текст и логотип каждого места. Одна форма на оба блока — экран
 // показывает их как одно целое, и сохраняются они одной транзакцией. Класс min-h-[44px] стоит
@@ -32,12 +34,17 @@ $logoField = static function (string $key, string $fileKey, string $label) use (
 };
 
 /** Текстовое поле: обычная строка для шапки, многострочное — для подписи подвала. */
-$textField = static function (string $key, string $label, string $hint, bool $multiline = false) use ($input, $values): string {
+$textField = static function (string $key, string $label, string $hint, bool $multiline = false, string $aiPrompt = '') use ($input, $values): string {
     $value = (string) ($values[$key] ?? '');
     $max = (string) SITE_SETTINGS_FIELDS[$key]['max'];
     $control = $multiline
         ? '<textarea class="min-h-[44px] ' . e($input) . '" name="' . e($key) . '" maxlength="' . e($max) . '" rows="3">' . e($value) . '</textarea>'
         : '<input class="min-h-[44px] ' . e($input) . '" type="text" name="' . e($key) . '" maxlength="' . e($max) . '" value="' . e($value) . '">';
+
+    if ($aiPrompt !== '') {
+        $control = '<div class="flex items-start gap-2">' . $control
+            . partial('partials/ai-button', ['field' => $key, 'prompt' => $aiPrompt]) . '</div>';
+    }
 
     return '<label class="block text-sm"><span class="font-medium">' . e($label) . '</span>'
         . $control
@@ -64,7 +71,13 @@ $header = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-
     . '<p class="text-sm text-ink/70">Логотип и название печатаются в верхней полосе каждой страницы.</p>'
     . $selectField('header_variant', 'Вид шапки', 'Минималистичная оставляет знак сайта и вход: пункты меню остаются в подвале.', headerVariantOptions())
     . $logoField('header_logo', 'header_logo_file', 'Логотип шапки')
-    . $textField('header_text', 'Текст шапки', 'Печатается рядом с логотипом. Пусто — только знак сайта.')
+    . $textField(
+        'header_text',
+        'Текст шапки',
+        'Печатается рядом с логотипом. Пусто — только знак сайта.',
+        false,
+        'Придумайте короткую подпись сайта до 60 символов. Верните только подпись.'
+    )
     . adminCheckbox('header_search', 'Поиск по материалам в шапке', '1', ($values['header_search'] ?? '') === '1')
     . adminCheckbox('header_cart', 'Ссылка на корзину в шапке', '1', ($values['header_cart'] ?? '') === '1')
     . '</section>';
@@ -74,8 +87,20 @@ $footer = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-
     . '<p class="text-sm text-ink/70">Логотип и подпись печатаются в нижней полосе каждой страницы.</p>'
     . $selectField('footer_variant', 'Вид подвала', 'Число колонок меню. Пустые колонки не печатаются.', footerVariantOptions())
     . $logoField('footer_logo', 'footer_logo_file', 'Логотип подвала')
-    . $textField('footer_text', 'Текст подвала', 'Подпись сайта под колонками меню.', true)
-    . $textField('footer_copyright', 'Копирайт подвала', 'Строка в самом низу подвала. Пусто — строки нет.')
+    . $textField(
+        'footer_text',
+        'Текст подвала',
+        'Подпись сайта под колонками меню.',
+        true,
+        'Напишите одно предложение-описание сайта для подвала, до 120 символов.'
+    )
+    . $textField(
+        'footer_copyright',
+        'Копирайт подвала',
+        'Строка в самом низу подвала. Пусто — строки нет.',
+        false,
+        'Напишите короткую дружелюбную строку копирайта, до 80 символов.'
+    )
     . '</section>';
 
 // Языки переводят только служебные подписи полос: контент остаётся таким, как его написали
@@ -94,10 +119,16 @@ $maintenance = '<section class="space-y-4 rounded-lg border border-ink/10 bg-whi
     . '<h2 class="font-semibold">Техобслуживание</h2>'
     . '<p class="text-sm text-ink/70">Пока флажок включён, посетители видят заглушку, а вход и админка остаются открытыми — режим снимается здесь же.</p>'
     . adminCheckbox('maintenance_mode', 'Включить режим техобслуживания', '1', ($values['maintenance_mode'] ?? '') === '1')
-    . $textField('maintenance_text', 'Текст заглушки', 'Объяснение для посетителя. Пусто — запасной текст «Скоро вернёмся…».', true)
+    . $textField(
+        'maintenance_text',
+        'Текст заглушки',
+        'Объяснение для посетителя. Пусто — запасной текст «Скоро вернёмся…».',
+        true,
+        'Напишите вежливое объяснение, что сайт временно недоступен и скоро вернётся, до 200 символов.'
+    )
     . '</section>';
 
-$form = '<form class="space-y-4" method="post" action="/admin/settings" enctype="multipart/form-data">' . csrfField()
+$siteForm = '<form class="space-y-4" method="post" action="/admin/settings" enctype="multipart/form-data">' . csrfField()
     . $header
     . $footer
     . $languages
@@ -105,7 +136,26 @@ $form = '<form class="space-y-4" method="post" action="/admin/settings" enctype=
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:opacity-90" type="submit">Сохранить настройки</button>'
     . '</form>';
 
+// Вкладка «ИИ»: отдельная форма, потому что ключ модели не должен ехать в общей форме сайта.
+$aiForm = '<form class="space-y-4" method="post" action="/admin/settings">' . csrfField()
+    . '<input type="hidden" name="op" value="save-ai">'
+    . partial('admin/settings-ai', ['aiSettings' => $aiSettings])
+    . '</form>';
+
+$tabLink = static function (string $href, string $label, bool $active): string {
+    $class = $active
+        ? 'inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-2 text-sm font-medium text-cream'
+        : 'inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ink/70 hover:bg-ink/5';
+    $aria = $active ? ' aria-current="page"' : '';
+
+    return '<li><a class="' . $class . '" href="' . e($href) . '"' . $aria . '>' . e($label) . '</a></li>';
+};
+$tabs = '<nav aria-label="Вкладки настроек"><ul class="flex flex-wrap gap-2">'
+    . $tabLink('/admin/settings', 'Сайт', $tab === 'site')
+    . $tabLink('/admin/settings?tab=ai', 'ИИ', $tab === 'ai')
+    . '</ul></nav>';
+
 // Отказ: заголовок из словаря уведомлений, причина — из сессионного flash (admin/alert).
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);
 
-/* @safe html */ echo adminShell('Настройки', $alert . $form, $notice);
+/* @safe html */ echo adminShell('Настройки', $alert . $tabs . ($tab === 'ai' ? $aiForm : $siteForm), $notice);

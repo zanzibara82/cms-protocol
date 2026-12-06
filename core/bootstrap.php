@@ -103,6 +103,8 @@ require_once __DIR__ . '/template-studio.php';
 require_once __DIR__ . '/pattern-library.php';
 // Поля шапки и подвала — надстройка над опциями: тема читает их на каждой странице.
 require_once __DIR__ . '/settings.php';
+// ИИ-агент: подключение к модели и генерация текста для полей редактора. Ключ живёт в опциях.
+require_once __DIR__ . '/ai-agent.php';
 // Варианты шапки и подвала: наборы флагов к настройкам выше. Шаблоны темы читают план, поэтому
 // подключается сразу после settings.php и до каркасов.
 require_once __DIR__ . '/header-variants.php';

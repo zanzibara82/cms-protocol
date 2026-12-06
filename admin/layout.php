@@ -38,6 +38,8 @@ const ADMIN_SECTIONS_HEAD = '<script src="/assets/js/admin-sections.js" defer></
     . '<script src="/assets/js/admin-section-dnd.js" defer></script>';
 // Template Studio: перетаскивание блоков в карточке сохранённого шаблона.
 const ADMIN_STUDIO_HEAD = '<script src="/assets/js/admin-studio-dnd.js" defer></script>';
+// Иконки генерации текста: запрос уходит на свой сервер, ключ модели в браузер не попадает.
+const ADMIN_AI_HEAD = '<script src="/assets/js/admin-ai.js" defer></script>';
 // Редакция: автосохранение полей страницы, локальный черновик, heartbeat блокировки и присутствия.
 const ADMIN_EDITORIAL_HEAD = '<script src="/assets/js/admin-editorial.js" defer></script>';
 // Поля файла: имя выбранного файла в строке-плейсхолдере рядом с кнопкой-иконкой (медиатека).
