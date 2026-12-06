@@ -77,16 +77,20 @@ final class PageSeoAdminTest extends TestCase
         $this->login();
         $page = $this->pageAndForm('seo-forma');
 
-        $screen = Kernel::get('/admin/pages/' . $page['id']);
-        self::assertStringContainsString('<summary class="min-h-[44px] cursor-pointer font-semibold">SEO</summary>', $screen['body']);
+        $screen = Kernel::get('/admin/pages/' . $page['id'] . '?tab=seo');
+        self::assertStringContainsString('aria-label="Вкладки страницы"', $screen['body']);
+        self::assertStringContainsString('<h2 class="font-semibold">SEO</h2>', $screen['body']);
         self::assertStringContainsString('name="seo_title"', $screen['body']);
         self::assertStringContainsString('name="seo_h1"', $screen['body']);
         self::assertStringContainsString('name="og_image_file"', $screen['body']);
         self::assertStringContainsString('name="seo_schema"', $screen['body']);
         self::assertStringContainsString('Предпросмотр Title', $screen['body']);
 
-        $home = Kernel::get('/admin/pages/home');
+        $home = Kernel::get('/admin/pages/home?tab=seo');
         self::assertStringContainsString('name="op" value="save-page-seo"', $home['body']);
+
+        $content = Kernel::get('/admin/pages/' . $page['id']);
+        self::assertStringNotContainsString('name="seo_title"', $content['body'], 'SEO живёт на своей вкладке');
     }
 
     public function testСохранениеSEOМеняетПубличнуюСтраницу(): void

@@ -11,6 +11,7 @@ declare(strict_types=1);
 /** @var array<string, string> $colorNames */
 /** @var array<string, string> $defaults */
 /** @var array<string, string> $fontNames */
+/** @var string $pattern */
 
 // Оформление темы: палитра и размеры шрифтов. Значения печатаются инлайновым <style> поверх
 // артефакта CSS, поэтому здесь только данные — ни одного правила CSS в шаблоне.
@@ -89,7 +90,25 @@ foreach ($colorNames as $key => $label) {
         . '</div>';
 }
 
-$form = '<form class="space-y-4" method="post" action="/admin/design">' . csrfField()
+$patternSection = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
+    . '<h2 class="text-base font-semibold">Фон сайта</h2>'
+    . '<p class="mt-1 text-sm text-ink/70">Картинка повторяется по всему публичному сайту и не затрагивает админку. '
+    . 'Пустое поле возвращает фон темы.</p>'
+    . partial('partials/file-picker', [
+        'name' => 'pattern_image',
+        'fileKey' => 'pattern_image_file',
+        'value' => $pattern,
+        'label' => 'Изображение фона',
+        'hint' => 'jpg, png или webp до ' . PAGE_IMAGE_MAX_MB . ' МБ. Можно вписать путь вручную.',
+        'accept' => 'image/jpeg,image/png,image/webp',
+        'buttonTitle' => 'Выбрать фоновую картинку',
+    ])
+    . ($pattern !== ''
+        ? '<div class="mt-3 h-24 rounded-lg border border-ink/10" style="background-image: url(' . e($pattern) . '); background-repeat: repeat"></div>'
+        : '')
+    . '</section>';
+
+$form = '<form class="space-y-4" method="post" action="/admin/design" enctype="multipart/form-data">' . csrfField()
     . '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<h2 class="text-base font-semibold">Цвета</h2>'
     . '<p class="mt-1 text-sm text-ink/70">Палитра печатается в страницу поверх артефакта стилей: '
@@ -103,6 +122,7 @@ $form = '<form class="space-y-4" method="post" action="/admin/design">' . csrfFi
     . 'тогда переменная не печатается и работает исходное значение CSS.</p>'
     . '<div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">' . $sizeRows . '</div>'
     . '</section>'
+    . $patternSection
     . '<div class="flex flex-wrap gap-2">'
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 text-sm font-medium text-cream hover:opacity-90" type="submit">Сохранить оформление</button>'
     . '<a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 text-sm hover:bg-ink/5" href="/admin/themes">Темы</a>'

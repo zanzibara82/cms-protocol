@@ -14,6 +14,8 @@ declare(strict_types=1);
 /** @var int $editorialVersion */
 /** @var bool $editorialCanEdit */
 /** @var array<string, string> $pageSeo */
+/** @var string $tab */
+/** @var list<array{id: string, title: string, description: string, sections: int}> $studioTemplates */
 
 // Редактор страницы: поля страницы (адрес, статус, noindex) и секции под ними. Удаление —
 // отдельная форма: формы не вкладываются друг в друга.
@@ -178,6 +180,23 @@ $sectionsCard = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '</section>'
     . partial('admin/pages-sections', ['sections' => $sections, 'target' => $target, 'kinds' => $kinds, 'version' => $editorialVersion]);
 
+$tabs = partial('admin/page-tabs', ['tab' => $tab, 'base' => $target]);
+$templateForm = partial('admin/page-template', [
+    'pageId' => (string) $page['id'],
+    'pageTitle' => (string) $page['title'],
+    'pageDescription' => (string) $page['description'],
+    'currentLayout' => pageLayoutPlan($page['layout'] ?? null)['layout'],
+    'studioTemplates' => $studioTemplates,
+    'back' => $target,
+]);
+
+$body = $editorialPanel . $pageForm . $previewSection . $clipboardSection . $sectionsCard . $deleteForm;
+if ($tab === 'seo') {
+    $body = $seoForm;
+} elseif ($tab === 'template') {
+    $body = $templateForm;
+}
+
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);
 
-/* @safe html */ echo adminShell('Страница «' . (string) $page['title'] . '»', $alert . $editorialPanel . $pageForm . $seoForm . $previewSection . $clipboardSection . $sectionsCard . $deleteForm, $notice);
+/* @safe html */ echo adminShell('Страница «' . (string) $page['title'] . '»', $alert . $tabs . $body, $notice);

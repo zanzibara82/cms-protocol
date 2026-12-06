@@ -47,6 +47,10 @@ const DESIGN_COLOR_NAMES = [
 const DESIGN_FONT_MIN = 14;
 const DESIGN_FONT_MAX = 96;
 
+// Фоновая картинка сайта: только локальный путь загрузок. Внешний адрес или произвольный
+// текст не попадёт в CSS — иначе поле стало бы способом внедрить своё правило.
+const DESIGN_PATTERN_OPTION = 'design_pattern_image';
+
 /** Шкала типографики: имя переменной => значение по умолчанию в px (как в теме). */
 /** @var array<string, int> */
 const DESIGN_FONT_DEFAULTS = [
@@ -138,6 +142,24 @@ function designTypographyOf(mixed $raw): array
 }
 
 /**
+ * Адрес фоновой картинки. Принимается только путь, который мог создать загрузчик:
+ * `/uploads/images/<id>.<jpg|png|webp>`. Всё остальное отбрасывается — `url(...)` в CSS
+ * собирается из проверенного значения, и в него нельзя подсунуть другое правило или внешний адрес.
+ */
+function designPatternPathOf(mixed $raw): string
+{
+    $value = is_string($raw) ? trim($raw) : '';
+
+    return preg_match('#^/uploads/images/[A-Za-z0-9_-]+\.(?:jpg|png|webp)$#', $value) === 1 ? $value : '';
+}
+
+/** Текущая фоновая картинка: пустая строка означает фон из темы. */
+function designPatternImage(): string
+{
+    return designPatternPathOf(getOption(DESIGN_PATTERN_OPTION, ''));
+}
+
+/**
  * Свой <style> для страницы: переменные цветов и размеров. Пустой результат означает «ничего не
  * меняли» — лишний тег на каждой странице не нужен.
  *
@@ -146,8 +168,9 @@ function designTypographyOf(mixed $raw): array
  *
  * @param array<string, string> $colors
  * @param array<string, int> $sizes
+ * @param string $pattern проверенный путь фоновой картинки
  */
-function designStyleTag(array $colors, array $sizes): string
+function designStyleTag(array $colors, array $sizes, string $pattern = ''): string
 {
     $lines = [];
 
@@ -168,15 +191,20 @@ function designStyleTag(array $colors, array $sizes): string
             : '--design-' . $key . ': ' . $size . 'px;';
     }
 
-    if ($lines === []) {
+    $pattern = designPatternPathOf($pattern);
+    if ($lines === [] && $pattern === '') {
         return '';
     }
 
-    $body = implode(' ', $lines);
+    $css = $lines === [] ? '' : ':root{' . implode(' ', $lines) . '}';
+    if ($pattern !== '') {
+        // Картинка повторяется по всему полотну: это фон сайта, а не обложка одной страницы.
+        $css .= 'body{background-image:url(' . $pattern . ');background-repeat:repeat}';
+    }
 
-    // Селекторы без пользовательских данных: :root для переменных, body для размера текста.
+    // Селекторы без пользовательских данных: :root для переменных, body для текста и фона.
     // Значения прошли проверку формата, поэтому в правило не может попасть второе объявление.
-    return '<style>:root{' . $body . '}</style>';
+    return '<style>' . $css . '</style>';
 }
 
 /**
@@ -214,7 +242,7 @@ function designLuminance(string $hex): float
  * Текущие настройки оформления из базы. Отсутствующая опция — умолчание темы, а не ошибка:
  * экран открывается на свежем сайте, где ничего не сохраняли.
  *
- * @return array{colors: array<string, string>, sizes: array<string, int>, css: string}
+ * @return array{colors: array<string, string>, sizes: array<string, int>, pattern: string, css: string}
  */
 function designSystemCurrent(): array
 {
@@ -232,14 +260,22 @@ function designSystemCurrent(): array
 
     $colors = designColorsOf($rawColors);
     $sizes = designTypographyOf($rawSizes);
+    $pattern = designPatternImage();
+    // Админка остаётся без текстуры: она рабочая поверхность, а не оформление сайта.
+    $cssPattern = str_starts_with(requestPath(), '/admin') ? '' : $pattern;
 
-    return ['colors' => $colors, 'sizes' => $sizes, 'css' => designStyleTag($colors, $sizes)];
+    return [
+        'colors' => $colors,
+        'sizes' => $sizes,
+        'pattern' => $pattern,
+        'css' => designStyleTag($colors, $sizes, $cssPattern),
+    ];
 }
 
 /**
  * Значения оформления из формы.
  *
- * @return array{colors: array<string, string>, sizes: array<string, int>}
+ * @return array{colors: array<string, string>, sizes: array<string, int>, pattern: string}
  */
 function designSystemFromPost(): array
 {
@@ -255,14 +291,18 @@ function designSystemFromPost(): array
         $rawSizes[$key] = postString('font_' . $key);
     }
 
-    return ['colors' => designColorsOf($rawColors), 'sizes' => designTypographyOf($rawSizes)];
+    return [
+        'colors' => designColorsOf($rawColors),
+        'sizes' => designTypographyOf($rawSizes),
+        'pattern' => designPatternPathOf(postString('pattern_image')),
+    ];
 }
 
 /**
  * Запись оформления одной транзакцией: экран показывает палитру как одно целое, и половина
  * сохранённых цветов хуже, чем прежний набор.
  *
- * @param array{colors: array<string, string>, sizes: array<string, int>} $values
+ * @param array{colors: array<string, string>, sizes: array<string, int>, pattern?: string} $values
  */
 function designSystemSave(array $values): void
 {
@@ -274,6 +314,11 @@ function designSystemSave(array $values): void
         foreach (DESIGN_FONT_DEFAULTS as $key => $fallback) {
             // Пустая строка — «как в теме»: переменная не печатается, и CSS темы работает сам.
             setOption('design_font_' . $key, isset($values['sizes'][$key]) ? (string) $values['sizes'][$key] : '');
+        }
+
+        // Ввоз оформления из JSON несёт только палитру и шрифты: фон сайта не перетираем.
+        if (array_key_exists('pattern', $values)) {
+            setOption(DESIGN_PATTERN_OPTION, designPatternPathOf($values['pattern']));
         }
     });
 }

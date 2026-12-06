@@ -26,8 +26,8 @@ foreach (PAGE_SEO_SCHEMA_MODES as $mode => $label) {
     $schemaOptions .= '<option value="' . e($mode) . '"' . $selected . '>' . e($label) . '</option>';
 }
 
-$content = '<details class="rounded-lg border border-ink/10 bg-white p-4">'
-    . '<summary class="min-h-[44px] cursor-pointer font-semibold">SEO</summary>'
+$content = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
+    . '<h2 class="font-semibold">SEO</h2>'
     . '<p class="mt-2 text-sm text-ink/70">Пустые поля автоматически заполняются из заголовка и содержания страницы.</p>'
     . '<form class="mt-4 space-y-4" method="post" action="' . e($target) . '" enctype="multipart/form-data">'
     . csrfField()
@@ -88,6 +88,6 @@ $content = '<details class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<label class="block text-sm"><span class="block font-medium">Schema.org</span>'
     . '<select class="min-h-[44px] ' . e($input) . '" name="seo_schema">' . $schemaOptions . '</select></label>'
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 text-sm font-medium text-cream hover:opacity-90" type="submit">Сохранить SEO</button>'
-    . '</form></details>';
+    . '</form></section>';
 
 /* @safe html */ echo $content;

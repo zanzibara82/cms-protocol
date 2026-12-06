@@ -49,6 +49,7 @@ final class DesignAdminTest extends TestCase
         foreach (['h1', 'h2', 'h3', 'body'] as $key) {
             deleteOption('design_font_' . $key);
         }
+        deleteOption('design_pattern_image');
 
         optionsReset();
     }
@@ -62,6 +63,7 @@ final class DesignAdminTest extends TestCase
         foreach (['h1', 'h2', 'h3', 'body'] as $key) {
             deleteOption('design_font_' . $key);
         }
+        deleteOption('design_pattern_image');
 
         optionsReset();
     }
@@ -113,6 +115,39 @@ final class DesignAdminTest extends TestCase
         // Контраст считается, а не спрашивается: человек видит число и порог.
         self::assertStringContainsString(':1', $screen['body'], 'коэффициент контраста напечатан');
         self::assertStringContainsString('noindex, nofollow', $screen['body'], 'приватный экран закрыт от поиска');
+    }
+
+    public function testФонСайтаСохраняетсяИПечатаетсяТолькоНаПубличнойСтранице(): void
+    {
+        $this->login(self::ADMIN_EMAIL, self::ADMIN_PASSWORD);
+        $screen = Kernel::get('/admin/design');
+
+        self::assertStringContainsString('Фон сайта', $screen['body']);
+        self::assertStringContainsString('name="pattern_image"', $screen['body']);
+        self::assertStringContainsString('name="pattern_image_file"', $screen['body']);
+
+        $saved = Kernel::post('/admin/design', [
+            '_token' => Kernel::tokenFrom($screen['body']),
+            'pattern_image' => '/uploads/images/fon.png',
+        ]);
+        self::assertSame(302, $saved['status']);
+        self::assertSame('/uploads/images/fon.png', getOption('design_pattern_image'));
+
+        $home = Kernel::get('/');
+        self::assertStringContainsString('body{background-image:url(/uploads/images/fon.png)', $home['body']);
+        self::assertStringContainsString('background-repeat:repeat', $home['body']);
+
+        $admin = Kernel::get('/admin/design');
+        self::assertStringNotContainsString('body{background-image:url', $admin['body'], 'админка без текстуры');
+
+        $bad = Kernel::post('/admin/design', [
+            '_token' => Kernel::tokenFrom($admin['body']),
+            'pattern_image' => 'https://evil.test/x.png); color:red;',
+        ]);
+        self::assertSame(302, $bad['status']);
+        optionsReset();
+        self::assertSame('', getOption('design_pattern_image'), 'внешний адрес не проходит');
+        self::assertStringNotContainsString('evil.test', Kernel::get('/')['body']);
     }
 
     public function testСохранениеПалитрыМеняетПубличнуюСтраницу(): void

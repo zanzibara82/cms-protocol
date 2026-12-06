@@ -125,6 +125,58 @@ final class TemplateStudioAdminTest extends TestCase
         ));
     }
 
+    public function testВкладкаШаблонаВРедактореСохраняетИВозвращаетНаНеё(): void
+    {
+        $this->login();
+        $created = createPage([
+            'title' => 'Страница с вкладкой шаблона',
+            'slug' => 'stranitsa-s-vkladkoj-shablona',
+            'description' => 'Описание',
+            'status' => PAGES_STATUS_DRAFT,
+            'noindex' => '1',
+        ]);
+        self::assertTrue($created['ok'], $created['error']);
+        $pageId = (string) $created['id'];
+        self::assertTrue(createSection($pageId, [
+            'kind' => 'prose', 'title' => 'Блок страницы', 'lead_text' => 'Текст.',
+        ])['ok']);
+
+        $screen = Kernel::get('/admin/pages/' . $pageId . '?tab=template');
+        self::assertSame(200, $screen['status']);
+        self::assertStringContainsString('aria-label="Вкладки страницы"', $screen['body']);
+        self::assertStringContainsString('name="source_page" value="' . $pageId . '"', $screen['body']);
+        self::assertStringContainsString('name="studio_title"', $screen['body']);
+
+        $saved = Kernel::post('/admin/templates', [
+            '_token' => Kernel::tokenFrom($screen['body']),
+            'op' => 'studio-save',
+            'source_page' => $pageId,
+            'back' => '/admin/pages/' . $pageId,
+            'studio_title' => 'Шаблон из вкладки',
+            'studio_slug' => 'shablon-iz-vkladki',
+            'studio_layout' => 'default',
+        ]);
+        self::assertSame(302, $saved['status']);
+        self::assertStringContainsString('notice=studio_saved', $saved['headers']['location']);
+        self::assertStringContainsString('tab=template', $saved['headers']['location']);
+
+        $studio = templateStudioAll()[0] ?? null;
+        self::assertNotNull($studio);
+
+        $screen = Kernel::get('/admin/pages/' . $pageId . '?tab=template');
+        self::assertStringContainsString('name="op" value="studio-apply"', $screen['body']);
+
+        $applied = Kernel::post('/admin/templates', [
+            '_token' => Kernel::tokenFrom($screen['body']),
+            'op' => 'studio-apply',
+            'page' => $pageId,
+            'back' => '/admin/pages/' . $pageId,
+            'studio_template' => $studio['id'],
+        ]);
+        self::assertSame(302, $applied['status']);
+        self::assertStringContainsString('tab=template', $applied['headers']['location']);
+    }
+
     public function testСохранениеИПрименениеЧерезАдминку(): void
     {
         $this->login();

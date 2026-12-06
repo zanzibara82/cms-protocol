@@ -84,6 +84,23 @@ final class DesignSystemTest extends TestCase
         self::assertSame('', $css);
     }
 
+    public function testФоноваяКартинкаПринимаетТолькоЛокальныйПутьЗагрузок(): void
+    {
+        self::assertSame('/uploads/images/fon123.webp', designPatternPathOf('/uploads/images/fon123.webp'));
+        self::assertSame('', designPatternPathOf('https://evil.test/x.png'));
+        self::assertSame('', designPatternPathOf('/uploads/images/../../etc/passwd.png'));
+        self::assertSame('', designPatternPathOf('/uploads/images/x.png); color:red;'));
+    }
+
+    public function testСтильФонаПечатаетсяОтдельнымПравиломBody(): void
+    {
+        $css = designStyleTag(designColorsOf([]), designTypographyOf([]), '/uploads/images/fon.jpg');
+
+        self::assertStringContainsString('body{background-image:url(/uploads/images/fon.jpg)', $css);
+        self::assertStringContainsString('background-repeat:repeat', $css);
+        self::assertSame('', designStyleTag(designColorsOf([]), designTypographyOf([]), 'https://evil.test/x.png'));
+    }
+
     public function testКонтрастТекстаПроверяется(): void
     {
         // Белый текст на светлом фоне — не «стиль», а нечитаемая страница: правило возвращает

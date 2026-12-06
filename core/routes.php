@@ -723,7 +723,10 @@ function coreAdminPageScreen(string $pageId): void
     $editor = currentUser();
     contentRevisionEnsureBaseline('page', $pageId);
     $editorialVersion = contentRevisionVersion('page', $pageId);
+    $tab = queryString('tab', '');
     $data = [
+        'tab' => in_array($tab, ['seo', 'template'], true) ? $tab : 'content',
+        'studioTemplates' => templateStudioAll(),
         'kinds' => pagesKindOptions(),
         'sections' => pageSections($pageId),
         'notice' => noticeForAdminScreen(CORE_NOTICE_TEXT),
@@ -1489,7 +1492,8 @@ function coreAdminDesign(array $params = []): void
         'colorNames' => DESIGN_COLOR_NAMES,
         'defaults' => DESIGN_COLOR_DEFAULTS,
         'fontNames' => DESIGN_FONT_NAMES,
-    ], ['title' => 'Оформление — админка', 'noindex' => true]);
+        'pattern' => $current['pattern'],
+    ], ['head' => FILE_FIELD_HEAD, 'title' => 'Оформление — админка', 'noindex' => true]);
 }
 
 /**
@@ -1504,10 +1508,27 @@ function coreAdminDesignAction(array $params = []): void
     csrfCheck();
 
     $values = designSystemFromPost();
+    $storedHref = '';
+    $file = uploadedFile('pattern_image_file');
+
+    if ($file !== null) {
+        $stored = pageImageStore($file);
+        if (($stored['ok'] ?? false) !== true) {
+            finishAppAction(['ok' => false, 'error' => (string) ($stored['error'] ?? '')], '/admin/design', '');
+
+            return;
+        }
+
+        $values['pattern'] = (string) $stored['href'];
+        $storedHref = (string) $stored['href'];
+    }
 
     try {
         designSystemSave($values);
     } catch (Throwable $error) {
+        if ($storedHref !== '') {
+            pageImageDelete($storedHref);
+        }
         logError('design.save_failed', ['message' => $error->getMessage()]);
         finishAppAction(['ok' => false, 'error' => 'Оформление не сохранилось — повторите попытку.'], '/admin/design', '');
 
@@ -1584,6 +1605,19 @@ function templateLibraryPageOptions(): array
 }
 
 /**
+ * Возврат после действия Studio из редактора страницы: скрытое поле приходит только с его
+ * вкладки «Шаблон». Посторонний адрес не принимается — форма не должна стать открытым редиректом.
+ */
+function templatesStudioBack(string $raw, string $fallback): string
+{
+    if ($raw === '/admin/pages/home' || preg_match('#^/admin/pages/[A-Za-z0-9_-]+$#', $raw) === 1) {
+        return $raw . '?tab=template';
+    }
+
+    return $fallback;
+}
+
+/**
  * Применение шаблона. Один POST-обработчик (op) — точка проверки CSRF одна, как у конструктора.
  *
  * Страница приходит идентификатором из формы, а не из адреса: экран общий, и применять шаблон
@@ -1624,7 +1658,7 @@ function coreAdminTemplatesAction(array $params = []): void
 
             if (($saved['ok'] ?? false) === true) {
                 auditLog('studio.save', 'template', (string) $saved['id'], [], 'Создан шаблон Studio');
-                finishAppAction(['ok' => true, 'error' => ''], '/admin/templates', 'studio_saved');
+                finishAppAction(['ok' => true, 'error' => ''], templatesStudioBack(postString('back'), '/admin/templates'), 'studio_saved');
 
                 return;
             }
@@ -1670,7 +1704,10 @@ function coreAdminTemplatesAction(array $params = []): void
     if ($op === 'studio-apply') {
         $studioPageId = postString('page');
         $appliedStudio = templateStudioApply(postString('studio_template'), $studioPageId, postString('replace') === '1', nowUtc());
-        $toStudio = $studioPageId === PAGES_HOME_ID ? '/admin/pages/home' : '/admin/pages/' . $studioPageId;
+        $toStudio = templatesStudioBack(
+            postString('back'),
+            $studioPageId === PAGES_HOME_ID ? '/admin/pages/home' : '/admin/pages/' . $studioPageId
+        );
 
         if (($appliedStudio['ok'] ?? false) === true) {
             auditLog('studio.apply', 'page', $studioPageId, [], 'Применён шаблон Studio');

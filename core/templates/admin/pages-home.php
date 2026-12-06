@@ -8,6 +8,8 @@ declare(strict_types=1);
 /** @var list<array{kind: string, name: string}> $kinds */
 /** @var list<array<string, mixed>> $sections */
 /** @var array<string, string> $pageSeo */
+/** @var string $tab */
+/** @var list<array{id: string, title: string, description: string, sections: int}> $studioTemplates */
 /** @var array{label: string, updated_at: string, section: array<string, mixed>}|null $clipboard */
 /** @var int $editorialVersion */
 
@@ -41,6 +43,23 @@ if ($clipboard !== null) {
         . '</div></section>';
 }
 
+$tabs = partial('admin/page-tabs', ['tab' => $tab, 'base' => '/admin/pages/home']);
+$templateForm = partial('admin/page-template', [
+    'pageId' => PAGES_HOME_ID,
+    'pageTitle' => (string) configValue('SITE_NAME', 'Школа'),
+    'pageDescription' => 'Новости, курсы и объявления школы английского языка.',
+    'currentLayout' => PAGE_LAYOUT_DEFAULT,
+    'studioTemplates' => $studioTemplates,
+    'back' => '/admin/pages/home',
+]);
+
+$body = $clipboardCard . $sectionsCard;
+if ($tab === 'seo') {
+    $body = $seoForm;
+} elseif ($tab === 'template') {
+    $body = $templateForm;
+}
+
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);
 
-/* @safe html */ echo adminShell('Блоки главной', $alert . $seoForm . $clipboardCard . $sectionsCard, $notice);
+/* @safe html */ echo adminShell('Блоки главной', $alert . $tabs . $body, $notice);
