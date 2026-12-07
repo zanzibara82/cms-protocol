@@ -9,6 +9,7 @@ return [
     'title' => 'Новости',
     'version' => '1.1.0',
     'requiresCore' => '1.1.0',
+    'themeSupports' => ['app-styles'],
     'privatePaths' => ['/news/admin'],
     'sql' => __DIR__ . '/sql',
     'adminNav' => [['href' => '/news/admin', 'label' => 'Новости']],

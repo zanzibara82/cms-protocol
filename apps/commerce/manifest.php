@@ -10,6 +10,7 @@ return [
     'title' => 'Интернет-магазин',
     'version' => '1.0.0',
     'requiresCore' => '1.1.0',
+    'themeSupports' => ['app-styles'],
     'privatePaths' => ['/commerce/admin'],
     'sql' => __DIR__ . '/sql',
     'adminNav' => [['href' => '/commerce/admin', 'label' => 'Магазин']],

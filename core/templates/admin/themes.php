@@ -61,6 +61,10 @@ foreach ($themes as $theme) {
     if ($supports !== []) {
         $meta .= ' · поддерживает: ' . implode(', ', $supports);
     }
+    $appStyles = array_map(static fn (mixed $item): string => e((string) $item), (array) ($theme['appStyles'] ?? []));
+    if ($appStyles !== []) {
+        $meta .= ' · стили разделов: ' . implode(', ', $appStyles);
+    }
 
     $action = $isActive
         ? ''

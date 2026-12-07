@@ -84,6 +84,32 @@ function appManifest(string $id): ?array
     return $manifests[$id] ?? null;
 }
 
+/**
+ * Возможности темы, которые раздел объявил в своём манифесте (`themeSupports`).
+ * Неизвестные имена отбрасываются по тому же перечню, что и у самих тем: раздел не может
+ * объявить возможность, о которой ядро ничего не знает.
+ *
+ * @return list<string>
+ */
+function appThemeSupports(string $app): array
+{
+    $manifest = appManifest($app);
+    $declared = $manifest['themeSupports'] ?? null;
+    if (!is_array($declared)) {
+        return [];
+    }
+
+    $features = [];
+    foreach ($declared as $feature) {
+        if (is_string($feature) && in_array($feature, THEME_SUPPORTED_FEATURES, true)
+            && !in_array($feature, $features, true)) {
+            $features[] = $feature;
+        }
+    }
+
+    return $features;
+}
+
 /** @return array<string, array<string, mixed>> */
 function appInstallations(): array
 {

@@ -44,12 +44,18 @@ $appButtons = static function (array $app): string {
 $labels = appStateLabels();
 $rows = '';
 foreach ($apps as $app) {
+    $reason = (string) $app['reason'];
+    $themeFeatures = appThemeSupports((string) ($app['id'] ?? ''));
+    if ($themeFeatures !== []) {
+        $reason .= ' · возможности темы: ' . implode(', ', $themeFeatures);
+    }
+
     $rows .= '<tr class="border-b border-ink/10">'
         . '<th class="py-3 pr-3 pl-4 text-left font-medium">' . e($app['title']) . '</th>'
         . '<td class="py-3 pr-3 text-sm text-ink/70">' . e($labels[$app['state']] ?? $app['state']) . '</td>'
         . '<td class="py-3 pr-3 text-sm text-ink/70">' . e($app['dbVersion'] === '' ? '—' : $app['dbVersion'])
         . ' / ' . e($app['manifestVersion']) . '</td>'
-        . '<td class="py-3 pr-3 text-sm text-ink/60">' . e($app['reason']) . '</td>'
+        . '<td class="py-3 pr-3 text-sm text-ink/60">' . e($reason) . '</td>'
         . '<td class="py-3 pr-4 text-right"><div class="flex flex-wrap justify-end gap-2">' . $appButtons($app) . '</div></td>'
         . '</tr>';
 }

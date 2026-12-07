@@ -52,11 +52,25 @@ final class ThemeAppTemplateOverrideTest extends TestCase
         self::assertStringContainsString('Новости', $response['body']);
     }
 
+    public function testТемаОтдаётСтилиТолькоСвоемуРазделу(): void
+    {
+        setOption('active_theme', 'school');
+        optionsReset();
+
+        $news = Kernel::get('/news');
+        self::assertSame(200, $news['status']);
+        self::assertStringContainsString('data-theme-app-style="news"', $news['body']);
+
+        $home = Kernel::get('/');
+        self::assertStringNotContainsString('data-theme-app-style=', $home['body'], 'стили раздела не текут на другие страницы');
+    }
+
     public function testБезАктивнойТемыШаблонПриложенияОстаётсяПервым(): void
     {
         $response = Kernel::get('/news');
 
         self::assertSame(200, $response['status']);
         self::assertStringNotContainsString('data-theme-template=', $response['body']);
+        self::assertStringNotContainsString('data-theme-app-style=', $response['body']);
     }
 }

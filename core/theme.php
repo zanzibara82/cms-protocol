@@ -21,9 +21,9 @@ function themesRoot(): string
 // Ошибка возвращается значением, а не исключением: испорченный манифест одной темы не должен
 // ронять каталог целиком — остальные темы остаются доступны, а причина видна администратору.
 /** @var list<string> */
-const THEME_SUPPORTED_FEATURES = ['sidebar', 'preview', 'app-templates', 'custom-layouts'];
+const THEME_SUPPORTED_FEATURES = ['sidebar', 'preview', 'app-templates', 'custom-layouts', 'app-styles'];
 
-/** @return array{error: string, slug: string, name: string, version: string, description: string, author: string, license: string, preview: string, colors: array<string, string>, layouts: list<string>, templates: list<string>, supports: list<string>} */
+/** @return array{error: string, slug: string, name: string, version: string, description: string, author: string, license: string, preview: string, colors: array<string, string>, layouts: list<string>, templates: list<string>, supports: list<string>, appStyles: list<string>} */
 function themeManifestParse(string $json): array
 {
     $empty = [
@@ -39,6 +39,7 @@ function themeManifestParse(string $json): array
         'layouts' => [],
         'templates' => [],
         'supports' => [],
+        'appStyles' => [],
     ];
 
     try {
@@ -113,6 +114,18 @@ function themeManifestParse(string $json): array
         }
     }
 
+    // Стили приложений: список идентификаторов разделов, для которых тема присылает свой CSS.
+    // Имя — только латиница, цифры и дефис: из него строится путь к файлу темы.
+    $appStyles = [];
+    if (is_array($decoded['appStyles'] ?? null)) {
+        foreach ($decoded['appStyles'] as $app) {
+            if (is_string($app) && preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/', $app) === 1
+                && !in_array($app, $appStyles, true)) {
+                $appStyles[] = $app;
+            }
+        }
+    }
+
     return [
         'error' => '',
         'slug' => $slug,
@@ -126,6 +139,7 @@ function themeManifestParse(string $json): array
         'layouts' => $layouts,
         'templates' => $templates,
         'supports' => $supports,
+        'appStyles' => $appStyles,
     ];
 }
 

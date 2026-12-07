@@ -14,5 +14,6 @@
   },
   "layouts": ["default", "landing", "full-width"],
   "templates": ["news/feed"],
-  "supports": ["sidebar", "preview", "app-templates", "custom-layouts"]
+  "appStyles": ["news"],
+  "supports": ["sidebar", "preview", "app-templates", "custom-layouts", "app-styles"]
 }

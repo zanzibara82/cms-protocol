@@ -192,7 +192,11 @@ function themeZipPlan(string $tmp): array
     if ($manifest['slug'] !== $slug) {
         return $fail('Имя каталога и slug в манифесте не совпадают.');
     }
-    foreach (['layouts' => '/^[a-z0-9-]+$/', 'templates' => '/^[a-z0-9-]+\/[a-z0-9-]+$/'] as $field => $pattern) {
+    foreach ([
+        'layouts' => '/^[a-z0-9-]+$/',
+        'templates' => '/^[a-z0-9-]+\/[a-z0-9-]+$/',
+        'appStyles' => '/^[a-z0-9-]+$/',
+    ] as $field => $pattern) {
         foreach ((array) $manifest[$field] as $value) {
             if (preg_match($pattern, (string) $value) !== 1) {
                 return $fail('В манифесте небезопасное имя ' . $field . ': ' . (string) $value);

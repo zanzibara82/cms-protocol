@@ -11,6 +11,7 @@ return [
     'title' => 'SEO и статистика',
     'version' => '1.5.0',
     'requiresCore' => '1.1.0',
+    'themeSupports' => ['app-styles'],
     'privatePaths' => ['/seo/admin'],
     'sql' => __DIR__ . '/sql',
     'seed' => __DIR__ . '/seed.php',

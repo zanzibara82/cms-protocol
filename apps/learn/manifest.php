@@ -11,6 +11,7 @@ return [
     'title' => 'Курсы',
     'version' => '1.0.0',
     'requiresCore' => '1.2.0',
+    'themeSupports' => ['app-styles'],
     'privatePaths' => ['/learn/admin'],
     'sql' => __DIR__ . '/sql',
     'adminNav' => [['href' => '/learn/admin', 'label' => 'Курсы']],

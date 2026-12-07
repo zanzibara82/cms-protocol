@@ -11,6 +11,7 @@ return [
     'title' => 'Доска объявлений',
     'version' => '1.5.0',
     'requiresCore' => '1.1.0',
+    'themeSupports' => ['app-styles'],
     'privatePaths' => ['/classifieds/admin'],
     'sql' => __DIR__ . '/sql',
     'adminNav' => [['href' => '/classifieds/admin', 'label' => 'Доска']],
