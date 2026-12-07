@@ -139,6 +139,12 @@ function loginBlocked(string $email, string $ip, ?DateTimeImmutable $now = null)
 {
     $moment = $now ?? nowUtc();
 
+    // Настраиваемый бан по адресу: три неудачи подряд закрывают вход до тех пор,
+    // пока они не выпадут из окна. Старый лимит по адресу почты работает вместе с ним.
+    if (securityIsBanned($ip)) {
+        return true;
+    }
+
     $byEmail = (int) value(
         'SELECT COUNT(*) FROM ' . t('login_attempt') . ' WHERE email = ? AND attempted_at > ?',
         [mb_strtolower(trim($email)), utcStamp($moment->sub(new DateInterval('PT' . LOGIN_WINDOW_EMAIL . 'M')))]

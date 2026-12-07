@@ -22,6 +22,10 @@ final class LoginLimitTest extends TestCase
     {
         TestDb::clearTable('login_attempt');
         TestDb::clearTable('user');
+        // Этот набор проверяет прежние лимиты по адресу почты и IP: настраиваемый бан
+        // закрыл бы серию замеров раньше, чем сработает старый предел.
+        setOption('security_enabled', '');
+        optionsReset();
     }
 
     private function now(): DateTimeImmutable

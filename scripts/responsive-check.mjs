@@ -139,6 +139,7 @@ const ADMIN_PAGES = [
   { name: 'страницы: главная', href: '/admin/pages/home' },
   { name: 'меню', href: '/admin/menu' },
   { name: 'настройки', href: '/admin/settings' },
+  { name: 'безопасность', href: '/admin/security' },
   { name: 'темы', href: '/admin/themes' },
   { name: 'оформление', href: '/admin/design' },
   { name: 'шаблоны', href: '/admin/templates' },

@@ -30,6 +30,9 @@ function registerCoreRoutes(): void
     // Текст и логотипы шапки/подвала — настройки контента, поэтому право то же, что у меню.
     addRoute('GET', '/admin/settings', 'coreAdminSettings', ['private' => true, 'permission' => 'login']);
     addRoute('POST', '/admin/settings', 'coreAdminSettingsAction', ['private' => true, 'permission' => 'login']);
+    // Безопасность: настройки блокировки, список забаненных адресов и журнал — только администратору.
+    addRoute('GET', '/admin/security', 'coreAdminSecurity', ['private' => true, 'permission' => 'manage']);
+    addRoute('POST', '/admin/security', 'coreAdminSecurityAction', ['private' => true, 'permission' => 'manage']);
     // Генерация текста — private POST с CSRF: ключ модели остаётся на сервере, браузер получает только текст.
     addRoute('POST', '/admin/ai/generate', 'coreAiGenerate', ['private' => true, 'permission' => 'login']);
     // Дизайн → Темы: каталог установленных тем и переключение активной. Установка темы меняет
@@ -1315,6 +1318,76 @@ function coreAdminSettingsAction(array $params = []): void
     auditLog('settings.update', 'settings', '', ['keys' => implode(',', array_keys(SITE_SETTINGS_FIELDS))], 'Сохранены настройки шапки и подвала');
 
     finishAppAction(['ok' => true, 'error' => ''], '/admin/settings', 'settings_saved');
+}
+
+/**
+ * Экран безопасности: настройки защиты от подбора, забаненные адреса и последние строки журнала.
+ *
+ * @param array<string, string> $params
+ */
+function coreAdminSecurity(array $params = []): void
+{
+    $alertReason = takeAdminFlashReason();
+
+    render('admin/security', [
+        'notice' => noticeForAdminScreen(CORE_NOTICE_TEXT),
+        'alertTitle' => adminFailureTitle($alertReason),
+        'alertReason' => $alertReason,
+        'settings' => securitySettings(),
+        'bans' => securityBannedIps(),
+        'logs' => securityLog(),
+        'attemptsMin' => SECURITY_ATTEMPTS_MIN,
+        'attemptsMax' => SECURITY_ATTEMPTS_MAX,
+        'windowMin' => SECURITY_WINDOW_MIN,
+        'windowMax' => SECURITY_WINDOW_MAX,
+        'defaults' => ['attempts' => SECURITY_ATTEMPTS_DEFAULT, 'window' => SECURITY_WINDOW_DEFAULT],
+    ], ['title' => 'Безопасность — админка', 'noindex' => true]);
+}
+
+/**
+ * Действия экрана безопасности: одна точка CSRF, PRG с ключом уведомления.
+ *
+ * @param array<string, string> $params
+ */
+function coreAdminSecurityAction(array $params = []): void
+{
+    csrfCheck();
+
+    $op = postString('op');
+    if ($op === 'save-security') {
+        $checked = securityValidate([
+            'enabled' => postString('enabled'),
+            'attempts' => postString('attempts'),
+            'window' => postString('window'),
+        ]);
+        if (!$checked['ok']) {
+            finishAppAction($checked, '/admin/security', '');
+
+            return;
+        }
+
+        securitySave($checked);
+        auditLog('security.settings', 'settings', '', [
+            'enabled' => $checked['enabled'] ? '1' : '0',
+            'attempts' => (string) $checked['attempts'],
+        ], 'Настройки безопасности сохранены');
+        finishAppAction(['ok' => true, 'error' => ''], '/admin/security', 'security_saved');
+
+        return;
+    }
+
+    if ($op === 'unban-ip') {
+        $ip = postString('ip');
+        if (securityUnbanIp($ip)) {
+            finishAppAction(['ok' => true, 'error' => ''], '/admin/security', 'security_unbanned');
+
+            return;
+        }
+
+        finishAppAction(['ok' => false, 'error' => 'Некорректный адрес — обновите список.'], '/admin/security', '');
+    }
+
+    finishAppAction(['ok' => false, 'error' => 'Неизвестное действие.'], '/admin/security', '');
 }
 
 /**

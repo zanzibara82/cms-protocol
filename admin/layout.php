@@ -20,6 +20,7 @@ const ADMIN_CORE_TABS = [
     ['href' => '/admin/consents', 'label' => 'Согласия'],
     ['href' => '/admin/audit', 'label' => 'Журнал'],
     ['href' => '/admin/settings', 'label' => 'Настройки'],
+    ['href' => '/admin/security', 'label' => 'Безопасность'],
     // Дизайн → Темы и Оформление: реестр тем и палитра активной темы. Вкладки стоят рядом,
     // потому что это один раздел оформления, и человек ищет их вместе.
     ['href' => '/admin/themes', 'label' => 'Темы'],
