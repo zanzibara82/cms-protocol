@@ -108,10 +108,16 @@ function apiV1EntryPayload(array $entry): array
     $out = [];
 
     foreach ($fields as $field) {
+        $options = contentFieldOptions($field);
+        if (!$options['api']) {
+            continue;
+        }
+
         $key = (string) $field['field_key'];
         $raw = $data[$key] ?? '';
         $out[] = [
-            'key' => $key,
+            'key' => $options['apiAlias'] !== '' ? $options['apiAlias'] : $key,
+            'source' => $key,
             'label' => (string) $field['label'],
             'kind' => (string) $field['kind'],
             'value' => is_array($raw) ? array_values($raw) : (string) $raw,

@@ -75,10 +75,15 @@ foreach ($rows as $index => $row) {
         . '<select class="min-h-[44px] ' . e($input) . '" multiple size="4" name="field_types[' . e((string) $index) . '][]">'
         . $typeSelect . '</select>'
         . '<span class="mt-1.5 block text-ink/60">Только для поля «Связь с записью». Без выбора — записи любого активного типа.</span></label>'
+        . '<label class="block min-w-0 text-sm"><span class="block font-medium">Ключ в API</span>'
+        . '<input class="min-h-[44px] ' . e($input) . ' font-mono" type="text" name="field_api_alias[]"'
+        . ' maxlength="64" value="' . e((string) ($row['apiAlias'] ?? '')) . '">'
+        . '<span class="mt-1.5 block text-ink/60">Пусто — ключ поля. Только латиница, цифры и подчёркивание.</span></label>'
         . '</div>'
         . '<div class="mt-3 flex flex-wrap items-center gap-4">'
         . adminCheckbox('field_required[' . e((string) $index) . ']', 'Обязательное поле', '1', (bool) ($row['required'] ?? false))
         . adminCheckbox('field_repeatable[' . e((string) $index) . ']', 'Несколько значений', '1', (bool) ($row['repeatable'] ?? false))
+        . adminCheckbox('field_api_off[' . e((string) $index) . ']', 'Не показывать в API', '1', (bool) ($row['apiOff'] ?? false))
         . adminCheckbox('field_delete[' . e((string) $index) . ']', 'Убрать поле в архив', '1', false)
         . '</div>'
         . '</li>';

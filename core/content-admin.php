@@ -84,6 +84,8 @@ function contentAdminFieldRowsFromPost(array $post): array
             'kind' => $kind,
             'required' => isOn($post['field_required'][$index] ?? null),
             'repeatable' => isOn($post['field_repeatable'][$index] ?? null),
+            'apiOff' => isOn($post['field_api_off'][$index] ?? null),
+            'apiAlias' => is_string($post['field_api_alias'][$index] ?? null) ? trim($post['field_api_alias'][$index]) : '',
             'hint' => $hint,
             'options' => $options,
             'types' => $types,
@@ -112,6 +114,8 @@ function contentAdminDomainRowsFromPost(array $post): array
         'field_options' => [],
         'field_required' => [],
         'field_repeatable' => [],
+        'field_api_off' => [],
+        'field_api_alias' => [],
         'field_types' => [],
     ];
 
@@ -124,6 +128,8 @@ function contentAdminDomainRowsFromPost(array $post): array
         $raw['field_options'][$index] = (string) $row['options'];
         $raw['field_required'][$index] = $row['required'] ? '1' : '0';
         $raw['field_repeatable'][$index] = $row['repeatable'] ? '1' : '0';
+        $raw['field_api_off'][$index] = $row['apiOff'] ? '1' : '0';
+        $raw['field_api_alias'][$index] = $row['apiAlias'];
         $raw['field_types'][$index] = $row['types'];
     }
 
@@ -143,16 +149,19 @@ function contentAdminFieldRows(array $fields): array
 
     foreach ($fields as $field) {
         $key = (string) $field['field_key'];
+        $options = contentFieldOptions($field);
         $rows[] = [
             'label' => (string) $field['label'],
             'key' => $key,
             'original' => $key,
             'kind' => (string) $field['kind'],
             'required' => (int) $field['required'] === 1,
-            'repeatable' => contentFieldOptions($field)['repeatable'],
+            'repeatable' => $options['repeatable'],
+            'apiOff' => !$options['api'],
+            'apiAlias' => $options['apiAlias'],
             'hint' => (string) $field['hint'],
             'options' => contentFieldChoicesText($field),
-            'types' => contentFieldOptions($field)['types'],
+            'types' => $options['types'],
         ];
     }
 
@@ -173,6 +182,8 @@ function contentAdminFieldRowsPadded(array $rows): array
             'kind' => CONTENT_FIELD_TEXT,
             'required' => false,
             'repeatable' => false,
+            'apiOff' => false,
+            'apiAlias' => '',
             'hint' => '',
             'options' => '',
             'types' => [],

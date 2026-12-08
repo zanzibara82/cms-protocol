@@ -72,6 +72,15 @@ final class ApiV1Test extends TestCase
             'field_required[0]' => '1',
             'field_hint[0]' => '',
             'field_options[0]' => '',
+            'field_api_alias[0]' => 'subject',
+            'field_label[1]' => 'Секрет',
+            'field_key[1]' => 'secret',
+            'field_original[1]' => '',
+            'field_kind[1]' => CONTENT_FIELD_TEXT,
+            'field_required[1]' => '0',
+            'field_hint[1]' => '',
+            'field_options[1]' => '',
+            'field_api_off[1]' => '1',
         ]);
         self::assertSame(302, $created['status'], substr($created['body'], 0, 200));
 
@@ -147,7 +156,11 @@ final class ApiV1Test extends TestCase
         self::assertSame(200, $entry['status']);
         $one = json_decode($entry['body'], true);
         self::assertIsArray($one);
+        self::assertSame('subject', $one['fields'][0]['key'], 'псевдоним поля используется как ключ JSON');
+        self::assertSame('tema', $one['fields'][0]['source']);
         self::assertSame('Тема заметки', $one['fields'][0]['value']);
+        self::assertCount(1, $one['fields'], 'поле, снятое с API, не печатается');
+        self::assertStringNotContainsString('secret', $entry['body']);
         self::assertSame(404, Kernel::get('/api/v1/types/zametki/net-takoj-zametki')['status']);
     }
 

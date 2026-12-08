@@ -392,11 +392,11 @@ function contentTypeFields(string $typeId, bool $includeArchived = false): array
  */
 /**
  * @param array<string, mixed> $field
- * @return array{choices: list<string>, types: list<string>, repeatable: bool}
+ * @return array{choices: list<string>, types: list<string>, repeatable: bool, api: bool, apiAlias: string}
  */
 function contentFieldOptions(array $field): array
 {
-    $options = ['choices' => [], 'types' => [], 'repeatable' => false];
+    $options = ['choices' => [], 'types' => [], 'repeatable' => false, 'api' => true, 'apiAlias' => ''];
     $decoded = json_decode((string) ($field['options'] ?? ''), true);
 
     if (!is_array($decoded)) {
@@ -416,6 +416,11 @@ function contentFieldOptions(array $field): array
     }
 
     $options['repeatable'] = ($decoded['repeatable'] ?? false) === true;
+    // Поля, сохранённые до появления настройки, остаются в API: представление меняется только
+    // явным снятием флажка в конструкторе.
+    $options['api'] = ($decoded['api'] ?? true) !== false;
+    $alias = is_string($decoded['apiAlias'] ?? null) ? trim($decoded['apiAlias']) : '';
+    $options['apiAlias'] = preg_match('/^[a-z][a-z0-9_]{0,63}$/', $alias) === 1 ? $alias : '';
     $options['choices'] = array_values(array_unique($options['choices']));
     $options['types'] = array_values(array_unique($options['types']));
 
@@ -534,7 +539,18 @@ function contentFieldsPlan(array $rawRows, array $existing, array $types): array
             return $fail('Поле «' . $label . '» этого вида не может быть повторяемым: доступны строка, текст, число, список, ссылка и дата.');
         }
 
-        $options = ['choices' => [], 'types' => [], 'repeatable' => $repeatable];
+        $apiAlias = is_string($rawRows['field_api_alias'][$index] ?? null) ? trim($rawRows['field_api_alias'][$index]) : '';
+        if ($apiAlias !== '' && preg_match('/^[a-z][a-z0-9_]{0,63}$/', $apiAlias) !== 1) {
+            return $fail('Псевдоним API у поля «' . $label . '» — латинские буквы, цифры и подчёркивание.');
+        }
+
+        $options = [
+            'choices' => [],
+            'types' => [],
+            'repeatable' => $repeatable,
+            'api' => !isOn($rawRows['field_api_off'][$index] ?? null),
+            'apiAlias' => $apiAlias,
+        ];
 
         if ($kind === CONTENT_FIELD_SELECT) {
             $rawChoices = is_string($rawRows['field_options'][$index] ?? null) ? $rawRows['field_options'][$index] : '';
