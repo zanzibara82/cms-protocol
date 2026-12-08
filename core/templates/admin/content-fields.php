@@ -8,7 +8,7 @@ declare(strict_types=1);
 // все значения внутри уже прошли e()/partial()/adminCheckbox().
 
 /** @var list<array<string, mixed>> $fields */
-/** @var array<string, string> $data */
+/** @var array<string, string|list<string>> $data */
 /** @var array<string, list<string>> $relationIds */
 /** @var array<string, string> $errors */
 
@@ -20,7 +20,9 @@ foreach ($fields as $field) {
     $kind = (string) $field['kind'];
     $label = (string) $field['label'];
     $hint = (string) $field['hint'];
-    $value = (string) ($data[$key] ?? '');
+    $rawValue = $data[$key] ?? '';
+    $rows = is_array($rawValue) ? array_values($rawValue) : [];
+    $value = is_string($rawValue) ? $rawValue : '';
     $required = (int) $field['required'] === 1;
     $error = (string) ($errors[$key] ?? '');
     $name = 'fields[' . $key . ']';
@@ -29,7 +31,42 @@ foreach ($fields as $field) {
 
     $content .= '<div class="min-w-0 rounded-lg border border-ink/10 bg-cream/40 p-3">';
 
-    if ($kind === CONTENT_FIELD_CHECKBOX) {
+    if (contentFieldOptions($field)['repeatable']) {
+        $choices = contentFieldOptions($field)['choices'];
+        if ($rows === []) {
+            $rows = [''];
+        }
+        $rows = array_slice($rows, 0, CONTENT_REPEAT_ROWS);
+
+        $content .= '<div class="min-w-0" data-repeat-editor="' . e($key) . '" data-repeat-limit="' . CONTENT_REPEAT_ROWS . '">'
+            . '<span class="block text-sm font-medium">' . e($label) . $requiredMark . '</span>';
+
+        foreach ($rows as $row) {
+            $row = is_scalar($row) ? (string) $row : '';
+            $control = '<input class="min-h-[44px] ' . e($input) . '" type="text"'
+                . ' name="fields[' . e($key) . '][]" value="' . e($row) . '">';
+
+            if ($kind === CONTENT_FIELD_DATE) {
+                $control = '<input class="min-h-[44px] ' . e($input) . '" type="date"'
+                    . ' name="fields[' . e($key) . '][]" value="' . e($row) . '">';
+            } elseif ($kind === CONTENT_FIELD_SELECT) {
+                $control = '<select class="min-h-[44px] ' . e($input) . '" name="fields[' . e($key) . '][]">'
+                    . '<option value="">— выберите —</option>';
+                foreach ($choices as $choice) {
+                    $control .= '<option value="' . e($choice) . '"' . ($choice === $row ? ' selected' : '') . '>'
+                        . e($choice) . '</option>';
+                }
+                $control .= '</select>';
+            }
+
+            $content .= '<div class="mt-1.5 flex items-start gap-2" data-repeat-row>' . $control . '</div>';
+        }
+
+        $content .= '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5"'
+            . ' type="button" data-repeat-add>Добавить строку</button>'
+            . ($hint !== '' ? '<span class="mt-1.5 block text-ink/60">' . e($hint) . '</span>' : '')
+            . '</div>';
+    } elseif ($kind === CONTENT_FIELD_CHECKBOX) {
         $content .= adminCheckbox($name, $label . ($required ? ' *' : ''), '1', $value === '1');
     } elseif ($kind === CONTENT_FIELD_IMAGE) {
         $content .= partial('partials/file-picker', [

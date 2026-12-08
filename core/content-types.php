@@ -17,6 +17,7 @@ const CONTENT_FIELD_KEY_MAX = 64;
 const CONTENT_FIELDS_LIMIT = 40;
 const CONTENT_RELATIONS_LIMIT = 100;
 const CONTENT_LIST_LIMIT = 200;
+const CONTENT_REPEAT_ROWS = 20;
 const CONTENT_TITLE_MAX = 190;
 
 const CONTENT_STATUS_DRAFT = 'draft';
@@ -52,6 +53,18 @@ const CONTENT_FIELD_IMAGE = 'image';
 const CONTENT_FIELD_URL = 'url';
 const CONTENT_FIELD_DATE = 'date';
 const CONTENT_FIELD_RELATION = 'relation';
+
+// Повторяемое поле хранит список значений того же вида. Сложные виды (картинка, связь,
+// форматированный текст) не повторяются: у них нет одного простого значения строки.
+/** @var list<string> */
+const CONTENT_REPEATABLE_KINDS = [
+    CONTENT_FIELD_TEXT,
+    CONTENT_FIELD_TEXTAREA,
+    CONTENT_FIELD_NUMBER,
+    CONTENT_FIELD_SELECT,
+    CONTENT_FIELD_URL,
+    CONTENT_FIELD_DATE,
+];
 
 /** @var array<string, string> */
 const CONTENT_FIELD_KIND_NAMES = [
@@ -377,9 +390,13 @@ function contentTypeFields(string $typeId, bool $includeArchived = false): array
 /** @param array<string, mixed> $field
  *  @return array{choices: list<string>, types: list<string>}
  */
+/**
+ * @param array<string, mixed> $field
+ * @return array{choices: list<string>, types: list<string>, repeatable: bool}
+ */
 function contentFieldOptions(array $field): array
 {
-    $options = ['choices' => [], 'types' => []];
+    $options = ['choices' => [], 'types' => [], 'repeatable' => false];
     $decoded = json_decode((string) ($field['options'] ?? ''), true);
 
     if (!is_array($decoded)) {
@@ -398,6 +415,7 @@ function contentFieldOptions(array $field): array
         }
     }
 
+    $options['repeatable'] = ($decoded['repeatable'] ?? false) === true;
     $options['choices'] = array_values(array_unique($options['choices']));
     $options['types'] = array_values(array_unique($options['types']));
 
@@ -510,7 +528,13 @@ function contentFieldsPlan(array $rawRows, array $existing, array $types): array
 
         $required = isOn($rawRows['field_required'][$index] ?? null);
         $hint = is_string($rawRows['field_hint'][$index] ?? null) ? mb_substr(trim($rawRows['field_hint'][$index]), 0, 255) : '';
-        $options = ['choices' => [], 'types' => []];
+        $repeatable = isOn($rawRows['field_repeatable'][$index] ?? null);
+
+        if ($repeatable && !in_array($kind, CONTENT_REPEATABLE_KINDS, true)) {
+            return $fail('Поле «' . $label . '» этого вида не может быть повторяемым: доступны строка, текст, число, список, ссылка и дата.');
+        }
+
+        $options = ['choices' => [], 'types' => [], 'repeatable' => $repeatable];
 
         if ($kind === CONTENT_FIELD_SELECT) {
             $rawChoices = is_string($rawRows['field_options'][$index] ?? null) ? $rawRows['field_options'][$index] : '';
@@ -847,7 +871,7 @@ function contentPublishedEntries(string $typeId, int $limit = CONTENT_LIST_LIMIT
 }
 
 /** @param array<string, mixed> $entry
- *  @return array<string, string>
+ *  @return array<string, string|list<string>>
  */
 function contentEntryData(array $entry): array
 {
@@ -855,8 +879,28 @@ function contentEntryData(array $entry): array
     $data = [];
 
     foreach (is_array($decoded) ? $decoded : [] as $key => $value) {
-        if (is_string($key) && is_scalar($value)) {
+        if (!is_string($key)) {
+            continue;
+        }
+
+        if (is_scalar($value)) {
             $data[$key] = (string) $value;
+
+            continue;
+        }
+
+        // Повторяемое поле хранит список строк. Вложенные массивы не принимаются:
+        // из формы приходит плоский список, а чужой JSON не должен разрастать запись.
+        if (is_array($value)) {
+            $rows = [];
+            foreach (array_slice(array_values($value), 0, CONTENT_REPEAT_ROWS) as $row) {
+                if (is_scalar($row)) {
+                    $rows[] = (string) $row;
+                }
+            }
+            if ($rows !== []) {
+                $data[$key] = $rows;
+            }
         }
     }
 
@@ -919,12 +963,63 @@ function contentRelationCandidates(array $field): array
 }
 
 /**
- * Значения полей из формы. Возвращает data (только скалярные поля), relations и ошибки по ключам.
+ * Проверка одного значения поля: формат, длина и безопасность адреса. Обязательность
+ * проверяет вызывающая сторона — у повторяемого поля она относится ко всему списку.
+ *
+ * @param array<string, mixed> $field
+ * @return array{value: string, error: string}
+ */
+function contentFieldValueOf(array $field, mixed $raw): array
+{
+    $kind = (string) $field['kind'];
+    $label = (string) $field['label'];
+    $value = is_string($raw) ? trim($raw) : '';
+
+    if ($value === '') {
+        return ['value' => '', 'error' => ''];
+    }
+
+    $limit = CONTENT_FIELD_LIMITS[$kind] ?? CONTENT_FIELD_LIMITS[CONTENT_FIELD_TEXT];
+
+    if (mb_strlen($value) > $limit) {
+        return ['value' => '', 'error' => 'Поле «' . $label . '» длиннее ' . $limit . ' символов.'];
+    }
+
+    if ($kind === CONTENT_FIELD_SELECT && !in_array($value, contentFieldOptions($field)['choices'], true)) {
+        return ['value' => '', 'error' => 'В поле «' . $label . '» выбран вариант, которого нет в списке.'];
+    }
+
+    if ($kind === CONTENT_FIELD_NUMBER && preg_match('/^-?\d{1,15}(?:\.\d{1,6})?$/', $value) !== 1) {
+        return ['value' => '', 'error' => 'Поле «' . $label . '» должно быть числом.'];
+    }
+
+    if ($kind === CONTENT_FIELD_DATE) {
+        // Календарная корректность строки без DateTime: модуль дат — единственное место, где
+        // ядро работает с объектами времени.
+        $parts = explode('-', $value);
+        $valid = preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1
+            && count($parts) === 3
+            && checkdate((int) $parts[1], (int) $parts[2], (int) $parts[0]);
+
+        if (!$valid) {
+            return ['value' => '', 'error' => 'Поле «' . $label . '» должно быть датой в формате ГГГГ-ММ-ДД.'];
+        }
+    }
+
+    if (($kind === CONTENT_FIELD_URL || $kind === CONTENT_FIELD_IMAGE) && !contentSafeHref($value, $kind === CONTENT_FIELD_IMAGE)) {
+        return ['value' => '', 'error' => 'Поле «' . $label . '» содержит недопустимый адрес.'];
+    }
+
+    return ['value' => $value, 'error' => ''];
+}
+
+/**
+ * Значения полей из формы. Возвращает data (скалярные поля и списки повторяемых), relations и ошибки по ключам.
  * Обязательность проверяется здесь, а не только атрибутом required: POST можно отправить руками.
  *
  * @param list<array<string, mixed>> $fields
  * @param array<string, mixed> $post
- * @return array{data: array<string, string>, relations: array<string, list<string>>, errors: array<string, string>}
+ * @return array{data: array<string, string|list<string>>, relations: array<string, list<string>>, errors: array<string, string>}
  */
 function contentEntryInput(array $fields, array $post): array
 {
@@ -998,8 +1093,6 @@ function contentEntryInput(array $fields, array $post): array
             continue;
         }
 
-        $value = is_string($raw[$key] ?? null) ? trim($raw[$key]) : '';
-
         if ($kind === CONTENT_FIELD_CHECKBOX) {
             $value = isOn($raw[$key] ?? null) ? '1' : '0';
 
@@ -1012,58 +1105,54 @@ function contentEntryInput(array $fields, array $post): array
             continue;
         }
 
-        if ($value === '') {
-            if ($required) {
-                $errors[$key] = 'Поле «' . $label . '» обязательно.';
+        if (contentFieldOptions($field)['repeatable']) {
+            $rawRows = $raw[$key] ?? [];
+            if (!is_array($rawRows)) {
+                $rawRows = [$rawRows];
+            }
+            $givenRows = count($rawRows);
+            $rawRows = array_slice(array_values($rawRows), 0, CONTENT_REPEAT_ROWS);
+            $rows = [];
+            $rowError = '';
+
+            foreach ($rawRows as $rawRow) {
+                $checked = contentFieldValueOf($field, $rawRow);
+                if ($checked['error'] !== '') {
+                    $rowError = $checked['error'];
+
+                    continue;
+                }
+                if ($checked['value'] !== '') {
+                    $rows[] = $checked['value'];
+                }
             }
 
-            $data[$key] = '';
-
-            continue;
-        }
-
-        $limit = CONTENT_FIELD_LIMITS[$kind] ?? CONTENT_FIELD_LIMITS[CONTENT_FIELD_TEXT];
-
-        if (mb_strlen($value) > $limit) {
-            $errors[$key] = 'Поле «' . $label . '» длиннее ' . $limit . ' символов.';
-
-            continue;
-        }
-
-        if ($kind === CONTENT_FIELD_SELECT && !in_array($value, contentFieldOptions($field)['choices'], true)) {
-            $errors[$key] = 'В поле «' . $label . '» выбран вариант, которого нет в списке.';
-
-            continue;
-        }
-
-        if ($kind === CONTENT_FIELD_NUMBER && preg_match('/^-?\d{1,15}(?:\.\d{1,6})?$/', $value) !== 1) {
-            $errors[$key] = 'Поле «' . $label . '» должно быть числом.';
-
-            continue;
-        }
-
-        if ($kind === CONTENT_FIELD_DATE) {
-            // Формат даты проверяется без DateTime: core/date.php — единственное место, где ядро
-            // работает с объектами времени, а здесь нужна только календарная корректность строки.
-            $parts = explode('-', $value);
-            $valid = preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1
-                && count($parts) === 3
-                && checkdate((int) $parts[1], (int) $parts[2], (int) $parts[0]);
-
-            if (!$valid) {
-                $errors[$key] = 'Поле «' . $label . '» должно быть датой в формате ГГГГ-ММ-ДД.';
-
-                continue;
+            if ($givenRows > CONTENT_REPEAT_ROWS) {
+                $rowError = 'У поля «' . $label . '» больше ' . CONTENT_REPEAT_ROWS . ' строк.';
             }
-        }
+            if ($required && $rows === [] && $rowError === '') {
+                $rowError = 'Поле «' . $label . '» обязательно: заполните хотя бы одну строку.';
+            }
+            if ($rowError !== '') {
+                $errors[$key] = $rowError;
+            }
 
-        if (($kind === CONTENT_FIELD_URL || $kind === CONTENT_FIELD_IMAGE) && !contentSafeHref($value, $kind === CONTENT_FIELD_IMAGE)) {
-            $errors[$key] = 'Поле «' . $label . '» содержит недопустимый адрес.';
+            $data[$key] = $rows;
 
             continue;
         }
 
-        $data[$key] = $value;
+        $checked = contentFieldValueOf($field, $raw[$key] ?? null);
+        if ($checked['error'] !== '') {
+            $errors[$key] = $checked['error'];
+
+            continue;
+        }
+        if ($checked['value'] === '' && $required) {
+            $errors[$key] = 'Поле «' . $label . '» обязательно.';
+        }
+
+        $data[$key] = $checked['value'];
     }
 
     return ['data' => $data, 'relations' => $relations, 'errors' => $errors];
@@ -1836,7 +1925,11 @@ function contentEntryExcerpt(array $fields, array $data, int $limit = 160): stri
             continue;
         }
 
-        $value = trim((string) ($data[(string) $field['field_key']] ?? ''));
+        $raw = $data[(string) $field['field_key']] ?? '';
+        if (is_array($raw)) {
+            $raw = (string) ($raw[0] ?? '');
+        }
+        $value = trim(is_string($raw) ? $raw : '');
 
         if ($value !== '') {
             return excerpt($value, $limit);
@@ -2338,8 +2431,26 @@ function contentEntryApplyRevision(string $key, array $payload, ?DateTimeImmutab
 
     $data = [];
     foreach (is_array($payload['data'] ?? null) ? $payload['data'] : [] as $fieldKey => $value) {
-        if (is_string($fieldKey) && is_scalar($value)) {
+        if (!is_string($fieldKey)) {
+            continue;
+        }
+
+        if (is_scalar($value)) {
             $data[$fieldKey] = (string) $value;
+
+            continue;
+        }
+
+        if (is_array($value)) {
+            $rows = [];
+            foreach (array_slice(array_values($value), 0, CONTENT_REPEAT_ROWS) as $row) {
+                if (is_scalar($row)) {
+                    $rows[] = (string) $row;
+                }
+            }
+            if ($rows !== []) {
+                $data[$fieldKey] = $rows;
+            }
         }
     }
 

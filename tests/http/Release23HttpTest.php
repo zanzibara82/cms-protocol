@@ -138,6 +138,66 @@ final class Release23HttpTest extends TestCase
         self::assertStringContainsString('Первая статья', $list['body']);
     }
 
+    public function testПовторяемоеПолеПечатаетСписокНаПубличнойСтранице(): void
+    {
+        $this->enter();
+
+        $typeForm = Kernel::get('/admin/content/types/new');
+        $created = Kernel::post('/admin/content/types/new', [
+            '_token' => Kernel::tokenFrom($typeForm['body']),
+            'op' => 'save-type',
+            'name' => 'Заметки',
+            'slug' => 'zametki',
+            'description' => '',
+            'sort' => '1',
+            'field_label[0]' => 'Теги',
+            'field_key[0]' => 'tegi',
+            'field_original[0]' => '',
+            'field_kind[0]' => CONTENT_FIELD_TEXT,
+            'field_required[0]' => '0',
+            'field_repeatable[0]' => '1',
+            'field_hint[0]' => '',
+            'field_options[0]' => '',
+        ]);
+        self::assertSame(302, $created['status']);
+        preg_match('~/admin/content/types/([^?]+)~', (string) ($created['headers']['location'] ?? ''), $matches);
+        $typeId = $matches[1] ?? '';
+        self::assertNotSame('', $typeId);
+
+        $newForm = Kernel::get('/admin/content/types/' . rawurlencode($typeId) . '/entries/new');
+        self::assertStringContainsString('data-repeat-editor="tegi"', $newForm['body']);
+        self::assertStringContainsString('data-repeat-add', $newForm['body']);
+        self::assertStringContainsString('/assets/js/admin-content-repeatable.js', $newForm['body']);
+
+        $saved = Kernel::post('/admin/content/types/' . rawurlencode($typeId) . '/entries/new', [
+            '_token' => Kernel::tokenFrom($newForm['body']),
+            'title' => 'Заметка со списком',
+            'slug' => 'zametka-so-spiskom',
+            'fields[tegi][]' => ['Первый тег', 'Второй тег'],
+        ]);
+        self::assertSame(302, $saved['status']);
+        preg_match('~/admin/content/entries/([^?]+)~', (string) ($saved['headers']['location'] ?? ''), $entryMatches);
+        $entryId = $entryMatches[1] ?? '';
+        self::assertNotSame('', $entryId);
+
+        $editForm = Kernel::get('/admin/content/entries/' . rawurlencode($entryId));
+        self::assertStringContainsString('value="Первый тег"', $editForm['body']);
+        self::assertStringContainsString('value="Второй тег"', $editForm['body']);
+
+        Kernel::post('/admin/content/entries/' . rawurlencode($entryId), [
+            '_token' => Kernel::tokenFrom($editForm['body']),
+            'op' => 'status',
+            'status' => CONTENT_STATUS_PUBLISHED,
+        ]);
+        Kernel::freshCookies();
+
+        $public = Kernel::get('/zametki/zametka-so-spiskom');
+        self::assertSame(200, $public['status']);
+        self::assertStringContainsString('Первый тег', $public['body']);
+        self::assertStringContainsString('Второй тег', $public['body']);
+        self::assertStringContainsString('<ul class="mt-2 list-disc space-y-1 pl-5">', $public['body']);
+    }
+
     private function enter(string $email = 'admin23@school.dev'): void
     {
         Kernel::freshCookies();

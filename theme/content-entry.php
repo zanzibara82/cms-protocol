@@ -8,7 +8,7 @@ declare(strict_types=1);
  *
  * @var array<string, mixed> $type
  * @var array<string, mixed> $entry
- * @var list<array{key: string, label: string, kind: string, value: string, href: string, links: list<array{title: string, href: string}>}> $fields
+ * @var list<array{key: string, label: string, kind: string, value: string, href: string, links: list<array{title: string, href: string}>, rows: list<array{value: string, href: string}>}> $fields
  * @var array<string, list<array<string, mixed>>> $relations
  * @var bool $preview
  */
@@ -21,6 +21,24 @@ foreach ($fields as $field) {
 
     if ($kind === CONTENT_FIELD_CHECKBOX) {
         $value = $value === '1' ? 'Да' : 'Нет';
+    }
+
+    if (($field['rows'] ?? []) !== []) {
+        $items = '';
+        foreach ($field['rows'] as $row) {
+            if ((string) $row['href'] !== '') {
+                $items .= '<li><a class="inline-flex min-h-[44px] items-center hover:underline" href="'
+                    . e((string) $row['href']) . '">' . e((string) $row['value']) . '</a></li>';
+            } else {
+                $items .= '<li class="break-words">' . e((string) $row['value']) . '</li>';
+            }
+        }
+
+        $content .= '<section class="border-b border-ink/10 py-4">'
+            . '<h2 class="text-sm font-medium text-ink/60">' . e($label) . '</h2>'
+            . '<ul class="mt-2 list-disc space-y-1 pl-5">' . $items . '</ul></section>';
+
+        continue;
     }
 
     if ($kind === CONTENT_FIELD_RELATION) {

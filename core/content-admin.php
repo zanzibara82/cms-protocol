@@ -83,6 +83,7 @@ function contentAdminFieldRowsFromPost(array $post): array
             'original' => $original,
             'kind' => $kind,
             'required' => isOn($post['field_required'][$index] ?? null),
+            'repeatable' => isOn($post['field_repeatable'][$index] ?? null),
             'hint' => $hint,
             'options' => $options,
             'types' => $types,
@@ -110,6 +111,7 @@ function contentAdminDomainRowsFromPost(array $post): array
         'field_hint' => [],
         'field_options' => [],
         'field_required' => [],
+        'field_repeatable' => [],
         'field_types' => [],
     ];
 
@@ -121,6 +123,7 @@ function contentAdminDomainRowsFromPost(array $post): array
         $raw['field_hint'][$index] = (string) $row['hint'];
         $raw['field_options'][$index] = (string) $row['options'];
         $raw['field_required'][$index] = $row['required'] ? '1' : '0';
+        $raw['field_repeatable'][$index] = $row['repeatable'] ? '1' : '0';
         $raw['field_types'][$index] = $row['types'];
     }
 
@@ -146,6 +149,7 @@ function contentAdminFieldRows(array $fields): array
             'original' => $key,
             'kind' => (string) $field['kind'],
             'required' => (int) $field['required'] === 1,
+            'repeatable' => contentFieldOptions($field)['repeatable'],
             'hint' => (string) $field['hint'],
             'options' => contentFieldChoicesText($field),
             'types' => contentFieldOptions($field)['types'],
@@ -168,6 +172,7 @@ function contentAdminFieldRowsPadded(array $rows): array
             'original' => '',
             'kind' => CONTENT_FIELD_TEXT,
             'required' => false,
+            'repeatable' => false,
             'hint' => '',
             'options' => '',
             'types' => [],
@@ -231,13 +236,21 @@ function contentAdminEntryValuesFromPost(): array
  * остаться на экране и в этом случае.
  *
  * @param array<string, mixed> $post
- * @return array{data: array<string, string>, relations: array<string, list<string>>}
+ * @param list<array<string, mixed>> $fields
+ * @return array{data: array<string, string|list<string>>, relations: array<string, list<string>>}
  */
-function contentAdminPostedFields(array $post): array
+function contentAdminPostedFields(array $post, array $fields = []): array
 {
     $data = [];
     $relations = [];
     $raw = is_array($post['fields'] ?? null) ? $post['fields'] : [];
+    $repeated = [];
+
+    foreach ($fields as $field) {
+        if (contentFieldOptions($field)['repeatable']) {
+            $repeated[(string) $field['field_key']] = true;
+        }
+    }
 
     foreach ($raw as $key => $value) {
         if (!is_string($key)) {
@@ -251,13 +264,18 @@ function contentAdminPostedFields(array $post): array
         }
 
         if (is_array($value)) {
-            $ids = [];
-            foreach ($value as $id) {
-                if (is_string($id) && $id !== '') {
-                    $ids[] = $id;
+            $rows = [];
+            foreach (array_slice(array_values($value), 0, CONTENT_REPEAT_ROWS) as $row) {
+                if (is_scalar($row) && (string) $row !== '') {
+                    $rows[] = (string) $row;
                 }
             }
-            $relations[$key] = $ids;
+
+            if (isset($repeated[$key])) {
+                $data[$key] = $rows;
+            } else {
+                $relations[$key] = $rows;
+            }
         }
     }
 
@@ -365,7 +383,7 @@ function contentAdminEntryScreen(
         'notice' => $notice,
         'alertTitle' => adminFailureTitle($alertReason),
         'alertReason' => $alertReason,
-    ], ['title' => $heading . ' — админка', 'noindex' => true]);
+    ], ['head' => ADMIN_CONTENT_REPEAT_HEAD, 'title' => $heading . ' — админка', 'noindex' => true]);
 }
 
 /** @param array<string, mixed> $source
@@ -722,7 +740,7 @@ function coreAdminContentEntryCreate(array $params = []): void
     $fields = $type === null ? [] : contentTypeFields($typeId);
     $uploaded = contentAdminEntryPostWithUploads($post, $fields);
     $post = $uploaded['post'];
-    $fallback = contentAdminPostedFields($post);
+    $fallback = contentAdminPostedFields($post, $fields);
 
     if ($uploaded['error'] !== '' && $type !== null) {
         contentAdminEntryScreen(
@@ -805,14 +823,14 @@ function coreAdminContentEntryAction(array $params = []): void
         'idempotency_key' => postString('idempotency_key'),
     ];
     $fields = contentTypeFields((string) $type['id']);
-    $fallback = contentAdminPostedFields(postAll());
+    $fallback = contentAdminPostedFields(postAll(), $fields);
 
     if ($op === 'save-entry') {
         $values = contentAdminEntryValuesFromPost();
         $post = postAll();
         $uploaded = contentAdminEntryPostWithUploads($post, $fields);
         $post = $uploaded['post'];
-        $fallback = contentAdminPostedFields($post);
+        $fallback = contentAdminPostedFields($post, $fields);
 
         if ($uploaded['error'] !== '') {
             contentAdminEntryScreen(

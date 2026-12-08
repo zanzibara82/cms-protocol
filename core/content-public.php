@@ -111,13 +111,28 @@ function coreContentEntryPage(array $params = []): void
     foreach ($fields as $field) {
         $key = (string) $field['field_key'];
         $kind = (string) $field['kind'];
+        $rawValue = $data[$key] ?? '';
+        $rows = [];
+
+        foreach (is_array($rawValue) ? $rawValue : [] as $rowValue) {
+            $row = is_scalar($rowValue) ? (string) $rowValue : '';
+            if ($row === '') {
+                continue;
+            }
+            $rows[] = [
+                'value' => $row,
+                'href' => contentSafeHref($row, $kind === CONTENT_FIELD_IMAGE) ? $row : '',
+            ];
+        }
+
         $view = [
             'key' => $key,
             'label' => (string) $field['label'],
             'kind' => $kind,
-            'value' => (string) ($data[$key] ?? ''),
+            'value' => is_string($rawValue) ? $rawValue : '',
             'href' => '',
             'links' => [],
+            'rows' => $rows,
         ];
 
         if ($kind === CONTENT_FIELD_RELATION) {

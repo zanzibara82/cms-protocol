@@ -78,6 +78,7 @@ foreach ($rows as $index => $row) {
         . '</div>'
         . '<div class="mt-3 flex flex-wrap items-center gap-4">'
         . adminCheckbox('field_required[' . e((string) $index) . ']', 'Обязательное поле', '1', (bool) ($row['required'] ?? false))
+        . adminCheckbox('field_repeatable[' . e((string) $index) . ']', 'Несколько значений', '1', (bool) ($row['repeatable'] ?? false))
         . adminCheckbox('field_delete[' . e((string) $index) . ']', 'Убрать поле в архив', '1', false)
         . '</div>'
         . '</li>';
@@ -85,7 +86,9 @@ foreach ($rows as $index => $row) {
 
 $fieldsCard = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<h2 class="font-semibold">Поля типа</h2>'
-    . '<p class="mt-1.5 text-sm text-ink/70">Пустая строка не создаёт поле. Поле, отмеченное на удаление, уходит в архив: значения и история остаются в базе.</p>'
+    . '<p class="mt-1.5 text-sm text-ink/70">Пустая строка не создаёт поле. «Несколько значений» делает поле повторяемым: '
+    . 'редактор сможет ввести до ' . CONTENT_REPEAT_ROWS . ' строк — для строк, текста, числа, списка, ссылки и даты. '
+    . 'Поле, отмеченное на удаление, уходит в архив: значения и история остаются в базе.</p>'
     . '<ol class="mt-3 space-y-3">' . $fieldRows . '</ol>'
     . '</section>';
 

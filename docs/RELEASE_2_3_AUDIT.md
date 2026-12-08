@@ -101,20 +101,20 @@ require dirname(__DIR__) . '/theme/layout.php';
 | Фаза | Статус |
 |---|---|
 | A — аудит | **сделано** (этот документ) |
-| B — Theme Manager | **сделано частично**: реестр, манифест, активация, экран. Установка из ZIP — нет |
-| C — Template Engine | не начато |
-| D — Page Layout / Full Width | не начато |
-| E — Template Studio | не начато |
-| F — Header Builder | не начато |
-| G — Footer Builder | не начато |
-| H — Pattern Library | не начато |
-| I — Global Elements | частично есть (`global_block` из RELEASE 2.3) |
-| J — Design System | не начато |
-| K — Template Library | не начато |
-| L — Import/Export | не начато |
-| M — Integration | каркас интегрирован, остальное нет |
-| N — Testing | покрыто то, что сделано (unit + http + стражи) |
-| O — Release | нет |
+| B — Theme Manager | **сделано**: реестр, манифест, активация, экран и установка из ZIP с проверками безопасности |
+| C — Template Engine | **сделано**: иерархия приложение → тема → ядро, перекрытие объявленных шаблонов |
+| D — Page Layout / Full Width | **сделано**: девять макетов и четыре режима ширины блока |
+| E — Template Studio | **сделано**: свои шаблоны из блоков страницы, карточка структуры и перетаскивание блоков |
+| F — Header Builder | **сделано**: состав шапки флажками на `/admin/menu` |
+| G — Footer Builder | **сделано**: состав подвала флажками на `/admin/menu` |
+| H — Pattern Library | **сделано**: каталог коротких наборов на `/admin/patterns` |
+| I — Global Elements | **частично**: вид `global_block` (заголовок, текст, картинка, кнопки) |
+| J — Design System | **сделано**: палитра, типографика и фон сайта на `/admin/design` |
+| K — Template Library | **сделано**: 17 готовых наборов на `/admin/templates` |
+| L — Import/Export | **сделано**: обмен оформлением JSON и перенос данных портала |
+| M — Integration | **сделано**: перекрытие шаблонов, `supports` и стили приложений от темы |
+| N — Testing | **сделано**: unit, db, guard и http наборы, ворота `scripts/gate.sh` |
+| O — Release | **сделано**: заметки о релизе и порядке обновления в `docs/RELEASE_2_4.md` |
 
 ### 4.1. Чего сознательно нет в установке темы
 
