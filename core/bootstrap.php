@@ -66,6 +66,8 @@ require_once __DIR__ . '/scheduler.php';
 // routes.php ссылаются на обработчики по имени в момент запроса.
 require_once __DIR__ . '/content-types.php';
 require_once __DIR__ . '/content-public.php';
+// Машинное API чтения: те же опубликованные данные в JSON, без сессии и cookie.
+require_once __DIR__ . '/api-v1.php';
 // Живая подборка популярных записей: вклад конструктора через page_meta-похожий фильтр блоков.
 require_once __DIR__ . '/popular-entries.php';
 addFilter('pages_block_kinds', 'popularEntriesBlockKinds');

@@ -65,6 +65,12 @@ function registerCoreRoutes(): void
     // Ленты сайта: RSS 2.0 и Atom.
     addRoute('GET', '/feed.xml', 'coreFeedRss');
     addRoute('GET', '/feed.atom', 'coreFeedAtom');
+    // Машинное API чтения: статические адреса идут перед параметрическими, сессия не нужна.
+    addRoute('GET', '/api/v1/pages', 'coreApiPages', ['sessionless' => true]);
+    addRoute('GET', '/api/v1/pages/{slug}', 'coreApiPage', ['sessionless' => true]);
+    addRoute('GET', '/api/v1/types', 'coreApiTypes', ['sessionless' => true]);
+    addRoute('GET', '/api/v1/types/{slug}', 'coreApiType', ['sessionless' => true]);
+    addRoute('GET', '/api/v1/types/{slug}/{entry}', 'coreApiEntry', ['sessionless' => true]);
     // Предпросмотр черновика по одноразовой ссылке и сброс пароля редактора.
     addRoute('GET', '/preview/{token}', 'corePreviewPage');
     addRoute('GET', '/forgot-password', 'coreForgotPasswordPage');

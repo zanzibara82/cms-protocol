@@ -97,13 +97,13 @@ final class NoIndexNoStoreSweepTest extends TestCase
     // несуществующим идентификатором уводят в список, а промах по карточке — помеченный 404.
     // Библиотека паттернов добавляет один помеченный экран /admin/patterns с правом конструктора:
     // всего 173 варианта, помеченных 141.
-    private const VARIANTS_TOTAL = 174;
-    private const MARKED_TOTAL = 142;
+    private const VARIANTS_TOTAL = 179;
+    private const MARKED_TOTAL = 147;
 
     // Помеченных на неустановленной схеме — на один меньше объёма: канал 503 подменяет собой каждый
     // экран маршрутизатора, но адрес установщика обслуживается файлом и от признака установки не
     // зависит, поэтому шаг 2 остаётся перенаправлением и на этой схеме (173 − 1).
-    private const MARKED_ON_NOT_INSTALLED = 173;
+    private const MARKED_ON_NOT_INSTALLED = 178;
 
     // Канал «сайт не установлен» отвечает одним экраном на любой адрес маршрутизатора, поэтому его
     // ожидаемый исход — один на весь список: помеченный экран со статусом 503. Исключение названо
@@ -711,6 +711,22 @@ final class NoIndexNoStoreSweepTest extends TestCase
             ],
             'GET /feed.atom' => [
                 ['path' => '/feed.atom', 'outcome' => self::OPEN, 'status' => 200],
+            ],
+            // Машинное API чтения: JSON несёт метку запрета индексирования в заголовке, сессии нет.
+            'GET /api/v1/pages' => [
+                ['path' => '/api/v1/pages', 'outcome' => self::MARKED, 'status' => 200],
+            ],
+            'GET /api/v1/pages/{slug}' => [
+                ['path' => '/api/v1/pages/net-takoj-stranitsy', 'outcome' => self::MARKED, 'status' => 404],
+            ],
+            'GET /api/v1/types' => [
+                ['path' => '/api/v1/types', 'outcome' => self::MARKED, 'status' => 200],
+            ],
+            'GET /api/v1/types/{slug}' => [
+                ['path' => '/api/v1/types/net-takogo-razdela', 'outcome' => self::MARKED, 'status' => 404],
+            ],
+            'GET /api/v1/types/{slug}/{entry}' => [
+                ['path' => '/api/v1/types/net-takogo-razdela/net-takoj-zapisi', 'outcome' => self::MARKED, 'status' => 404],
             ],
             // Предпросмотр черновика по ссылке и сброс пароля: действительный токен открывает
             // помеченный экран, недействительный — помеченный 404 того же обработчика. Фикстурные
