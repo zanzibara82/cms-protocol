@@ -1008,6 +1008,26 @@ final class LearnStudentTest extends TestCase
         }
     }
 
+    public function testКнопкаВоспроизведенияВозвращаетсяЕслиЗаписьНеЗаписанаВБазе(): void
+    {
+        run('UPDATE ' . t('learn_test_question') . ' SET audio_url = NULL');
+
+        $this->login();
+        $page = Kernel::get('/placement-test');
+
+        self::assertSame(200, $page['status']);
+        self::assertSame(5, substr_count($page['body'], 'data-placement-audio>'), 'иконка воспроизведения есть у всех пяти аудиовопросов');
+        self::assertStringContainsString('/assets/audio/learn/placement-26.mp3', $page['body']);
+        self::assertStringContainsString('/assets/audio/learn/placement-30.mp3', $page['body']);
+
+        foreach ([26, 27, 28, 29, 30] as $number) {
+            run(
+                'UPDATE ' . t('learn_test_question') . ' SET audio_url = ? WHERE sort = ?',
+                ['/assets/audio/learn/placement-' . (string) $number . '.mp3', $number]
+            );
+        }
+    }
+
     private function login(): void
     {
         $page = Kernel::get('/login');

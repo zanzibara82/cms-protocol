@@ -180,15 +180,26 @@ function learnPlacementPage(array $params = []): void
 
     $testId = (string) $test['id'];
     $questions = all(
-        'SELECT id, skill, text, options, correct_option_index, explanation, audio_url FROM ' . t('learn_test_question')
+        'SELECT id, skill, text, options, correct_option_index, explanation, audio_url, sort FROM ' . t('learn_test_question')
             . ' WHERE test_id = ? ORDER BY sort, id LIMIT 100',
         [$testId]
     );
+
+    // Записи аудирования 26–30 лежат в репозитории. Если база установлена до миграции, которая
+    // записала audio_url, кнопка воспроизведения исчезала: подставляем файл по номеру вопроса.
+    $audioDir = dirname(__DIR__, 2) . '/public/assets/audio/learn';
 
     foreach ($questions as &$question) {
         $question['options'] = is_string($question['options'] ?? null)
             ? json_decode((string) $question['options'], true)
             : ($question['options'] ?? []);
+
+        if (trim((string) ($question['audio_url'] ?? '')) === '' && (string) ($question['skill'] ?? '') === 'LISTENING') {
+            $candidate = '/assets/audio/learn/placement-' . (int) ($question['sort'] ?? 0) . '.mp3';
+            if (is_file($audioDir . '/placement-' . (int) ($question['sort'] ?? 0) . '.mp3')) {
+                $question['audio_url'] = $candidate;
+            }
+        }
     }
     unset($question);
 
