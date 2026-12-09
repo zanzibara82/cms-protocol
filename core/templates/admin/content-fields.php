@@ -29,7 +29,14 @@ foreach ($fields as $field) {
     $requiredMark = $required ? ' <span class="text-bad">*</span>' : '';
     $star = $required ? ' required' : '';
 
-    $content .= '<div class="min-w-0 rounded-lg border border-ink/10 bg-cream/40 p-3">';
+    $condition = contentFieldOptions($field);
+    $attributes = ' data-field-key="' . e($key) . '"';
+    if ($condition['conditionField'] !== '') {
+        $attributes .= ' data-condition-field="' . e($condition['conditionField']) . '"'
+            . ' data-condition-value="' . e($condition['conditionValue']) . '"';
+    }
+
+    $content .= '<div class="min-w-0 rounded-lg border border-ink/10 bg-cream/40 p-3"' . $attributes . '>';
 
     if (contentFieldOptions($field)['repeatable']) {
         $choices = contentFieldOptions($field)['choices'];

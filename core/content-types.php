@@ -392,11 +392,19 @@ function contentTypeFields(string $typeId, bool $includeArchived = false): array
  */
 /**
  * @param array<string, mixed> $field
- * @return array{choices: list<string>, types: list<string>, repeatable: bool, api: bool, apiAlias: string}
+ * @return array{choices: list<string>, types: list<string>, repeatable: bool, api: bool, apiAlias: string, conditionField: string, conditionValue: string}
  */
 function contentFieldOptions(array $field): array
 {
-    $options = ['choices' => [], 'types' => [], 'repeatable' => false, 'api' => true, 'apiAlias' => ''];
+    $options = [
+        'choices' => [],
+        'types' => [],
+        'repeatable' => false,
+        'api' => true,
+        'apiAlias' => '',
+        'conditionField' => '',
+        'conditionValue' => '',
+    ];
     $decoded = json_decode((string) ($field['options'] ?? ''), true);
 
     if (!is_array($decoded)) {
@@ -421,10 +429,44 @@ function contentFieldOptions(array $field): array
     $options['api'] = ($decoded['api'] ?? true) !== false;
     $alias = is_string($decoded['apiAlias'] ?? null) ? trim($decoded['apiAlias']) : '';
     $options['apiAlias'] = preg_match('/^[a-z][a-z0-9_]{0,63}$/', $alias) === 1 ? $alias : '';
+
+    $conditionField = is_string($decoded['conditionField'] ?? null) ? trim($decoded['conditionField']) : '';
+    $options['conditionField'] = preg_match('/^[a-z][a-z0-9_]{0,63}$/', $conditionField) === 1 ? $conditionField : '';
+    $options['conditionValue'] = is_string($decoded['conditionValue'] ?? null) ? mb_substr($decoded['conditionValue'], 0, 190) : '';
     $options['choices'] = array_values(array_unique($options['choices']));
     $options['types'] = array_values(array_unique($options['types']));
 
     return $options;
+}
+
+/**
+ * Видимость поля по значению другого поля формы. Условие проверяется и на сервере:
+ * скрытое поле не обязано быть заполненным, и его значение не перезаписывает старое.
+ * Без JavaScript все поля остаются на экране — условие работает как подсказка редактору.
+ *
+ * @param array<string, mixed> $field
+ * @param array<string, mixed> $raw
+ */
+function contentFieldVisible(array $field, array $raw): bool
+{
+    $options = contentFieldOptions($field);
+    if ($options['conditionField'] === '') {
+        return true;
+    }
+
+    $value = $raw[$options['conditionField']] ?? '';
+    if (is_array($value)) {
+        $parts = [];
+        foreach ($value as $item) {
+            if (is_scalar($item)) {
+                $parts[] = (string) $item;
+            }
+        }
+
+        return in_array($options['conditionValue'], $parts, true);
+    }
+
+    return (string) $value === $options['conditionValue'];
 }
 
 /** Варианты выбора строками — так их правит конструктор полей.
@@ -544,12 +586,19 @@ function contentFieldsPlan(array $rawRows, array $existing, array $types): array
             return $fail('Псевдоним API у поля «' . $label . '» — латинские буквы, цифры и подчёркивание.');
         }
 
+        $conditionField = is_string($rawRows['field_condition_field'][$index] ?? null)
+            ? trim($rawRows['field_condition_field'][$index]) : '';
+        $conditionValue = is_string($rawRows['field_condition_value'][$index] ?? null)
+            ? mb_substr(trim($rawRows['field_condition_value'][$index]), 0, 190) : '';
+
         $options = [
             'choices' => [],
             'types' => [],
             'repeatable' => $repeatable,
             'api' => !isOn($rawRows['field_api_off'][$index] ?? null),
             'apiAlias' => $apiAlias,
+            'conditionField' => $conditionField,
+            'conditionValue' => $conditionValue,
         ];
 
         if ($kind === CONTENT_FIELD_SELECT) {
@@ -608,6 +657,22 @@ function contentFieldsPlan(array $rawRows, array $existing, array $types): array
 
     if (count($rows) > CONTENT_FIELDS_LIMIT) {
         return $fail('Полей больше ' . CONTENT_FIELDS_LIMIT . ' — сократите конструктор.');
+    }
+
+    foreach ($rows as $row) {
+        $condition = json_decode((string) $row['options'], true);
+        $fieldKey = (string) $row['field_key'];
+        $conditionField = is_array($condition) ? (string) ($condition['conditionField'] ?? '') : '';
+
+        if ($conditionField === '') {
+            continue;
+        }
+        if ($conditionField === $fieldKey) {
+            return $fail('Поле «' . $row['label'] . '» не может зависеть само от себя.');
+        }
+        if (!isset($seen[$conditionField])) {
+            return $fail('Поле «' . $row['label'] . '» зависит от неизвестного поля «' . $conditionField . '».');
+        }
     }
 
     foreach ($existingByKey as $key => $field) {
@@ -1050,6 +1115,10 @@ function contentEntryInput(array $fields, array $post): array
         $label = (string) $field['label'];
         $required = (int) $field['required'] === 1;
 
+        if (!contentFieldVisible($field, $raw)) {
+            continue;
+        }
+
         if ($kind === CONTENT_FIELD_RELATION) {
             $ids = [];
             $rawIds = is_array($raw[$key] ?? null) ? $raw[$key] : [];
@@ -1476,6 +1545,20 @@ function contentEntryUpdate(string $id, array $values, array $post, ?DateTimeImm
                 static fn (array $row): string => (string) $row['id'],
                 $previousRelations[$key]
             );
+        }
+    }
+
+    // Условно скрытое поле не печатается в форме, но его прежнее значение обязано остаться:
+    // редактор вернёт условие — и увидит то, что было сохранено раньше.
+    $rawFields = is_array($post['fields'] ?? null) ? $post['fields'] : [];
+    foreach (contentTypeFields($typeId) as $field) {
+        if (contentFieldVisible($field, $rawFields)) {
+            continue;
+        }
+
+        $key = (string) $field['field_key'];
+        if (array_key_exists($key, $previousData)) {
+            $preservedData[$key] = $previousData[$key];
         }
     }
 

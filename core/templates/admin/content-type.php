@@ -47,6 +47,16 @@ foreach ($rows as $index => $row) {
             . e((string) $other['name']) . ($other['archived_at'] !== null ? ' (архив)' : '') . '</option>';
     }
 
+    $conditionOptions = '<option value="">— всегда —</option>';
+    foreach ($rows as $candidate) {
+        $candidateKey = (string) ($candidate['key'] ?? '');
+        if ($candidateKey === '') {
+            continue;
+        }
+        $selected = $candidateKey === (string) ($row['conditionField'] ?? '') ? ' selected' : '';
+        $conditionOptions .= '<option value="' . e($candidateKey) . '"' . $selected . '>' . e($candidateKey) . '</option>';
+    }
+
     $original = (string) ($row['original'] ?? '');
     $isExisting = $original !== '';
 
@@ -79,6 +89,15 @@ foreach ($rows as $index => $row) {
         . '<input class="min-h-[44px] ' . e($input) . ' font-mono" type="text" name="field_api_alias[]"'
         . ' maxlength="64" value="' . e((string) ($row['apiAlias'] ?? '')) . '">'
         . '<span class="mt-1.5 block text-ink/60">Пусто — ключ поля. Только латиница, цифры и подчёркивание.</span></label>'
+        . '</div>'
+        . '<div class="mt-3 grid gap-3 md:grid-cols-2">'
+        . '<label class="block min-w-0 text-sm"><span class="block font-medium">Показывать при значении поля</span>'
+        . '<select class="min-h-[44px] ' . e($input) . '" name="field_condition_field[]">' . $conditionOptions . '</select>'
+        . '<span class="mt-1.5 block text-ink/60">Пусто — поле показывается всегда.</span></label>'
+        . '<label class="block min-w-0 text-sm"><span class="block font-medium">Ожидаемое значение</span>'
+        . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="field_condition_value[]"'
+        . ' maxlength="190" value="' . e((string) ($row['conditionValue'] ?? '')) . '">'
+        . '<span class="mt-1.5 block text-ink/60">Например, «да» для флажка или один из вариантов списка.</span></label>'
         . '</div>'
         . '<div class="mt-3 flex flex-wrap items-center gap-4">'
         . adminCheckbox('field_required[' . e((string) $index) . ']', 'Обязательное поле', '1', (bool) ($row['required'] ?? false))

@@ -86,6 +86,8 @@ function contentAdminFieldRowsFromPost(array $post): array
             'repeatable' => isOn($post['field_repeatable'][$index] ?? null),
             'apiOff' => isOn($post['field_api_off'][$index] ?? null),
             'apiAlias' => is_string($post['field_api_alias'][$index] ?? null) ? trim($post['field_api_alias'][$index]) : '',
+            'conditionField' => is_string($post['field_condition_field'][$index] ?? null) ? trim($post['field_condition_field'][$index]) : '',
+            'conditionValue' => is_string($post['field_condition_value'][$index] ?? null) ? trim($post['field_condition_value'][$index]) : '',
             'hint' => $hint,
             'options' => $options,
             'types' => $types,
@@ -116,6 +118,8 @@ function contentAdminDomainRowsFromPost(array $post): array
         'field_repeatable' => [],
         'field_api_off' => [],
         'field_api_alias' => [],
+        'field_condition_field' => [],
+        'field_condition_value' => [],
         'field_types' => [],
     ];
 
@@ -130,6 +134,8 @@ function contentAdminDomainRowsFromPost(array $post): array
         $raw['field_repeatable'][$index] = $row['repeatable'] ? '1' : '0';
         $raw['field_api_off'][$index] = $row['apiOff'] ? '1' : '0';
         $raw['field_api_alias'][$index] = $row['apiAlias'];
+        $raw['field_condition_field'][$index] = $row['conditionField'];
+        $raw['field_condition_value'][$index] = $row['conditionValue'];
         $raw['field_types'][$index] = $row['types'];
     }
 
@@ -159,6 +165,8 @@ function contentAdminFieldRows(array $fields): array
             'repeatable' => $options['repeatable'],
             'apiOff' => !$options['api'],
             'apiAlias' => $options['apiAlias'],
+            'conditionField' => $options['conditionField'],
+            'conditionValue' => $options['conditionValue'],
             'hint' => (string) $field['hint'],
             'options' => contentFieldChoicesText($field),
             'types' => $options['types'],
@@ -184,6 +192,8 @@ function contentAdminFieldRowsPadded(array $rows): array
             'repeatable' => false,
             'apiOff' => false,
             'apiAlias' => '',
+            'conditionField' => '',
+            'conditionValue' => '',
             'hint' => '',
             'options' => '',
             'types' => [],
@@ -394,7 +404,11 @@ function contentAdminEntryScreen(
         'notice' => $notice,
         'alertTitle' => adminFailureTitle($alertReason),
         'alertReason' => $alertReason,
-    ], ['head' => ADMIN_CONTENT_REPEAT_HEAD, 'title' => $heading . ' — админка', 'noindex' => true]);
+    ], [
+        'head' => ADMIN_CONTENT_REPEAT_HEAD . ADMIN_CONTENT_CONDITIONS_HEAD,
+        'title' => $heading . ' — админка',
+        'noindex' => true,
+    ]);
 }
 
 /** @param array<string, mixed> $source

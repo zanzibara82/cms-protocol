@@ -198,6 +198,64 @@ final class Release23HttpTest extends TestCase
         self::assertStringContainsString('<ul class="mt-2 list-disc space-y-1 pl-5">', $public['body']);
     }
 
+    public function testУсловноеПоленеТребуетОтветПокаУсловиеНеВыполнено(): void
+    {
+        $this->enter();
+
+        $form = Kernel::get('/admin/content/types/new');
+        $created = Kernel::post('/admin/content/types/new', [
+            '_token' => Kernel::tokenFrom($form['body']),
+            'op' => 'save-type',
+            'name' => 'Условные',
+            'slug' => 'uslovnye',
+            'description' => '',
+            'sort' => '1',
+            'field_label[0]' => 'Тип',
+            'field_key[0]' => 'tip',
+            'field_original[0]' => '',
+            'field_kind[0]' => CONTENT_FIELD_TEXT,
+            'field_required[0]' => '0',
+            'field_hint[0]' => '',
+            'field_options[0]' => '',
+            'field_label[1]' => 'Детали',
+            'field_key[1]' => 'detali',
+            'field_original[1]' => '',
+            'field_kind[1]' => CONTENT_FIELD_TEXT,
+            'field_required[1]' => '1',
+            'field_hint[1]' => '',
+            'field_options[1]' => '',
+            'field_condition_field[1]' => 'tip',
+            'field_condition_value[1]' => 'да',
+        ]);
+        self::assertSame(302, $created['status'], substr($created['body'], 0, 200));
+        preg_match('~/admin/content/types/([^?]+)~', (string) ($created['headers']['location'] ?? ''), $matches);
+        $typeId = $matches[1] ?? '';
+        self::assertNotSame('', $typeId);
+
+        $entryForm = Kernel::get('/admin/content/types/' . rawurlencode($typeId) . '/entries/new');
+        self::assertStringContainsString('data-condition-field="tip"', $entryForm['body']);
+        self::assertStringContainsString('data-condition-value="да"', $entryForm['body']);
+        self::assertStringContainsString('/assets/js/admin-content-conditions.js', $entryForm['body']);
+
+        $hidden = Kernel::post('/admin/content/types/' . rawurlencode($typeId) . '/entries/new', [
+            '_token' => Kernel::tokenFrom($entryForm['body']),
+            'title' => 'Без деталей',
+            'slug' => 'bez-detalej',
+            'fields[tip]' => 'нет',
+        ]);
+        self::assertSame(302, $hidden['status']);
+
+        $visible = Kernel::post('/admin/content/types/' . rawurlencode($typeId) . '/entries/new', [
+            '_token' => Kernel::tokenFrom(Kernel::get('/admin/content/types/' . rawurlencode($typeId) . '/entries/new')['body']),
+            'title' => 'С деталями',
+            'slug' => 's-detalyami',
+            'fields[tip]' => 'да',
+            'fields[detali]' => '',
+        ]);
+        self::assertNotSame(302, $visible['status'], 'показанное обязательное поле не даёт сохранить пустоту');
+        self::assertStringContainsString('обязательно', $visible['body']);
+    }
+
     private function enter(string $email = 'admin23@school.dev'): void
     {
         Kernel::freshCookies();
