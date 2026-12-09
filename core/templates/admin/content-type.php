@@ -6,6 +6,7 @@ declare(strict_types=1);
 /** @var array<string, string> $values */
 /** @var list<array<string, mixed>> $rows */
 /** @var list<array<string, mixed>> $types */
+/** @var list<array{key: string, title: string, items: int}> $datasets */
 /** @var string $notice */
 /** @var string $alertTitle */
 /** @var string $alertReason */
@@ -45,6 +46,13 @@ foreach ($rows as $index => $row) {
         $selected = in_array($otherId, $selectedTypes, true) ? ' selected' : '';
         $typeSelect .= '<option value="' . e($otherId) . '"' . $selected . '>'
             . e((string) $other['name']) . ($other['archived_at'] !== null ? ' (архив)' : '') . '</option>';
+    }
+
+    $datasetSelect = '<option value="">— свой список —</option>';
+    foreach ($datasets as $dataset) {
+        $selected = $dataset['key'] === (string) ($row['dataset'] ?? '') ? ' selected' : '';
+        $datasetSelect .= '<option value="' . e($dataset['key']) . '"' . $selected . '>'
+            . e($dataset['title']) . ' (' . e((string) $dataset['items']) . ')</option>';
     }
 
     $conditionOptions = '<option value="">— всегда —</option>';
@@ -104,6 +112,9 @@ foreach ($rows as $index => $row) {
         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="field_group[]"'
         . ' maxlength="120" value="' . e((string) ($row['group'] ?? '')) . '">'
         . '<span class="mt-1.5 block text-ink/60">Поля с одной подписью идут под общим заголовком в форме записи.</span></label>'
+        . '<label class="block min-w-0 text-sm"><span class="block font-medium">Глобальный набор</span>'
+        . '<select class="min-h-[44px] ' . e($input) . '" name="field_dataset[]">' . $datasetSelect . '</select>'
+        . '<span class="mt-1.5 block text-ink/60">Только для поля «Выбор из списка». Свой список вариантов не используется, если выбран набор.</span></label>'
         . '</div>'
         . '<div class="mt-3 flex flex-wrap items-center gap-4">'
         . adminCheckbox('field_required[' . e((string) $index) . ']', 'Обязательное поле', '1', (bool) ($row['required'] ?? false))

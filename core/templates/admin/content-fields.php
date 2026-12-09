@@ -100,7 +100,7 @@ foreach ($fields as $field) {
                 . ' name="' . e($name) . '"' . $star . '>' . e($value) . '</textarea>';
         } elseif ($kind === CONTENT_FIELD_SELECT) {
             $content .= '<select class="min-h-[44px] ' . e($input) . '" name="' . e($name) . '"' . $star . '>';
-            $choices = contentFieldOptions($field)['choices'];
+            $choices = contentFieldChoices($field);
 
             if ($value !== '' && !in_array($value, $choices, true)) {
                 $content .= '<option value="' . e($value) . '" selected>' . e($value) . ' (вариант исчез)</option>';

@@ -7,6 +7,7 @@ declare(strict_types=1);
 /** @var string $alertReason */
 /** @var list<array{id: string, slug: string, name: string, description: string, archived: bool, entries: int}> $types */
 /** @var list<array<string, mixed>> $blocks */
+/** @var list<array{key: string, title: string, items: int}> $datasets */
 
 $button = 'inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 bg-white px-3 py-1.5 text-sm hover:bg-ink/5';
 $primary = 'inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90';
@@ -71,6 +72,57 @@ if ($blocks !== []) {
         . '</tr></thead><tbody>' . $blockRows . '</tbody></table></div></section>';
 }
 
+$datasetSection = '';
+if (grantsAppManage()) {
+    $allDatasets = datasetsAll();
+    $selectedKey = trim((string) queryString('dataset', ''));
+    $selected = $allDatasets[$selectedKey] ?? null;
+
+    $datasetRows = '';
+    foreach ($datasets as $dataset) {
+        $datasetRows .= '<tr class="border-b border-ink/10">'
+            . '<td class="py-2 pr-2 pl-4"><a class="inline-flex min-h-[44px] items-center font-medium hover:underline" href="/admin/content?dataset='
+            . e(rawurlencode($dataset['key'])) . '">' . e($dataset['title']) . '</a>'
+            . '<span class="mt-0.5 block font-mono text-xs text-ink/50">' . e($dataset['key']) . '</span></td>'
+            . '<td class="py-2 text-sm">' . e((string) $dataset['items']) . '</td></tr>';
+    }
+
+    $input = 'mt-1.5 w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm';
+    $datasetForm = '<form class="space-y-3 rounded-lg border border-ink/10 p-3" method="post" action="/admin/content">' . csrfField()
+        . '<input type="hidden" name="op" value="save-dataset">'
+        . '<h3 class="text-base font-semibold">' . ($selected === null ? 'Новый набор' : 'Правка набора') . '</h3>'
+        . '<label class="block text-sm"><span class="block font-medium">Ключ</span>'
+        . '<input class="min-h-[44px] ' . e($input) . ' font-mono" type="text" name="dataset_key"'
+        . ' maxlength="' . DATASET_KEY_MAX . '" value="' . e($selected === null ? '' : $selected['key']) . '"></label>'
+        . '<label class="block text-sm"><span class="block font-medium">Название</span>'
+        . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="dataset_title"'
+        . ' maxlength="' . DATASET_TITLE_MAX . '" value="' . e($selected === null ? '' : $selected['title']) . '"></label>'
+        . '<label class="block text-sm"><span class="block font-medium">Варианты</span>'
+        . '<textarea class="min-h-[44px] ' . e($input) . '" name="dataset_items" rows="5">'
+        . e($selected === null ? '' : implode("\n", $selected['items'])) . '</textarea>'
+        . '<span class="mt-1.5 block text-ink/60">По одному варианту на строку.</span></label>'
+        . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">Сохранить набор</button>'
+        . '</form>';
+
+    if ($selected !== null) {
+        $datasetForm .= '<form class="mt-3" method="post" action="/admin/content">' . csrfField()
+            . '<input type="hidden" name="op" value="delete-dataset">'
+            . '<input type="hidden" name="dataset_key" value="' . e($selected['key']) . '">'
+            . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-bad/30 px-3 py-1.5 text-sm text-bad hover:bg-bad/10" type="submit">Удалить набор</button>'
+            . '</form>';
+    }
+
+    $datasetSection = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
+        . '<h2 class="text-base font-semibold">Глобальные наборы данных</h2>'
+        . '<p class="mt-1 text-sm text-ink/70">Списки вариантов для полей «Выбор из списка». Один набор можно использовать в нескольких типах.</p>'
+        . ($datasetRows === ''
+            ? '<p class="mt-2 text-sm text-ink/60">Наборов пока нет.</p>'
+            : '<div class="mt-3 overflow-x-auto"><table class="w-full min-w-[28rem] text-left">'
+            . '<thead class="text-xs uppercase tracking-wide text-ink/50"><tr><th class="py-2 pl-4">Набор</th>'
+            . '<th class="py-2">Вариантов</th></tr></thead><tbody>' . $datasetRows . '</tbody></table></div>')
+        . '<div class="mt-3 max-w-lg">' . $datasetForm . '</div></section>';
+}
+
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);
 
-/* @safe html */ echo adminShell('Контент', $alert . $typeTable . $blockTable, $notice);
+/* @safe html */ echo adminShell('Контент', $alert . $typeTable . $blockTable . $datasetSection, $notice);

@@ -90,6 +90,7 @@ function registerCoreRoutes(): void
     // типами и блоками — только администратор; список и правка записей открыты редактору, а
     // права на публикацию/архив проверяет доменная операция.
     addRoute('GET', '/admin/content', 'coreAdminContent', ['private' => true, 'permission' => 'login']);
+    addRoute('POST', '/admin/content', 'coreAdminContentAction', ['private' => true, 'permission' => 'manage']);
     addRoute('GET', '/admin/content/types/new', 'coreAdminContentTypeNew', ['private' => true, 'permission' => 'manage']);
     addRoute('POST', '/admin/content/types/new', 'coreAdminContentTypeSave', ['private' => true, 'permission' => 'manage']);
     addRoute('GET', '/admin/content/types/{id}', 'coreAdminContentTypeEdit', ['private' => true, 'permission' => 'manage']);

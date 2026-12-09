@@ -91,6 +91,7 @@ function contentAdminFieldRowsFromPost(array $post): array
             'conditionField' => is_string($post['field_condition_field'][$index] ?? null) ? trim($post['field_condition_field'][$index]) : '',
             'conditionValue' => is_string($post['field_condition_value'][$index] ?? null) ? trim($post['field_condition_value'][$index]) : '',
             'group' => is_string($post['field_group'][$index] ?? null) ? trim($post['field_group'][$index]) : '',
+            'dataset' => is_string($post['field_dataset'][$index] ?? null) ? trim($post['field_dataset'][$index]) : '',
             'hint' => $hint,
             'options' => $options,
             'types' => $types,
@@ -124,6 +125,7 @@ function contentAdminDomainRowsFromPost(array $post): array
         'field_condition_field' => [],
         'field_condition_value' => [],
         'field_group' => [],
+        'field_dataset' => [],
         'field_types' => [],
     ];
 
@@ -141,6 +143,7 @@ function contentAdminDomainRowsFromPost(array $post): array
         $raw['field_condition_field'][$index] = $row['conditionField'];
         $raw['field_condition_value'][$index] = $row['conditionValue'];
         $raw['field_group'][$index] = $row['group'];
+        $raw['field_dataset'][$index] = $row['dataset'];
         $raw['field_types'][$index] = $row['types'];
     }
 
@@ -173,6 +176,7 @@ function contentAdminFieldRows(array $fields): array
             'conditionField' => $options['conditionField'],
             'conditionValue' => $options['conditionValue'],
             'group' => $options['group'],
+            'dataset' => $options['dataset'],
             'hint' => (string) $field['hint'],
             'options' => contentFieldChoicesText($field),
             'types' => $options['types'],
@@ -201,6 +205,7 @@ function contentAdminFieldRowsPadded(array $rows): array
             'conditionField' => '',
             'conditionValue' => '',
             'group' => '',
+            'dataset' => '',
             'hint' => '',
             'options' => '',
             'types' => [],
@@ -228,6 +233,7 @@ function contentAdminTypeScreen(?array $type, array $values, array $rows, string
         'values' => $values,
         'rows' => contentAdminFieldRowsPadded($rows),
         'types' => contentTypesAll(true),
+        'datasets' => datasetsSummary(),
         'notice' => $notice,
         'alertTitle' => adminFailureTitle($alertReason),
         'alertReason' => $alertReason,
@@ -548,10 +554,52 @@ function coreAdminContent(array $params = []): void
     render('admin/content', [
         'types' => $rows,
         'blocks' => grantsAppManage() ? globalBlocksAll(true) : [],
+        'datasets' => datasetsSummary(),
         'notice' => noticeForAdminScreen(CORE_NOTICE_TEXT),
         'alertTitle' => adminFailureTitle($alertReason),
         'alertReason' => $alertReason,
     ], ['title' => 'Контент — админка', 'noindex' => true]);
+}
+
+/**
+ * Глобальные наборы данных: одна точка CSRF, PRG с ключом уведомления.
+ *
+ * @param array<string, string> $params
+ */
+function coreAdminContentAction(array $params = []): void
+{
+    csrfCheck();
+
+    $op = postString('op');
+    if ($op === 'save-dataset') {
+        $checked = datasetValidate(postString('dataset_key'), postString('dataset_title'), postString('dataset_items'));
+        if (!$checked['ok']) {
+            finishAppAction($checked, '/admin/content', '');
+
+            return;
+        }
+
+        datasetSave($checked);
+        auditLog('dataset.saved', 'dataset', $checked['key'], [], 'Глобальный набор сохранён');
+        finishAppAction(['ok' => true, 'error' => ''], '/admin/content', 'dataset_saved');
+
+        return;
+    }
+
+    if ($op === 'delete-dataset') {
+        if (datasetDelete(postString('dataset_key'))) {
+            auditLog('dataset.deleted', 'dataset', postString('dataset_key'), [], 'Глобальный набор удалён');
+            finishAppAction(['ok' => true, 'error' => ''], '/admin/content', 'dataset_deleted');
+
+            return;
+        }
+
+        finishAppAction(['ok' => false, 'error' => 'Набор не найден — обновите список.'], '/admin/content', '');
+
+        return;
+    }
+
+    finishAppAction(['ok' => false, 'error' => 'Неизвестное действие.'], '/admin/content', '');
 }
 
 /** @param array<string, string> $params */

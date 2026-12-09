@@ -64,6 +64,7 @@ require_once __DIR__ . '/scheduler.php';
 // RELEASE 2.3: свои типы записей, связи, глобальные блоки и экраны управления ими. Модули идут
 // после редакции и планировщика: снимки ревизий и расписание уже определены, а маршруты из
 // routes.php ссылаются на обработчики по имени в момент запроса.
+require_once __DIR__ . '/datasets.php';
 require_once __DIR__ . '/content-types.php';
 require_once __DIR__ . '/content-public.php';
 // Машинное API чтения: те же опубликованные данные в JSON, без сессии и cookie.

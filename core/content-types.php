@@ -472,7 +472,7 @@ function contentTypeFields(string $typeId, bool $includeArchived = false): array
  */
 /**
  * @param array<string, mixed> $field
- * @return array{choices: list<string>, types: list<string>, repeatable: bool, api: bool, apiAlias: string, conditionField: string, conditionValue: string, group: string}
+ * @return array{choices: list<string>, types: list<string>, repeatable: bool, api: bool, apiAlias: string, conditionField: string, conditionValue: string, group: string, dataset: string}
  */
 function contentFieldOptions(array $field): array
 {
@@ -485,6 +485,7 @@ function contentFieldOptions(array $field): array
         'conditionField' => '',
         'conditionValue' => '',
         'group' => '',
+        'dataset' => '',
     ];
     $decoded = json_decode((string) ($field['options'] ?? ''), true);
 
@@ -516,6 +517,8 @@ function contentFieldOptions(array $field): array
     $options['conditionValue'] = is_string($decoded['conditionValue'] ?? null) ? mb_substr($decoded['conditionValue'], 0, 190) : '';
     $group = is_string($decoded['group'] ?? null) ? trim($decoded['group']) : '';
     $options['group'] = mb_substr($group, 0, 120);
+    $dataset = is_string($decoded['dataset'] ?? null) ? trim($decoded['dataset']) : '';
+    $options['dataset'] = preg_match('/^[a-z][a-z0-9_]{0,63}$/', $dataset) === 1 ? $dataset : '';
     $options['choices'] = array_values(array_unique($options['choices']));
     $options['types'] = array_values(array_unique($options['types']));
 
@@ -550,6 +553,19 @@ function contentFieldVisible(array $field, array $raw): bool
     }
 
     return (string) $value === $options['conditionValue'];
+}
+
+/**
+ * Варианты поля: глобальный набор, если он указан, иначе локальный список из конструктора.
+ *
+ * @param array<string, mixed> $field
+ * @return list<string>
+ */
+function contentFieldChoices(array $field): array
+{
+    $options = contentFieldOptions($field);
+
+    return $options['dataset'] !== '' ? datasetChoices($options['dataset']) : $options['choices'];
 }
 
 /** Варианты выбора строками — так их правит конструктор полей.
@@ -674,6 +690,16 @@ function contentFieldsPlan(array $rawRows, array $existing, array $types): array
         $conditionValue = is_string($rawRows['field_condition_value'][$index] ?? null)
             ? mb_substr(trim($rawRows['field_condition_value'][$index]), 0, 190) : '';
 
+        $datasetKey = is_string($rawRows['field_dataset'][$index] ?? null) ? trim($rawRows['field_dataset'][$index]) : '';
+        if ($datasetKey !== '') {
+            if ($kind !== CONTENT_FIELD_SELECT) {
+                return $fail('Глобальный набор можно привязать только к полю «Выбор из списка».');
+            }
+            if (datasetChoices($datasetKey) === []) {
+                return $fail('Набор «' . $datasetKey . '» не найден или пуст.');
+            }
+        }
+
         $options = [
             'choices' => [],
             'types' => [],
@@ -684,6 +710,7 @@ function contentFieldsPlan(array $rawRows, array $existing, array $types): array
             'conditionValue' => $conditionValue,
             'group' => is_string($rawRows['field_group'][$index] ?? null)
                 ? mb_substr(trim($rawRows['field_group'][$index]), 0, 120) : '',
+            'dataset' => $datasetKey,
         ];
 
         if ($kind === CONTENT_FIELD_SELECT) {
@@ -1158,7 +1185,7 @@ function contentFieldValueOf(array $field, mixed $raw): array
         return ['value' => '', 'error' => 'Поле «' . $label . '» длиннее ' . $limit . ' символов.'];
     }
 
-    if ($kind === CONTENT_FIELD_SELECT && !in_array($value, contentFieldOptions($field)['choices'], true)) {
+    if ($kind === CONTENT_FIELD_SELECT && !in_array($value, contentFieldChoices($field), true)) {
         return ['value' => '', 'error' => 'В поле «' . $label . '» выбран вариант, которого нет в списке.'];
     }
 

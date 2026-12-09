@@ -321,6 +321,57 @@ final class Release23HttpTest extends TestCase
         self::assertStringContainsString('?term=sport', $card['body']);
     }
 
+    public function testГлобальныйНаборИспользуетсяВПолеВыбора(): void
+    {
+        $this->enter();
+
+        $contentScreen = Kernel::get('/admin/content');
+        self::assertStringContainsString('Глобальные наборы данных', $contentScreen['body']);
+
+        $savedDataset = Kernel::post('/admin/content', [
+            '_token' => Kernel::tokenFrom($contentScreen['body']),
+            'op' => 'save-dataset',
+            'dataset_key' => 'goroda',
+            'dataset_title' => 'Города',
+            'dataset_items' => "Москва\nКазань",
+        ]);
+        self::assertSame(302, $savedDataset['status']);
+        self::assertStringContainsString('notice=dataset_saved', (string) ($savedDataset['headers']['location'] ?? ''));
+
+        $form = Kernel::get('/admin/content/types/new');
+        $created = Kernel::post('/admin/content/types/new', [
+            '_token' => Kernel::tokenFrom($form['body']),
+            'op' => 'save-type',
+            'name' => 'Города',
+            'slug' => 'goroda-tip',
+            'description' => '',
+            'sort' => '1',
+            'field_label[0]' => 'Город',
+            'field_key[0]' => 'gorod',
+            'field_original[0]' => '',
+            'field_kind[0]' => CONTENT_FIELD_SELECT,
+            'field_required[0]' => '1',
+            'field_hint[0]' => '',
+            'field_options[0]' => 'Старый вариант',
+            'field_dataset[0]' => 'goroda',
+        ]);
+        self::assertSame(302, $created['status'], substr($created['body'], 0, 200));
+        preg_match('~/admin/content/types/([^?]+)~', (string) ($created['headers']['location'] ?? ''), $matches);
+        $typeId = $matches[1] ?? '';
+
+        $entryForm = Kernel::get('/admin/content/types/' . rawurlencode($typeId) . '/entries/new');
+        self::assertStringContainsString('<option value="Москва"', $entryForm['body']);
+        self::assertStringNotContainsString('Старый вариант', $entryForm['body']);
+
+        $entry = Kernel::post('/admin/content/types/' . rawurlencode($typeId) . '/entries/new', [
+            '_token' => Kernel::tokenFrom($entryForm['body']),
+            'title' => 'Московская заметка',
+            'slug' => 'moskovskaya-zametka',
+            'fields[gorod]' => 'Москва',
+        ]);
+        self::assertSame(302, $entry['status']);
+    }
+
     private function enter(string $email = 'admin23@school.dev'): void
     {
         Kernel::freshCookies();
