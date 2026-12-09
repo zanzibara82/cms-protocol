@@ -99,6 +99,12 @@ foreach ($rows as $index => $row) {
         . ' maxlength="190" value="' . e((string) ($row['conditionValue'] ?? '')) . '">'
         . '<span class="mt-1.5 block text-ink/60">Например, «да» для флажка или один из вариантов списка.</span></label>'
         . '</div>'
+        . '<div class="mt-3 grid gap-3 md:grid-cols-2">'
+        . '<label class="block min-w-0 text-sm"><span class="block font-medium">Группа полей</span>'
+        . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="field_group[]"'
+        . ' maxlength="120" value="' . e((string) ($row['group'] ?? '')) . '">'
+        . '<span class="mt-1.5 block text-ink/60">Поля с одной подписью идут под общим заголовком в форме записи.</span></label>'
+        . '</div>'
         . '<div class="mt-3 flex flex-wrap items-center gap-4">'
         . adminCheckbox('field_required[' . e((string) $index) . ']', 'Обязательное поле', '1', (bool) ($row['required'] ?? false))
         . adminCheckbox('field_repeatable[' . e((string) $index) . ']', 'Несколько значений', '1', (bool) ($row['repeatable'] ?? false))

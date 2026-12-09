@@ -472,7 +472,7 @@ function contentTypeFields(string $typeId, bool $includeArchived = false): array
  */
 /**
  * @param array<string, mixed> $field
- * @return array{choices: list<string>, types: list<string>, repeatable: bool, api: bool, apiAlias: string, conditionField: string, conditionValue: string}
+ * @return array{choices: list<string>, types: list<string>, repeatable: bool, api: bool, apiAlias: string, conditionField: string, conditionValue: string, group: string}
  */
 function contentFieldOptions(array $field): array
 {
@@ -484,6 +484,7 @@ function contentFieldOptions(array $field): array
         'apiAlias' => '',
         'conditionField' => '',
         'conditionValue' => '',
+        'group' => '',
     ];
     $decoded = json_decode((string) ($field['options'] ?? ''), true);
 
@@ -513,6 +514,8 @@ function contentFieldOptions(array $field): array
     $conditionField = is_string($decoded['conditionField'] ?? null) ? trim($decoded['conditionField']) : '';
     $options['conditionField'] = preg_match('/^[a-z][a-z0-9_]{0,63}$/', $conditionField) === 1 ? $conditionField : '';
     $options['conditionValue'] = is_string($decoded['conditionValue'] ?? null) ? mb_substr($decoded['conditionValue'], 0, 190) : '';
+    $group = is_string($decoded['group'] ?? null) ? trim($decoded['group']) : '';
+    $options['group'] = mb_substr($group, 0, 120);
     $options['choices'] = array_values(array_unique($options['choices']));
     $options['types'] = array_values(array_unique($options['types']));
 
@@ -679,6 +682,8 @@ function contentFieldsPlan(array $rawRows, array $existing, array $types): array
             'apiAlias' => $apiAlias,
             'conditionField' => $conditionField,
             'conditionValue' => $conditionValue,
+            'group' => is_string($rawRows['field_group'][$index] ?? null)
+                ? mb_substr(trim($rawRows['field_group'][$index]), 0, 120) : '',
         ];
 
         if ($kind === CONTENT_FIELD_SELECT) {

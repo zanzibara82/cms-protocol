@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 $input = 'mt-1.5 w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm';
 $content = '';
+$previousGroup = '';
 
 foreach ($fields as $field) {
     $key = (string) $field['field_key'];
@@ -30,6 +31,11 @@ foreach ($fields as $field) {
     $star = $required ? ' required' : '';
 
     $condition = contentFieldOptions($field);
+    if ($condition['group'] !== '' && $condition['group'] !== $previousGroup) {
+        $content .= '<h3 class="mt-2 text-sm font-semibold text-ink/70">' . e($condition['group']) . '</h3>';
+    }
+    $previousGroup = $condition['group'];
+
     $attributes = ' data-field-key="' . e($key) . '"';
     if ($condition['conditionField'] !== '') {
         $attributes .= ' data-condition-field="' . e($condition['conditionField']) . '"'

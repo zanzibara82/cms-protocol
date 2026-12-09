@@ -226,6 +226,7 @@ final class Release23HttpTest extends TestCase
             'field_options[1]' => '',
             'field_condition_field[1]' => 'tip',
             'field_condition_value[1]' => 'да',
+            'field_group[0]' => 'Основные',
         ]);
         self::assertSame(302, $created['status'], substr($created['body'], 0, 200));
         preg_match('~/admin/content/types/([^?]+)~', (string) ($created['headers']['location'] ?? ''), $matches);
@@ -236,6 +237,7 @@ final class Release23HttpTest extends TestCase
         self::assertStringContainsString('data-condition-field="tip"', $entryForm['body']);
         self::assertStringContainsString('data-condition-value="да"', $entryForm['body']);
         self::assertStringContainsString('/assets/js/admin-content-conditions.js', $entryForm['body']);
+        self::assertStringContainsString('>Основные</h3>', $entryForm['body']);
 
         $hidden = Kernel::post('/admin/content/types/' . rawurlencode($typeId) . '/entries/new', [
             '_token' => Kernel::tokenFrom($entryForm['body']),

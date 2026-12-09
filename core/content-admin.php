@@ -90,6 +90,7 @@ function contentAdminFieldRowsFromPost(array $post): array
             'apiAlias' => is_string($post['field_api_alias'][$index] ?? null) ? trim($post['field_api_alias'][$index]) : '',
             'conditionField' => is_string($post['field_condition_field'][$index] ?? null) ? trim($post['field_condition_field'][$index]) : '',
             'conditionValue' => is_string($post['field_condition_value'][$index] ?? null) ? trim($post['field_condition_value'][$index]) : '',
+            'group' => is_string($post['field_group'][$index] ?? null) ? trim($post['field_group'][$index]) : '',
             'hint' => $hint,
             'options' => $options,
             'types' => $types,
@@ -122,6 +123,7 @@ function contentAdminDomainRowsFromPost(array $post): array
         'field_api_alias' => [],
         'field_condition_field' => [],
         'field_condition_value' => [],
+        'field_group' => [],
         'field_types' => [],
     ];
 
@@ -138,6 +140,7 @@ function contentAdminDomainRowsFromPost(array $post): array
         $raw['field_api_alias'][$index] = $row['apiAlias'];
         $raw['field_condition_field'][$index] = $row['conditionField'];
         $raw['field_condition_value'][$index] = $row['conditionValue'];
+        $raw['field_group'][$index] = $row['group'];
         $raw['field_types'][$index] = $row['types'];
     }
 
@@ -169,6 +172,7 @@ function contentAdminFieldRows(array $fields): array
             'apiAlias' => $options['apiAlias'],
             'conditionField' => $options['conditionField'],
             'conditionValue' => $options['conditionValue'],
+            'group' => $options['group'],
             'hint' => (string) $field['hint'],
             'options' => contentFieldChoicesText($field),
             'types' => $options['types'],
@@ -196,6 +200,7 @@ function contentAdminFieldRowsPadded(array $rows): array
             'apiAlias' => '',
             'conditionField' => '',
             'conditionValue' => '',
+            'group' => '',
             'hint' => '',
             'options' => '',
             'types' => [],
