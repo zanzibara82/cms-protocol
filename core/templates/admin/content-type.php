@@ -141,6 +141,10 @@ $form = '<form class="space-y-4" method="post" action="' . e($target) . '">' . c
     . $layoutOptions
     . '</select>'
     . '<span class="mt-1.5 block text-ink/60">Каркас архивной страницы и карточек записей. Пустое значение — обвязка сайта.</span></label>'
+    . '<label class="mt-3 block text-sm"><span class="block font-medium">Таксономия: термины раздела</span>'
+    . '<textarea class="min-h-[44px] ' . e($input) . '" name="taxonomy_terms" rows="5" maxlength="6000">'
+    . e((string) ($values['taxonomy_terms'] ?? '')) . '</textarea>'
+    . '<span class="mt-1.5 block text-ink/60">По одному термину на строку: «slug | Подпись». В форме записи они станут checkbox-ами, на публичной странице — фильтром.</span></label>'
     . '</section>'
     . $fieldsCard
     . '<div><button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">' . ($isNew ? 'Создать тип' : 'Сохранить тип') . '</button></div>'

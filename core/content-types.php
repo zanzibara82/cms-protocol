@@ -343,6 +343,86 @@ function contentTypeSettingsEncode(array $settings, string $layout): string
     return (string) json_encode($settings, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }
 
+/**
+ * Словарь терминов типа: по строке «slug | подпись». Хранится в настройках типа,
+ * поэтому не требует отдельной таблицы и миграции. Негодные строки отбрасываются.
+ *
+ * @return list<array{slug: string, label: string}>
+ */
+function taxonomyTermsPlan(string $raw): array
+{
+    $terms = [];
+    $seen = [];
+
+    foreach (preg_split('/\R/u', $raw) ?: [] as $line) {
+        $line = trim($line);
+        if ($line === '') {
+            continue;
+        }
+
+        $parts = array_map('trim', explode('|', $line, 2));
+        if (count($parts) !== 2) {
+            continue;
+        }
+
+        $slug = $parts[0];
+        $label = mb_substr($parts[1], 0, 190);
+        if (preg_match('/^[a-z0-9]+(?:_[a-z0-9]+)*$/', $slug) !== 1 || $label === '' || isset($seen[$slug])) {
+            continue;
+        }
+
+        $seen[$slug] = true;
+        $terms[] = ['slug' => $slug, 'label' => $label];
+        if (count($terms) >= 100) {
+            break;
+        }
+    }
+
+    return $terms;
+}
+
+/** @param array<string, mixed> $type
+ *  @return list<array{slug: string, label: string}>
+ */
+function contentTypeTerms(array $type): array
+{
+    $settings = contentTypeSettings($type);
+    $raw = $settings['terms'] ?? [];
+    if (!is_array($raw)) {
+        return [];
+    }
+
+    $out = [];
+    foreach ($raw as $row) {
+        if (is_array($row) && is_string($row['slug'] ?? null) && is_string($row['label'] ?? null)) {
+            $out[] = ['slug' => (string) $row['slug'], 'label' => (string) $row['label']];
+        }
+    }
+
+    return $out;
+}
+
+/** @param array<string, mixed> $entry
+ *  @return list<string>
+ */
+function contentEntryTermSlugs(array $entry): array
+{
+    $terms = contentEntryData($entry)['__terms'] ?? [];
+
+    return is_array($terms) ? array_values(array_map('strval', $terms)) : [];
+}
+
+/** @param array<string, mixed> $type */
+function contentTypeTermsText(array $type): string
+{
+    $lines = [];
+    foreach (contentTypeTerms($type) as $term) {
+        $lines[] = $term['slug'] . ' | ' . $term['label'];
+    }
+
+    return implode("\n", $lines);
+}
+
 /** @return array<string, mixed>|null */
 function contentTypeBySlug(string $slug, bool $includeArchived = false): ?array
 {
@@ -751,7 +831,14 @@ function contentTypeSave(?string $id, array $values, array $rawRows, ?DateTimeIm
     // решение принимает ступень ниже (умолчание сайта). Неизвестная строка тоже читается как
     // «не назначено»: чужая форма не должна давать архив без шапки.
     $layout = pageLayoutAssigned($values['layout'] ?? null);
-    $settings = contentTypeSettingsEncode($existing !== null ? contentTypeSettings($existing) : [], $layout);
+    $settings = $existing !== null ? contentTypeSettings($existing) : [];
+    $terms = taxonomyTermsPlan(is_string($values['taxonomy_terms'] ?? null) ? $values['taxonomy_terms'] : '');
+    if ($terms === []) {
+        unset($settings['terms']);
+    } else {
+        $settings['terms'] = $terms;
+    }
+    $settings = contentTypeSettingsEncode($settings, $layout);
 
     try {
         tx(static function () use ($typeId, $existing, $name, $slug, $description, $sort, $fieldPlan, $moment, $settings): void {
@@ -1238,6 +1325,19 @@ function contentEntryInput(array $fields, array $post): array
         }
 
         $data[$key] = $checked['value'];
+    }
+
+    $postedTerms = $post['__terms'] ?? [];
+    if (is_array($postedTerms)) {
+        $terms = [];
+        foreach (array_slice(array_values($postedTerms), 0, 20) as $slug) {
+            if (is_string($slug) && preg_match('/^[a-z0-9]+(?:_[a-z0-9]+)*$/', $slug) === 1) {
+                $terms[] = $slug;
+            }
+        }
+        if ($terms !== []) {
+            $data['__terms'] = $terms;
+        }
     }
 
     return ['data' => $data, 'relations' => $relations, 'errors' => $errors];

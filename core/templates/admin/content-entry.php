@@ -6,7 +6,9 @@ declare(strict_types=1);
 /** @var array<string, mixed>|null $entry */
 /** @var list<array<string, mixed>> $fields */
 /** @var array<string, string> $values */
-/** @var array<string, string> $data */
+/** @var array<string, string|list<string>> $data */
+/** @var list<array{slug: string, label: string}> $termOptions */
+/** @var list<string> $termIds */
 /** @var array<string, list<string>> $relationIds */
 /** @var array<string, string> $errors */
 /** @var list<array<string, mixed>> $schedules */
@@ -27,6 +29,22 @@ $target = $isNew
     ? '/admin/content/types/' . rawurlencode((string) $type['id']) . '/entries/new'
     : '/admin/content/entries/' . rawurlencode($entryId);
 $back = '/admin/content/types/' . rawurlencode((string) $type['id']) . '/entries';
+
+// Чекбоксы терминов собираются строкой: adminCheckbox сам экранирует подпись и значение,
+// а страж экранирования разрешает печать только агрегаторы разметки.
+$content = '';
+if ($termOptions !== []) {
+    $boxes = '';
+    foreach ($termOptions as $term) {
+        $boxes .= adminCheckbox(
+            'terms[]',
+            (string) $term['label'],
+            (string) $term['slug'],
+            in_array($term['slug'], $termIds, true)
+        );
+    }
+    $content = '<div class="mt-3 flex flex-wrap gap-x-4 gap-y-2">' . $boxes . '</div>';
+}
 
 ?>
 <?= partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]) /* @safe html */ ?>
@@ -75,6 +93,13 @@ $back = '/admin/content/types/' . rawurlencode((string) $type['id']) . '/entries
                 'errors' => $errors,
             ]) ?>
         </div>
+        <?php if ($termOptions !== []): ?>
+            <section class="mt-3 rounded-lg border border-ink/10 bg-white p-4">
+                <h2 class="font-semibold">Таксономия</h2>
+                <p class="mt-1 text-sm text-ink/70">Термины задаются в настройках типа. По ним можно фильтровать публичный список.</p>
+                <?= $content /* @safe html */ ?>
+            </section>
+        <?php endif; ?>
         <p class="mt-3"><button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit"><?= e($isNew ? 'Создать запись' : 'Сохранить запись') ?></button></p>
     </section>
 </form>

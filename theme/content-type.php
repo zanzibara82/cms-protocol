@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 /** @var array<string, mixed> $type */
 /** @var list<array{title: string, href: string, excerpt: string, published_at: string}> $cards */
+/** @var list<array{slug: string, label: string}> $terms */
+/** @var string $activeTerm */
 /** @var string $description */
 
 $content = '';
@@ -29,6 +31,18 @@ foreach ($cards as $card) {
     <h1 class="mt-4 text-3xl font-bold"><?= e((string) $type['name']) ?></h1>
     <?php if ((string) $type['description'] !== ''): ?>
         <p class="mt-3 max-w-2xl text-ink/70"><?= e((string) $type['description']) ?></p>
+    <?php endif; ?>
+    <?php if ($terms !== []): ?>
+        <nav class="mt-4 flex flex-wrap gap-2" aria-label="Термины раздела">
+            <?php $allClass = $activeTerm === '' ? 'bg-ink text-cream' : ''; ?>
+            <a class="inline-flex min-h-[44px] items-center rounded-full border border-ink/20 px-3 text-sm <?= e($allClass) ?>"
+               href="/<?= e((string) $type['slug']) ?>">Все</a>
+            <?php foreach ($terms as $term): ?>
+                <?php $termClass = $activeTerm === $term['slug'] ? 'bg-ink text-cream' : ''; ?>
+                <a class="inline-flex min-h-[44px] items-center rounded-full border border-ink/20 px-3 text-sm <?= e($termClass) ?>"
+                   href="/<?= e((string) $type['slug']) ?>?term=<?= e(rawurlencode($term['slug'])) ?>"><?= e((string) $term['label']) ?></a>
+            <?php endforeach; ?>
+        </nav>
     <?php endif; ?>
     <?php if ($content !== ''): ?>
         <div class="mt-6 grid gap-3 sm:grid-cols-2"><?= $content /* @safe html */ ?></div>

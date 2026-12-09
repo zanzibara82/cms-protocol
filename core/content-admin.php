@@ -23,6 +23,7 @@ function contentAdminTypeValues(array $source): array
         'sort' => (string) ($source['sort'] ?? '0'),
         // Макет раздела читается из настроек типа: пустое значение означает «как на сайте».
         'layout' => pageLayoutFromSettings(contentTypeSettings($source)),
+        'taxonomy_terms' => contentTypeTermsText($source),
     ];
 }
 
@@ -35,6 +36,7 @@ function contentAdminTypeValuesFromPost(): array
         'description' => postString('description'),
         'sort' => postString('sort'),
         'layout' => postString('layout'),
+        'taxonomy_terms' => postString('taxonomy_terms'),
     ];
 }
 
@@ -300,7 +302,41 @@ function contentAdminPostedFields(array $post, array $fields = []): array
         }
     }
 
+    $postedTerms = $post['__terms'] ?? [];
+    if (is_array($postedTerms)) {
+        $data['__terms'] = array_values(array_map('strval', $postedTerms));
+    }
+
     return ['data' => $data, 'relations' => $relations];
+}
+
+/**
+ * Выбранные термины из формы: принимаем только slug'ы словаря этого типа.
+ *
+ * @param array<string, mixed> $type
+ * @param array<string, mixed> $post
+ * @return list<string>
+ */
+function contentAdminTermsInput(array $type, array $post): array
+{
+    $allowed = array_column(contentTypeTerms($type), 'slug');
+    $raw = $post['terms'] ?? [];
+    if (!is_array($raw)) {
+        return [];
+    }
+
+    $terms = [];
+    foreach ($raw as $slug) {
+        if (!is_string($slug) || !in_array($slug, $allowed, true) || in_array($slug, $terms, true)) {
+            continue;
+        }
+        $terms[] = $slug;
+        if (count($terms) >= 20) {
+            break;
+        }
+    }
+
+    return $terms;
 }
 
 /**
@@ -395,6 +431,8 @@ function contentAdminEntryScreen(
         'values' => $values,
         'data' => $data,
         'relationIds' => $relationIds,
+        'termOptions' => contentTypeTerms($type),
+        'termIds' => $isNew ? [] : contentEntryTermSlugs($entry),
         'errors' => $errors,
         'schedules' => $schedules,
         'version' => $isNew ? 0 : contentRevisionVersion('entry', $entryId),
@@ -765,6 +803,7 @@ function coreAdminContentEntryCreate(array $params = []): void
     $fields = $type === null ? [] : contentTypeFields($typeId);
     $uploaded = contentAdminEntryPostWithUploads($post, $fields);
     $post = $uploaded['post'];
+    $post['__terms'] = contentAdminTermsInput($type ?? [], $post);
     $fallback = contentAdminPostedFields($post, $fields);
 
     if ($uploaded['error'] !== '' && $type !== null) {
@@ -855,6 +894,7 @@ function coreAdminContentEntryAction(array $params = []): void
         $post = postAll();
         $uploaded = contentAdminEntryPostWithUploads($post, $fields);
         $post = $uploaded['post'];
+        $post['__terms'] = contentAdminTermsInput($type, $post);
         $fallback = contentAdminPostedFields($post, $fields);
 
         if ($uploaded['error'] !== '') {

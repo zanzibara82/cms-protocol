@@ -256,6 +256,69 @@ final class Release23HttpTest extends TestCase
         self::assertStringContainsString('обязательно', $visible['body']);
     }
 
+    public function testТаксономияФильтруетПубличныйСписок(): void
+    {
+        $this->enter();
+
+        $form = Kernel::get('/admin/content/types/new');
+        $created = Kernel::post('/admin/content/types/new', [
+            '_token' => Kernel::tokenFrom($form['body']),
+            'op' => 'save-type',
+            'name' => 'События',
+            'slug' => 'sobytiya',
+            'description' => '',
+            'sort' => '1',
+            'taxonomy_terms' => "sport | Спорт\nkultura | Культура",
+            'field_label[0]' => 'Описание',
+            'field_key[0]' => 'opisanie',
+            'field_original[0]' => '',
+            'field_kind[0]' => CONTENT_FIELD_TEXT,
+            'field_required[0]' => '0',
+            'field_hint[0]' => '',
+            'field_options[0]' => '',
+        ]);
+        self::assertSame(302, $created['status']);
+        preg_match('~/admin/content/types/([^?]+)~', (string) ($created['headers']['location'] ?? ''), $matches);
+        $typeId = $matches[1] ?? '';
+        self::assertNotSame('', $typeId);
+
+        foreach ([['sport', 'Игра', 'igra'], ['kultura', 'Выставка', 'vystavka']] as [$term, $title, $slug]) {
+            $newForm = Kernel::get('/admin/content/types/' . rawurlencode($typeId) . '/entries/new');
+            self::assertStringContainsString('name="terms[]"', $newForm['body']);
+
+            $saved = Kernel::post('/admin/content/types/' . rawurlencode($typeId) . '/entries/new', [
+                '_token' => Kernel::tokenFrom($newForm['body']),
+                'title' => $title,
+                'slug' => $slug,
+                'fields[opisanie]' => 'Описание ' . $title,
+                'terms[]' => $term,
+            ]);
+            self::assertSame(302, $saved['status']);
+
+            preg_match('~/admin/content/entries/([^?]+)~', (string) ($saved['headers']['location'] ?? ''), $entryMatch);
+            $entryId = $entryMatch[1] ?? '';
+            $editForm = Kernel::get('/admin/content/entries/' . rawurlencode($entryId));
+            Kernel::post('/admin/content/entries/' . rawurlencode($entryId), [
+                '_token' => Kernel::tokenFrom($editForm['body']),
+                'op' => 'status',
+                'status' => CONTENT_STATUS_PUBLISHED,
+            ]);
+        }
+
+        Kernel::freshCookies();
+        $list = Kernel::get('/sobytiya');
+        self::assertStringContainsString('Игра', $list['body']);
+        self::assertStringContainsString('Выставка', $list['body']);
+        self::assertStringContainsString('?term=sport', $list['body']);
+
+        $filtered = Kernel::get('/sobytiya?term=sport');
+        self::assertStringContainsString('Игра', $filtered['body']);
+        self::assertStringNotContainsString('Выставка', $filtered['body']);
+
+        $card = Kernel::get('/sobytiya/igra');
+        self::assertStringContainsString('?term=sport', $card['body']);
+    }
+
     private function enter(string $email = 'admin23@school.dev'): void
     {
         Kernel::freshCookies();

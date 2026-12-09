@@ -9,6 +9,7 @@ declare(strict_types=1);
  * @var array<string, mixed> $type
  * @var array<string, mixed> $entry
  * @var list<array{key: string, label: string, kind: string, value: string, href: string, links: list<array{title: string, href: string}>, rows: list<array{value: string, href: string}>}> $fields
+ * @var list<array{slug: string, label: string}> $terms
  * @var array<string, list<array<string, mixed>>> $relations
  * @var bool $preview
  */
@@ -92,6 +93,14 @@ foreach ($fields as $field) {
         <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-ink/60">Предпросмотр черновика</p>
     <?php endif; ?>
     <h1 class="mt-2 text-3xl font-bold"><?= e((string) $entry['title']) ?></h1>
+    <?php if ($terms !== []): ?>
+        <div class="mt-2 flex flex-wrap gap-2">
+            <?php foreach ($terms as $term): ?>
+                <a class="inline-flex min-h-[44px] items-center rounded-full border border-ink/20 px-3 text-sm hover:bg-ink/5"
+                   href="/<?= e((string) $type['slug']) ?>?term=<?= e(rawurlencode($term['slug'])) ?>"><?= e((string) $term['label']) ?></a>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
     <?php if ((string) $entry['published_at'] !== ''): ?>
         <p class="mt-2 text-sm text-ink/50"><?= e(formatRuDateTime(fromDb((string) $entry['published_at']))) ?></p>
     <?php endif; ?>

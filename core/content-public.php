@@ -23,7 +23,8 @@ function contentTypePublicDispatch(string $slug): bool
         return false;
     }
 
-    $entries = contentPublishedEntriesWithData((string) $type['id']);
+    $termSlug = trim((string) queryString('term', ''));
+    $entries = contentPublishedEntriesWithData((string) $type['id'], CONTENT_LIST_LIMIT, $termSlug);
     $cards = [];
     $fields = contentTypeFields((string) $type['id']);
 
@@ -40,6 +41,8 @@ function contentTypePublicDispatch(string $slug): bool
     render('content-type', [
         'type' => $type,
         'cards' => $cards,
+        'terms' => contentTypeTerms($type),
+        'activeTerm' => $termSlug,
         'description' => (string) $type['description'],
     ], [
         'title' => (string) $type['name'],
@@ -53,19 +56,28 @@ function contentTypePublicDispatch(string $slug): bool
 }
 
 /** @return list<array<string, mixed>> */
-function contentPublishedEntriesWithData(string $typeId, int $limit = 100): array
+function contentPublishedEntriesWithData(string $typeId, int $limit = 100, string $termSlug = ''): array
 {
     if ($typeId === '' || !contentTableExists('content_entry')) {
         return [];
     }
 
-    return all(
+    $rows = all(
         'SELECT id, type_id, slug, title, status, data, seo_title, seo_description, published_at, updated_at'
         . ' FROM ' . t('content_entry')
         . ' WHERE type_id = ? AND status = ? ORDER BY published_at DESC, updated_at DESC, title LIMIT '
         . max(1, min(CONTENT_LIST_LIMIT, $limit)),
         [$typeId, CONTENT_STATUS_PUBLISHED]
     );
+
+    if ($termSlug !== '') {
+        $rows = array_values(array_filter(
+            $rows,
+            static fn (array $row): bool => in_array($termSlug, contentEntryTermSlugs($row), true)
+        ));
+    }
+
+    return array_slice($rows, 0, max(1, min(CONTENT_LIST_LIMIT, $limit)));
 }
 
 /**
@@ -167,6 +179,10 @@ function coreContentEntryPage(array $params = []): void
         'entry' => $entry,
         'fields' => $views,
         'relations' => $relations,
+        'terms' => array_values(array_filter(
+            contentTypeTerms($type),
+            static fn (array $term): bool => in_array($term['slug'], contentEntryTermSlugs($entry), true)
+        )),
         'preview' => !$published,
     ], [
         'title' => $seoTitle !== '' ? $seoTitle : (string) $entry['title'],

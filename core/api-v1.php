@@ -124,11 +124,20 @@ function apiV1EntryPayload(array $entry): array
         ];
     }
 
+    $terms = [];
+    $allowedTerms = contentTypeTerms(contentTypeById((string) $entry['type_id']) ?? []);
+    foreach ($allowedTerms as $term) {
+        if (in_array($term['slug'], contentEntryTermSlugs($entry), true)) {
+            $terms[] = $term;
+        }
+    }
+
     return [
         'slug' => (string) $entry['slug'],
         'title' => (string) $entry['title'],
         'status' => (string) $entry['status'],
         'published_at' => (string) ($entry['published_at'] ?? ''),
+        'terms' => $terms,
         'fields' => $out,
         'excerpt' => contentEntryExcerpt($fields, $data),
     ];
@@ -220,7 +229,11 @@ function coreApiType(array $params = []): never
         apiV1Respond(404, ['error' => 'Раздел не найден.']);
     }
 
-    $entries = contentPublishedEntries((string) $type['id'], CONTENT_LIST_LIMIT);
+    $entries = contentPublishedEntriesWithData(
+        (string) $type['id'],
+        CONTENT_LIST_LIMIT,
+        trim((string) queryString('term', ''))
+    );
     $items = [];
     foreach (array_slice($entries, $paging['offset'], $paging['limit']) as $entry) {
         $items[] = apiV1EntryPayload($entry);
