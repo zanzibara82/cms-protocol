@@ -85,8 +85,10 @@ final class AdminAppsTest extends TestCase
         // Класс контролов админки собирается в PHP (admin/layout.php), и страж исходников их не
         // видит: проверка зоны нажатия живёт здесь, на отрендеренной странице. Подстрока начинается
         // с тега, иначе плашка кнопки закрыла бы пропавший класс вкладок.
+        // Вкладки стоят в боковом столбце, поэтому `flex`, а не `inline-flex`: строка на всю
+        // ширину столбца даёт ровную колонку ссылок. Зона нажатия от этого не меняется.
         self::assertStringContainsString(
-            '<a class="inline-flex min-h-[44px] items-center rounded-lg',
+            '<a class="flex min-h-[44px] items-center rounded-lg',
             $page['body'],
             'Вкладки админки не меньше 44 px'
         );

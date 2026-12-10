@@ -109,6 +109,27 @@ final class SeoSearchTest extends TestCase
         );
     }
 
+    /**
+     * Подключение Яндекс Метрики: счётчик и OAuth-токен вводятся в настройках.
+     */
+    private static function connectYandexSource(): void
+    {
+        seoSearchSaveSettings([
+            'provider' => SEO_SEARCH_PROVIDER_YANDEX,
+            'site' => 'https://example.com/',
+            'client_id' => '12345678',
+            'client_secret' => 'токен-метрики',
+            'redirect' => '',
+        ]);
+
+        seoSearchSaveConnection([
+            'provider' => SEO_SEARCH_PROVIDER_YANDEX,
+            'site' => 'https://example.com/',
+            'client_id' => '12345678',
+            'client_secret' => 'токен-метрики',
+        ]);
+    }
+
     // ── Состояние ──────────────────────────────────────────
 
     public function testБезНастроекИсточникаНет(): void
@@ -356,6 +377,50 @@ final class SeoSearchTest extends TestCase
         self::assertSame(7, (int) $fetched['rows'][0]['clicks']);
         self::assertNotEmpty($seen, 'Запрос к источнику обязан уйти через транспорт');
         self::assertStringContainsString('searchconsole.googleapis.com', (string) $seen[0][1]);
+    }
+
+    public function testЯндексМетрикаЧитаетСтрокиЧерезФильтр(): void
+    {
+        self::connectYandexSource();
+
+        $seen = [];
+        addFilter('seo_search_http', static function (mixed $value, string $method, string $url, array $options) use (&$seen): array {
+            $seen[] = [$method, $url, $options];
+
+            return [
+                'status' => 200,
+                'body' => (string) json_encode([
+                    'data' => [
+                        ['dimensions' => [['name' => 'кухня']], 'metrics' => [9]],
+                    ],
+                ]),
+                'error' => '',
+            ];
+        });
+
+        $connection = seoSearchConnection();
+        self::assertNotNull($connection);
+
+        $fetched = seoSearchFetchRows($connection, '2026-10-01', '2026-10-02', 'query');
+
+        self::assertTrue($fetched['ok'], (string) $fetched['error']);
+        self::assertSame('кухня', (string) $fetched['rows'][0]['query']);
+        self::assertSame(9, (int) $fetched['rows'][0]['clicks']);
+        self::assertStringContainsString('api-metrika.yandex.net', (string) $seen[0][1]);
+        self::assertStringContainsString('OAuth', (string) $seen[0][2]['headers'][0]);
+    }
+
+    public function testНастройкиЯндексМетрикиПроверяютСчётчикИТокен(): void
+    {
+        $checked = seoSearchValidate([
+            'provider' => SEO_SEARCH_PROVIDER_YANDEX,
+            'site' => 'https://example.com/',
+            'client_id' => 'не-цифры',
+            'client_secret' => '',
+        ]);
+
+        self::assertArrayHasKey('client_id', $checked['errors']);
+        self::assertArrayHasKey('client_secret', $checked['errors']);
     }
 
     public function testОтказИсточникаНеВыдаётсяЗаДанные(): void

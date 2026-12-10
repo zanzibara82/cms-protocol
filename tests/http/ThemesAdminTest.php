@@ -97,6 +97,14 @@ final class ThemesAdminTest extends TestCase
         self::assertStringContainsString('alt="Скриншот темы Школа"', $screen['body'], 'подпись скриншота');
         self::assertStringContainsString('noindex, nofollow', $screen['body'], 'приватный экран закрыт от поиска');
         self::assertStringContainsString('href="/admin/settings"', $screen['body'], 'вкладка настроек в каркасе админки');
+        self::assertStringContainsString('aria-label="Вкладки раздела тем"', $screen['body']);
+        foreach (['/admin/themes', '/admin/design', '/admin/templates', '/admin/patterns'] as $href) {
+            self::assertStringContainsString('href="' . $href . '"', $screen['body']);
+        }
+
+        $design = Kernel::get('/admin/design');
+        self::assertStringContainsString('aria-label="Вкладки раздела тем"', $design['body']);
+        self::assertStringContainsString('href="/admin/patterns"', $design['body']);
     }
 
     public function testАктивацияТемыМеняетКаркасСайта(): void

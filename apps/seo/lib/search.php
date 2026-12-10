@@ -28,11 +28,16 @@ const SEO_SEARCH_OPTION_LAST_IMPORT = 'seo_search_last_import';
 
 const SEO_SEARCH_PROVIDER_GOOGLE = 'google';
 const SEO_SEARCH_PROVIDER_TEST = 'test';
+const SEO_SEARCH_PROVIDER_YANDEX = 'yandex';
 
 const SEO_SEARCH_SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
 const SEO_SEARCH_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const SEO_SEARCH_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SEO_SEARCH_API_URL = 'https://searchconsole.googleapis.com/webmasters/v3/sites';
+
+// Яндекс Метрика: номер счётчика хранится в client_id, OAuth-токен — в client_secret.
+// Токен вводится вручную: у источника нет серверного обмена кодом в этой версии.
+const SEO_SEARCH_YANDEX_API_URL = 'https://api-metrika.yandex.net/stat/v1/data';
 
 // Лимиты импорта (спецификация §9 «лимиты»). Они же ограничивают расход квоты API: период
 // длиннее потолка разбивается на части человеком, а не молчаливый обход лимитов поисковика.
@@ -55,6 +60,7 @@ function seoSearchProviders(): array
 {
     return [
         SEO_SEARCH_PROVIDER_GOOGLE => 'Google Search Console',
+        SEO_SEARCH_PROVIDER_YANDEX => 'Яндекс Метрика',
         SEO_SEARCH_PROVIDER_TEST => 'Тестовый источник',
     ];
 }
@@ -528,6 +534,75 @@ function seoSearchDimensionsFor(string $dimension): array
 }
 
 /**
+ * Яндекс Метрика: данные по поисковым фразам и страницам из Statistics API.
+ * Номер счётчика хранится в client_id, OAuth-токен — в client_secret.
+ *
+ * @param array<string, mixed> $connection
+ * @return array{ok: bool, error: string, rows: list<array<string, mixed>>}
+ */
+function seoSearchFetchYandex(array $connection, string $from, string $to, string $dimension): array
+{
+    $token = trim((string) ($connection['client_secret'] ?? ''));
+    $counter = trim((string) ($connection['client_id'] ?? ''));
+
+    if ($token === '' || preg_match('/^\d{1,20}$/', $counter) !== 1) {
+        return ['ok' => false, 'error' => 'У Яндекс Метрики не задан счётчик или OAuth-токен.', 'rows' => []];
+    }
+
+    $url = SEO_SEARCH_YANDEX_API_URL . '?' . http_build_query([
+        'id' => $counter,
+        'metrics' => 'ym:s:visits',
+        'dimensions' => $dimension === 'page' ? 'ym:s:URL' : 'ym:s:searchPhrase',
+        'dateFrom' => $from,
+        'dateTo' => $to,
+        'limit' => SEO_SEARCH_PAGE_MAX,
+        'offset' => 0,
+    ]);
+
+    $response = seoSearchHttp('GET', $url, [
+        'headers' => ['Authorization: OAuth ' . $token],
+    ]);
+
+    if ($response['error'] !== '') {
+        return ['ok' => false, 'error' => 'Яндекс Метрика не ответила: ' . $response['error'], 'rows' => []];
+    }
+    if ($response['status'] < 200 || $response['status'] >= 300) {
+        return ['ok' => false, 'error' => 'Яндекс Метрика ответила кодом ' . (string) $response['status'] . '.', 'rows' => []];
+    }
+
+    $data = json_decode($response['body'], true);
+    if (!is_array($data)) {
+        return ['ok' => false, 'error' => 'Яндекс Метрика вернула неожиданный ответ.', 'rows' => []];
+    }
+
+    $rows = [];
+    foreach ((array) ($data['data'] ?? []) as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+
+        $dimensions = array_values((array) ($row['dimensions'] ?? []));
+        $metrics = array_values((array) ($row['metrics'] ?? []));
+        $first = is_array($dimensions[0] ?? null) ? (string) ($dimensions[0]['name'] ?? '') : '';
+        $second = is_array($dimensions[1] ?? null) ? (string) ($dimensions[1]['name'] ?? '') : '';
+
+        $rows[] = [
+            'day' => $from,
+            'query' => $dimension === 'page' ? '' : mb_substr($first, 0, SEO_SEARCH_QUERY_MAX),
+            'page' => $dimension === 'page' ? mb_substr($first, 0, SEO_SEARCH_PAGE_URL_MAX) : $second,
+            'country' => '',
+            'device' => '',
+            'clicks' => (int) ($metrics[0] ?? 0),
+            'impressions' => 0,
+            'ctr' => 0.0,
+            'position' => 0.0,
+        ];
+    }
+
+    return ['ok' => true, 'error' => '', 'rows' => $rows];
+}
+
+/**
  * Чтение строк из источника. Возвращает ['ok' => bool, 'error' => string, 'rows' => list].
  *
  * Параметр $retried закрывает повтор: 401 с живым refresh-токеном может не проходить и
@@ -548,6 +623,10 @@ function seoSearchFetchRows(array $connection, string $from, string $to, string 
             'error' => '',
             'rows' => seoSearchTestRows($from, $to, $dimension),
         ];
+    }
+
+    if ($settings['provider'] === SEO_SEARCH_PROVIDER_YANDEX) {
+        return seoSearchFetchYandex($connection, $from, $to, $dimension);
     }
 
     $token = seoSearchAccessToken($connection);
@@ -907,6 +986,14 @@ function seoSearchValidate(array $values): array
     // У тестового источника своего клиента нет: он ничего не выдаёт и никуда не ходит.
     if ($provider !== SEO_SEARCH_PROVIDER_TEST && $clientId === '') {
         $errors['client_id'] = 'Идентификатор клиента не задан.';
+    }
+    if ($provider === SEO_SEARCH_PROVIDER_YANDEX) {
+        if (preg_match('/^\d{1,20}$/', $clientId) !== 1) {
+            $errors['client_id'] = 'У Яндекс Метрики нужен номер счётчика — только цифры.';
+        }
+        if ($secret === '') {
+            $errors['client_secret'] = 'Для Яндекс Метрики нужен OAuth-токен.';
+        }
     }
 
     if (mb_strlen($clientId) > 190) {

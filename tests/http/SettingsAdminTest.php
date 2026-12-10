@@ -48,6 +48,21 @@ final class SettingsAdminTest extends TestCase
         ]);
     }
 
+    public function testАдминкаБезСайтовойОбвязкиИСПрофилемСлева(): void
+    {
+        $this->login();
+        $screen = Kernel::get('/admin/settings');
+
+        self::assertSame(200, $screen['status']);
+        self::assertStringContainsString('class="flex w-full flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row"', $screen['body']);
+        self::assertStringNotContainsString('max-w-[92rem]', $screen['body']);
+        self::assertStringContainsString('aria-label="Разделы админки"', $screen['body']);
+        self::assertStringContainsString('action="/logout"', $screen['body']);
+        self::assertStringContainsString('Выйти из админки', $screen['body']);
+        self::assertStringNotContainsString('<footer', $screen['body']);
+        self::assertStringNotContainsString('class="cat-idle"', $screen['body']);
+    }
+
     public function testГостюЭкранНастроекНедоступен(): void
     {
         $page = Kernel::get('/admin/settings', ['follow' => false]);

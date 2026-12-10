@@ -15,5 +15,8 @@ return [
     'privatePaths' => ['/seo/admin'],
     'sql' => __DIR__ . '/sql',
     'seed' => __DIR__ . '/seed.php',
-    'adminNav' => [['href' => '/seo/admin', 'label' => 'SEO']],
+    'adminNav' => [
+        ['href' => '/seo/admin', 'label' => 'SEO'],
+        ['href' => '/seo/admin/stats', 'label' => 'Статистика'],
+    ],
 ];

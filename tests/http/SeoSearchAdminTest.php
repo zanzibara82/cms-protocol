@@ -154,6 +154,23 @@ final class SeoSearchAdminTest extends TestCase
         }
     }
 
+    public function testНавигацияРазделенаНаSeoИСтатистику(): void
+    {
+        $this->loginAdmin();
+
+        $metadata = Kernel::get('/seo/admin');
+        self::assertSame(200, $metadata['status']);
+        self::assertStringContainsString('aria-label="Вкладки SEO"', $metadata['body']);
+        self::assertStringContainsString('aria-label="Вкладки статистики"', $metadata['body']);
+        self::assertStringContainsString('>Статистика</a>', $metadata['body']);
+
+        $stats = Kernel::get('/seo/admin/stats');
+        self::assertSame(200, $stats['status']);
+        self::assertStringContainsString('aria-label="Вкладки статистики"', $stats['body']);
+        self::assertStringContainsString('href="/seo/admin/search"', $stats['body']);
+        self::assertStringContainsString('href="/seo/admin/schema"', $stats['body'], 'SEO-вкладки тоже на месте');
+    }
+
     // ── Подключение ────────────────────────────────────────
 
     public function testПодключениеИсточникаСохраняется(): void
@@ -179,6 +196,33 @@ final class SeoSearchAdminTest extends TestCase
 
         self::assertNotNull($connection, 'Подключение обязано лежать в базе');
         self::assertSame('секрет-раз', (string) $connection['client_secret']);
+    }
+
+    public function testЯндексМетрикаЕстьВПеречнеИсточниковИСохраняется(): void
+    {
+        $this->loginAdmin();
+
+        $screen = Kernel::get(self::SOURCE_PATH);
+        self::assertStringContainsString('Яндекс Метрика', $screen['body']);
+
+        $saved = $this->press(self::SOURCE_PATH, [
+            'op' => 'save',
+            'provider' => SEO_SEARCH_PROVIDER_YANDEX,
+            'site' => 'https://example.com/',
+            'client_id' => '12345678',
+            'client_secret' => 'токен-метрики',
+            'redirect' => '',
+        ], self::SOURCE_PATH);
+
+        self::assertSame(302, $saved['status']);
+        self::assertStringContainsString('notice=search_saved', $saved['headers']['location']);
+
+        $connection = one(
+            'SELECT * FROM ' . t('seo_search_connection') . ' WHERE provider = ?',
+            [SEO_SEARCH_PROVIDER_YANDEX]
+        );
+        self::assertNotNull($connection);
+        self::assertSame('12345678', (string) $connection['client_id']);
     }
 
     public function testНеверныйАдресСайтаОтвергается(): void

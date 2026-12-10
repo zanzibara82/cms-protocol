@@ -24,13 +24,14 @@ const ADMIN_CORE_TABS = [
     // Дизайн → Темы и Оформление: реестр тем и палитра активной темы. Вкладки стоят рядом,
     // потому что это один раздел оформления, и человек ищет их вместе.
     ['href' => '/admin/themes', 'label' => 'Темы'],
-    ['href' => '/admin/design', 'label' => 'Оформление'],
-    // Библиотека готовых шаблонов: наборы блоков, которые ставятся на страницу одним действием.
-    // Стоит рядом с оформлением, потому что это тот же раздел «как выглядит сайт».
-    ['href' => '/admin/templates', 'label' => 'Шаблоны'],
-    // Библиотека паттернов: короткие наборы блоков для вставки в уже собранную страницу. Стоит
-    // рядом с шаблонами — человек ищет оба каталога в одном месте.
-    ['href' => '/admin/patterns', 'label' => 'Паттерны'],
+];
+
+// Вкладки внутри раздела «Темы»: каталог тем, оформление, шаблоны и паттерны — один раздел.
+const THEME_SECTION_TABS = [
+    '/admin/themes' => 'Темы',
+    '/admin/design' => 'Оформление',
+    '/admin/templates' => 'Шаблоны',
+    '/admin/patterns' => 'Паттерны',
 ];
 
 // Конструктор страниц подключает один внешний скрипт: CSP запрещает инлайновый код, а кнопка
@@ -134,38 +135,75 @@ function adminCheckbox(string $name, string $label, string $value = '1', bool $c
         . '</label>';
 }
 
-function adminTabsHtml(string $current): string
+/** Вкладки раздела «Темы» на экранах каталога, оформления, шаблонов и паттернов. */
+function themeSectionTabsHtml(string $current): string
 {
-    // Вкладки и кнопка выхода несут min-h-[44px]: глобальное требование проекта — зона нажатия не
-    // меньше 44 px, тот же класс, что уже стоит в theme/partials/header.php и на экране входа.
+    $paths = array_keys(THEME_SECTION_TABS);
+    if (!in_array($current, $paths, true)) {
+        return '';
+    }
+
     $items = '';
-    foreach (adminTabs() as $tab) {
-        $href = (string) $tab['href'];
+    foreach (THEME_SECTION_TABS as $href => $label) {
         $active = $href === $current;
         $class = $active
             ? 'inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-2 text-sm font-medium text-cream'
             : 'inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ink/70 hover:bg-ink/5';
         $aria = $active ? ' aria-current="page"' : '';
 
+        $items .= '<li><a class="' . $class . '" href="' . e($href) . '"' . $aria . '>' . e($label) . '</a></li>';
+    }
+
+    return '<nav class="mt-4" aria-label="Вкладки раздела тем"><ul class="flex flex-wrap gap-2">' . $items . '</ul></nav>';
+}
+
+function adminTabsHtml(string $current): string
+{
+    // Основные разделы идут в боковом столбце: ссылки и кнопка выхода несут зону нажатия 44 px.
+    $items = '';
+    foreach (adminTabs() as $tab) {
+        $href = (string) $tab['href'];
+        $active = $href === $current;
+        $class = $active
+            ? 'flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-2 text-sm font-medium text-cream'
+            : 'flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ink/70 hover:bg-ink/5';
+        $aria = $active ? ' aria-current="page"' : '';
+
         $items .= '<li><a class="' . $class . '" href="' . e($href) . '"' . $aria . '>'
             . e((string) $tab['label']) . '</a></li>';
     }
 
-    return '<nav aria-label="Разделы админки"><ul class="flex flex-wrap gap-2">' . $items . '</ul></nav>';
+    return '<nav aria-label="Разделы админки"><ul class="flex flex-col gap-1">' . $items . '</ul></nav>';
 }
 
-// Экраны админки печатаются внутри публичного layout темы: своего HTML-каркаса у ядра нет,
-// а шапка, футер и кот остаются общими.
+/**
+ * Профиль в боковом меню: имя вошедшего и выход из админки одной формой.
+ */
+function adminProfileHtml(): string
+{
+    $user = function_exists('currentUser') ? currentUser() : null;
+    $name = is_array($user) ? (string) ($user['name'] ?? $user['email'] ?? '') : '';
+    $email = is_array($user) ? (string) ($user['email'] ?? '') : '';
+
+    return '<div class="rounded-lg border border-ink/10 bg-white p-3">'
+        . '<p class="text-sm font-medium">' . e($name !== '' ? $name : 'Сотрудник') . '</p>'
+        . ($email !== '' ? '<p class="mt-0.5 text-xs break-all text-ink/60">' . e($email) . '</p>' : '')
+        . '<form class="mt-2" method="post" action="/logout">' . csrfField()
+        . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" type="submit">Выйти из админки</button>'
+        . '</form></div>';
+}
+
+// Админка печатается внутри каркаса темы, но без сайтовой шапки и подвала: render() снимает
+// обвязку для вошедшего сотрудника, а навигация и профиль живут в левом столбце.
 function adminShell(string $heading, string $content, ?string $notice = null): string
 {
-    return '<div class="space-y-6">'
+    return '<div class="flex w-full flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">'
+        . '<aside class="w-full shrink-0 space-y-3 lg:w-56">' . adminProfileHtml() . adminTabsHtml(requestPath()) . '</aside>'
+        . '<div class="min-w-0 flex-1 space-y-4">'
         . adminNotice($notice)
         . '<header class="flex flex-wrap items-center justify-between gap-3">'
-        . '<h1 class="text-2xl font-bold">' . e($heading) . '</h1>'
-        . '<form method="post" action="/logout">' . csrfField()
-        . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-2 text-sm hover:bg-ink/5" type="submit">Выйти</button>'
-        . '</form></header>'
-        . adminTabsHtml(requestPath())
+        . '<h1 class="text-2xl font-bold">' . e($heading) . '</h1></header>'
+        . themeSectionTabsHtml(requestPath())
         . '<div class="space-y-4">' . $content . '</div>'
-        . '</div>';
+        . '</div></div>';
 }

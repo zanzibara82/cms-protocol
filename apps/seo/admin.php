@@ -6,8 +6,17 @@ declare(strict_types=1);
 // пускает за клавиатуру, POST-действия проверяют токен (csrfCheck) и отдают свой результат
 // finishAppAction(): отказ гасит список с причиной, успех — с ключом уведомления.
 
+// Вкладки разделены по смыслу: SEO — разметка и метаданные, статистика — посещения,
+// источники и сбор данных. Адреса не меняются, чтобы не ломать внешние ссылки и ворота.
 const SEO_NAV_PATHS = [
     '/seo/admin' => 'Метаданные',
+    '/seo/admin/errors' => '404 и редиректы',
+    '/seo/admin/audit' => 'Аудит',
+    '/seo/admin/schema' => 'Разметка',
+    '/seo/admin/settings' => 'Настройки',
+];
+
+const SEO_STATS_NAV_PATHS = [
     '/seo/admin/stats' => 'Обзор',
     '/seo/admin/pages' => 'Страницы',
     '/seo/admin/sources' => 'Источники',
@@ -18,10 +27,6 @@ const SEO_NAV_PATHS = [
     '/seo/admin/funnels' => 'Воронки',
     '/seo/admin/export' => 'Экспорт',
     '/seo/admin/api' => 'API-ключи',
-    '/seo/admin/errors' => '404 и редиректы',
-    '/seo/admin/audit' => 'Аудит',
-    '/seo/admin/schema' => 'Разметка',
-    '/seo/admin/settings' => 'Настройки',
 ];
 
 const SEO_NOTICE_TEXT = [
@@ -58,33 +63,36 @@ const SEO_NOTICE_TEXT = [
  */
 function seoAdminNav(string $currentPath): string
 {
-    // Активной считается самая длинная подходящая вкладка: адрес «/seo/admin/stats» подходит
-    // и «Метаданным» (общий префикс), и «Обзору» — и открыт именно «Обзор». Без этого правила
-    // подсвечивались бы две вкладки сразу, и человек не понимал бы, где он.
-    $activeHref = '';
+    $render = static function (array $paths, string $label) use ($currentPath): string {
+        // Активной считается самая длинная подходящая вкладка: адрес «/seo/admin/stats» подходит
+        // и «Метаданным» (общий префикс), и «Обзору» — и открыт именно «Обзор».
+        $activeHref = '';
 
-    foreach (array_keys(SEO_NAV_PATHS) as $href) {
-        $matches = $currentPath === $href || str_starts_with($currentPath, $href . '/');
+        foreach (array_keys($paths) as $href) {
+            $matches = $currentPath === $href || str_starts_with($currentPath, $href . '/');
 
-        if ($matches && strlen($href) > strlen($activeHref)) {
-            $activeHref = $href;
+            if ($matches && strlen($href) > strlen($activeHref)) {
+                $activeHref = $href;
+            }
         }
-    }
 
-    $items = '';
+        $items = '';
+        foreach ($paths as $href => $tabLabel) {
+            $active = $href === $activeHref;
+            $class = $active
+                ? 'inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-2 text-sm font-medium text-cream'
+                : 'inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ink/70 hover:bg-ink/5';
+            $aria = $active ? ' aria-current="page"' : '';
 
-    foreach (SEO_NAV_PATHS as $href => $label) {
-        $active = $href === $activeHref;
-        $class = $active
-            ? 'inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-2 text-sm font-medium text-cream'
-            : 'inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ink/70 hover:bg-ink/5';
-        $aria = $active ? ' aria-current="page"' : '';
+            $items .= '<li><a class="' . $class . '" href="' . e($href) . '"' . $aria . '>'
+                . e((string) $tabLabel) . '</a></li>';
+        }
 
-        $items .= '<li><a class="' . $class . '" href="' . e($href) . '"' . $aria . '>'
-            . e($label) . '</a></li>';
-    }
+        return '<nav aria-label="' . e($label) . '"><ul class="flex flex-wrap gap-2">' . $items . '</ul></nav>';
+    };
 
-    return '<nav aria-label="Экраны раздела"><ul class="flex flex-wrap gap-2">' . $items . '</ul></nav>';
+    return $render(SEO_NAV_PATHS, 'Вкладки SEO')
+        . $render(SEO_STATS_NAV_PATHS, 'Вкладки статистики');
 }
 
 function seoAdminNotice(): string

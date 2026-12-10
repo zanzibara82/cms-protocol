@@ -22,6 +22,7 @@ declare(strict_types=1);
  * @var array<string, string> $errors
  */
 
+$isYandex = $provider === SEO_SEARCH_PROVIDER_YANDEX;
 $providerOptions = '';
 foreach ($providers as $value => $label) {
     $providerOptions .= '<option value="' . e((string) $value) . '"' . ($provider === $value ? ' selected' : '') . '>'
@@ -48,19 +49,19 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . $providerOptions . '</select>'
     . '</label>'
     . '<label class="block" for="search_site">'
-    . '<span class="text-sm text-ink/60">Сайт в поисковике</span>'
+    . '<span class="text-sm text-ink/60">' . ($isYandex ? 'Сайт в Метрике' : 'Сайт в поисковике') . '</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" type="text" id="search_site" name="site"'
-    . ' value="' . e($site) . '" placeholder="https://example.com/ или sc-domain:example.com">'
+    . ' value="' . e($site) . '" placeholder="' . ($isYandex ? 'https://example.com/' : 'https://example.com/ или sc-domain:example.com') . '">'
     . '<span class="mt-1.5 block text-sm text-ink/60">Так адрес выглядит в панели поисковика. Другие формы источник не принимает.</span>'
     . '</label>'
     . '<label class="block" for="search_client_id">'
-    . '<span class="text-sm text-ink/60">Идентификатор клиента</span>'
+    . '<span class="text-sm text-ink/60">' . ($isYandex ? 'Номер счётчика' : 'Идентификатор клиента') . '</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" type="text" id="search_client_id" name="client_id"'
     . ' value="' . e($clientId) . '">'
     . '<span class="mt-1.5 block text-sm text-ink/60">У тестового источника клиента нет: он ничего не выдаёт и никуда не ходит.</span>'
     . '</label>'
     . '<label class="block" for="search_client_secret">'
-    . '<span class="text-sm text-ink/60">Клиентский секрет</span>'
+    . '<span class="text-sm text-ink/60">' . ($isYandex ? 'OAuth-токен Метрики' : 'Клиентский секрет') . '</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" type="password" id="search_client_secret" name="client_secret"'
     . ' value="" autocomplete="new-password">'
     . '<span class="mt-1.5 block text-sm text-ink/60">'
@@ -78,8 +79,10 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . '<div class="flex flex-wrap gap-2">'
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-5 py-2 text-sm font-medium text-cream hover:bg-ink/90"'
     . ' type="submit" name="op" value="save">Сохранить</button>'
-    . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 py-2 text-sm hover:bg-ink/5"'
-    . ' type="submit" name="op" value="authorize">Получить ссылку для входа</button>'
+    . ($authorizeUrl !== ''
+        ? '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 py-2 text-sm hover:bg-ink/5"'
+        . ' type="submit" name="op" value="authorize">Получить ссылку для входа</button>'
+        : '')
     . '</div>'
     . '</form>';
 
@@ -96,7 +99,7 @@ $disconnectHtml = '<form class="space-y-3 rounded-xl border border-ink/10 bg-whi
 $content = $nav
     . '<header class="space-y-2">'
     . '<h1 class="text-2xl font-bold">Источник поиска</h1>'
-    . '<p class="text-sm text-ink/70">Здесь подключается официальный источник данных: Google Search Console отдаёт '
+    . '<p class="text-sm text-ink/70">Здесь подключается официальный источник данных: Google Search Console или Яндекс Метрика отдаёт '
     . 'запросы, показы, клики, CTR и позиции по нашему сайту. Без подключения этих данных нет, и подставлять '
     . 'свою статистику вместо данных поисковика мы не будем.</p>'
     . '</header>'
