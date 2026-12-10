@@ -344,6 +344,64 @@ function contentTypeSettingsEncode(array $settings, string $layout): string
 }
 
 /**
+ * Коллекция: тип может содержать записи другого типа. Связь хранится в настройках типа
+ * и в данных записи, поэтому отдельной таблицы не нужно.
+ */
+/** @param array<string, mixed> $type */
+function contentTypeCollectionOf(array $type): string
+{
+    $settings = contentTypeSettings($type);
+    $slug = $settings['collectionOf'] ?? '';
+
+    return is_string($slug) ? $slug : '';
+}
+
+/** @param array<string, mixed> $entry
+ *  @return list<string>
+ */
+function contentEntryChildren(array $entry): array
+{
+    $children = contentEntryData($entry)['__children'] ?? [];
+    if (!is_array($children)) {
+        return [];
+    }
+
+    $out = [];
+    foreach ($children as $id) {
+        if (is_string($id) && $id !== '') {
+            $out[] = $id;
+        }
+    }
+
+    return $out;
+}
+
+/**
+ * @param array<string, mixed> $type
+ * @return list<array{id: string, title: string, slug: string}>
+ */
+function contentCollectionCandidates(array $type): array
+{
+    $childSlug = contentTypeCollectionOf($type);
+    if ($childSlug === '') {
+        return [];
+    }
+
+    $child = contentTypeBySlug($childSlug);
+    if ($child === null || $child['archived_at'] !== null) {
+        return [];
+    }
+
+    $rows = contentEntriesForType((string) $child['id'], '', CONTENT_LIST_LIMIT);
+    $out = [];
+    foreach ($rows as $row) {
+        $out[] = ['id' => (string) $row['id'], 'title' => (string) $row['title'], 'slug' => (string) $row['slug']];
+    }
+
+    return $out;
+}
+
+/**
  * Словарь терминов типа: по строке «slug | подпись». Хранится в настройках типа,
  * поэтому не требует отдельной таблицы и миграции. Негодные строки отбрасываются.
  *
@@ -864,6 +922,17 @@ function contentTypeSave(?string $id, array $values, array $rawRows, ?DateTimeIm
     // «не назначено»: чужая форма не должна давать архив без шапки.
     $layout = pageLayoutAssigned($values['layout'] ?? null);
     $settings = $existing !== null ? contentTypeSettings($existing) : [];
+    $collectionSlug = trim(is_string($values['collection_of'] ?? null) ? $values['collection_of'] : '');
+    if ($collectionSlug !== '') {
+        $child = contentTypeBySlug($collectionSlug);
+        if ($child === null || $child['archived_at'] !== null || (string) $child['id'] === ($existing['id'] ?? '')) {
+            return $fail('Тип для коллекции не найден или это сам тип.');
+        }
+        $settings['collectionOf'] = $collectionSlug;
+    } else {
+        unset($settings['collectionOf']);
+    }
+
     $terms = taxonomyTermsPlan(is_string($values['taxonomy_terms'] ?? null) ? $values['taxonomy_terms'] : '');
     if ($terms === []) {
         unset($settings['terms']);
@@ -1369,6 +1438,19 @@ function contentEntryInput(array $fields, array $post): array
         }
         if ($terms !== []) {
             $data['__terms'] = $terms;
+        }
+    }
+
+    $postedChildren = $post['__children'] ?? [];
+    if (is_array($postedChildren)) {
+        $children = [];
+        foreach (array_slice(array_values($postedChildren), 0, CONTENT_LIST_LIMIT) as $id) {
+            if (is_string($id) && $id !== '') {
+                $children[] = $id;
+            }
+        }
+        if ($children !== []) {
+            $data['__children'] = $children;
         }
     }
 

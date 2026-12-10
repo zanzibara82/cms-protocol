@@ -372,6 +372,102 @@ final class Release23HttpTest extends TestCase
         self::assertSame(302, $entry['status']);
     }
 
+    public function testКоллекцияПоказываетДочерниеЗаписиНаКарточке(): void
+    {
+        $this->enter();
+
+        $form = Kernel::get('/admin/content/types/new');
+        $childType = Kernel::post('/admin/content/types/new', [
+            '_token' => Kernel::tokenFrom($form['body']),
+            'op' => 'save-type',
+            'name' => 'Уроки',
+            'slug' => 'lessons',
+            'description' => '',
+            'sort' => '1',
+            'field_label[0]' => 'Тема',
+            'field_key[0]' => 'tema',
+            'field_original[0]' => '',
+            'field_kind[0]' => CONTENT_FIELD_TEXT,
+            'field_required[0]' => '0',
+            'field_hint[0]' => '',
+            'field_options[0]' => '',
+        ]);
+        self::assertSame(302, $childType['status']);
+        preg_match('~/admin/content/types/([^?]+)~', (string) ($childType['headers']['location'] ?? ''), $childMatch);
+        $childTypeId = $childMatch[1] ?? '';
+        self::assertNotSame('', $childTypeId);
+
+        $childForm = Kernel::get('/admin/content/types/' . rawurlencode($childTypeId) . '/entries/new');
+        $lesson = Kernel::post('/admin/content/types/' . rawurlencode($childTypeId) . '/entries/new', [
+            '_token' => Kernel::tokenFrom($childForm['body']),
+            'title' => 'Урок первый',
+            'slug' => 'urok-pervyj',
+            'fields[tema]' => 'Введение',
+        ]);
+        self::assertSame(302, $lesson['status']);
+        preg_match('~/admin/content/entries/([^?]+)~', (string) ($lesson['headers']['location'] ?? ''), $lessonMatch);
+        $lessonId = $lessonMatch[1] ?? '';
+        self::assertNotSame('', $lessonId);
+
+        $lessonEdit = Kernel::get('/admin/content/entries/' . rawurlencode($lessonId));
+        Kernel::post('/admin/content/entries/' . rawurlencode($lessonId), [
+            '_token' => Kernel::tokenFrom($lessonEdit['body']),
+            'op' => 'status',
+            'status' => CONTENT_STATUS_PUBLISHED,
+        ]);
+
+        $form = Kernel::get('/admin/content/types/new');
+        $parentType = Kernel::post('/admin/content/types/new', [
+            '_token' => Kernel::tokenFrom($form['body']),
+            'op' => 'save-type',
+            'name' => 'Курсы',
+            'slug' => 'courses',
+            'description' => '',
+            'sort' => '2',
+            'collection_of' => 'lessons',
+            'field_label[0]' => 'Название',
+            'field_key[0]' => 'name',
+            'field_original[0]' => '',
+            'field_kind[0]' => CONTENT_FIELD_TEXT,
+            'field_required[0]' => '0',
+            'field_hint[0]' => '',
+            'field_options[0]' => '',
+        ]);
+        self::assertSame(302, $parentType['status'], substr($parentType['body'], 0, 200));
+        preg_match('~/admin/content/types/([^?]+)~', (string) ($parentType['headers']['location'] ?? ''), $parentMatch);
+        $parentTypeId = $parentMatch[1] ?? '';
+
+        $parentForm = Kernel::get('/admin/content/types/' . rawurlencode($parentTypeId) . '/entries/new');
+        self::assertStringContainsString('name="children[]"', $parentForm['body']);
+
+        $course = Kernel::post('/admin/content/types/' . rawurlencode($parentTypeId) . '/entries/new', [
+            '_token' => Kernel::tokenFrom($parentForm['body']),
+            'title' => 'Курс первый',
+            'slug' => 'kurs-pervyj',
+            'fields[name]' => 'Курс',
+            'children[]' => $lessonId,
+        ]);
+        self::assertSame(302, $course['status']);
+
+        preg_match('~/admin/content/entries/([^?]+)~', (string) ($course['headers']['location'] ?? ''), $courseMatch);
+        $courseId = $courseMatch[1] ?? '';
+        self::assertNotSame('', $courseId);
+
+        $courseEdit = Kernel::get('/admin/content/entries/' . rawurlencode($courseId));
+        Kernel::post('/admin/content/entries/' . rawurlencode($courseId), [
+            '_token' => Kernel::tokenFrom($courseEdit['body']),
+            'op' => 'status',
+            'status' => CONTENT_STATUS_PUBLISHED,
+        ]);
+
+        Kernel::freshCookies();
+        $public = Kernel::get('/courses/kurs-pervyj');
+        self::assertSame(200, $public['status']);
+        self::assertStringContainsString('Состав коллекции', $public['body']);
+        self::assertStringContainsString('Урок первый', $public['body']);
+        self::assertStringContainsString('/lessons/urok-pervyj', $public['body']);
+    }
+
     private function enter(string $email = 'admin23@school.dev'): void
     {
         Kernel::freshCookies();

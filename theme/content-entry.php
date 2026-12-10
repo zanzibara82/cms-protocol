@@ -10,6 +10,7 @@ declare(strict_types=1);
  * @var array<string, mixed> $entry
  * @var list<array{key: string, label: string, kind: string, value: string, href: string, links: list<array{title: string, href: string}>, rows: list<array{value: string, href: string}>}> $fields
  * @var list<array{slug: string, label: string}> $terms
+ * @var list<array{title: string, href: string}> $children
  * @var array<string, list<array<string, mixed>>> $relations
  * @var bool $preview
  */
@@ -103,6 +104,16 @@ foreach ($fields as $field) {
     <?php endif; ?>
     <?php if ((string) $entry['published_at'] !== ''): ?>
         <p class="mt-2 text-sm text-ink/50"><?= e(formatRuDateTime(fromDb((string) $entry['published_at']))) ?></p>
+    <?php endif; ?>
+    <?php if ($children !== []): ?>
+        <section class="mt-6">
+            <h2 class="text-lg font-semibold">Состав коллекции</h2>
+            <ul class="mt-2 space-y-1">
+                <?php foreach ($children as $child): ?>
+                    <li><a class="inline-flex min-h-[44px] items-center hover:underline" href="<?= e((string) $child['href']) ?>"><?= e((string) $child['title']) ?></a></li>
+                <?php endforeach; ?>
+            </ul>
+        </section>
     <?php endif; ?>
     <div class="mt-4"><?= $content /* @safe html */ ?></div>
 </div>

@@ -81,6 +81,30 @@ function contentPublishedEntriesWithData(string $typeId, int $limit = 100, strin
 }
 
 /**
+ * Дочерние записи коллекции для публичной карточки: только опубликованные и живые типы.
+ *
+ * @param array<string, mixed> $entry
+ * @return list<array{title: string, href: string}>
+ */
+function contentEntryChildrenViews(array $entry): array
+{
+    $out = [];
+    foreach (contentEntryChildren($entry) as $id) {
+        $child = contentEntryById($id);
+        if ($child === null || (string) $child['status'] !== CONTENT_STATUS_PUBLISHED) {
+            continue;
+        }
+        $childType = contentTypeById((string) $child['type_id']);
+        if ($childType === null || $childType['archived_at'] !== null) {
+            continue;
+        }
+        $out[] = ['title' => (string) $child['title'], 'href' => contentEntryHref($childType, $child)];
+    }
+
+    return $out;
+}
+
+/**
  * Карточка записи /{type}/{entry}. Прежний адрес записи отвечает 301 только когда владелец
  * опубликован: черновик не выдаёт себя даже кодом переадресации.
  *
@@ -183,6 +207,7 @@ function coreContentEntryPage(array $params = []): void
             contentTypeTerms($type),
             static fn (array $term): bool => in_array($term['slug'], contentEntryTermSlugs($entry), true)
         )),
+        'children' => contentEntryChildrenViews($entry),
         'preview' => !$published,
     ], [
         'title' => $seoTitle !== '' ? $seoTitle : (string) $entry['title'],

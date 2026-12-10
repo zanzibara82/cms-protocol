@@ -28,6 +28,18 @@ foreach (PAGE_LAYOUTS as $layoutKey) {
         . e(PAGE_LAYOUT_NAMES[$layoutKey]) . '</option>';
 }
 
+$collectionOptions = '';
+$collectionValue = (string) ($values['collection_of'] ?? '');
+foreach ($types as $other) {
+    $otherId = (string) $other['id'];
+    if ($otherId === ($isNew ? '' : (string) $type['id']) || $other['archived_at'] !== null) {
+        continue;
+    }
+    $selected = (string) $other['slug'] === $collectionValue ? ' selected' : '';
+    $collectionOptions .= '<option value="' . e((string) $other['slug']) . '"' . $selected . '>'
+        . e((string) $other['name']) . '</option>';
+}
+
 $fieldRows = '';
 foreach ($rows as $index => $row) {
     $kind = (string) ($row['kind'] ?? CONTENT_FIELD_TEXT);
@@ -162,6 +174,12 @@ $form = '<form class="space-y-4" method="post" action="' . e($target) . '">' . c
     . '<textarea class="min-h-[44px] ' . e($input) . '" name="taxonomy_terms" rows="5" maxlength="6000">'
     . e((string) ($values['taxonomy_terms'] ?? '')) . '</textarea>'
     . '<span class="mt-1.5 block text-ink/60">По одному термину на строку: «slug | Подпись». В форме записи они станут checkbox-ами, на публичной странице — фильтром.</span></label>'
+    . '<label class="mt-3 block text-sm"><span class="block font-medium">Коллекция: тип дочерних записей</span>'
+    . '<select class="min-h-[44px] ' . e($input) . '" name="collection_of">'
+    . '<option value="">Не коллекция</option>'
+    . $collectionOptions
+    . '</select>'
+    . '<span class="mt-1.5 block text-ink/60">Записи выбранного типа можно будет собрать внутри записи этого типа.</span></label>'
     . '</section>'
     . $fieldsCard
     . '<div><button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">' . ($isNew ? 'Создать тип' : 'Сохранить тип') . '</button></div>'

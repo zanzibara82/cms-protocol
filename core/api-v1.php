@@ -138,6 +138,10 @@ function apiV1EntryPayload(array $entry): array
         'status' => (string) $entry['status'],
         'published_at' => (string) ($entry['published_at'] ?? ''),
         'terms' => $terms,
+        'children' => array_map(static fn (array $child): array => [
+            'title' => $child['title'],
+            'href' => $child['href'],
+        ], contentEntryChildrenViews($entry)),
         'fields' => $out,
         'excerpt' => contentEntryExcerpt($fields, $data),
     ];

@@ -24,6 +24,7 @@ function contentAdminTypeValues(array $source): array
         // Макет раздела читается из настроек типа: пустое значение означает «как на сайте».
         'layout' => pageLayoutFromSettings(contentTypeSettings($source)),
         'taxonomy_terms' => contentTypeTermsText($source),
+        'collection_of' => contentTypeCollectionOf($source),
     ];
 }
 
@@ -37,6 +38,7 @@ function contentAdminTypeValuesFromPost(): array
         'sort' => postString('sort'),
         'layout' => postString('layout'),
         'taxonomy_terms' => postString('taxonomy_terms'),
+        'collection_of' => postString('collection_of'),
     ];
 }
 
@@ -317,6 +319,10 @@ function contentAdminPostedFields(array $post, array $fields = []): array
     if (is_array($postedTerms)) {
         $data['__terms'] = array_values(array_map('strval', $postedTerms));
     }
+    $postedChildren = $post['__children'] ?? [];
+    if (is_array($postedChildren)) {
+        $data['__children'] = array_values(array_map('strval', $postedChildren));
+    }
 
     return ['data' => $data, 'relations' => $relations];
 }
@@ -348,6 +354,31 @@ function contentAdminTermsInput(array $type, array $post): array
     }
 
     return $terms;
+}
+
+/**
+ * Дочерние записи коллекции: принимаем только идентификаторы записей дочернего типа.
+ *
+ * @param array<string, mixed> $type
+ * @param array<string, mixed> $post
+ * @return list<string>
+ */
+function contentAdminChildrenInput(array $type, array $post): array
+{
+    $allowed = array_column(contentCollectionCandidates($type), 'id');
+    $raw = $post['children'] ?? [];
+    if (!is_array($raw)) {
+        return [];
+    }
+
+    $out = [];
+    foreach ($raw as $id) {
+        if (is_string($id) && in_array($id, $allowed, true) && !in_array($id, $out, true)) {
+            $out[] = $id;
+        }
+    }
+
+    return array_slice($out, 0, CONTENT_LIST_LIMIT);
 }
 
 /**
@@ -444,6 +475,8 @@ function contentAdminEntryScreen(
         'relationIds' => $relationIds,
         'termOptions' => contentTypeTerms($type),
         'termIds' => $isNew ? [] : contentEntryTermSlugs($entry),
+        'childOptions' => contentCollectionCandidates($type),
+        'childIds' => $isNew ? [] : contentEntryChildren($entry),
         'errors' => $errors,
         'schedules' => $schedules,
         'version' => $isNew ? 0 : contentRevisionVersion('entry', $entryId),
@@ -857,6 +890,7 @@ function coreAdminContentEntryCreate(array $params = []): void
     $uploaded = contentAdminEntryPostWithUploads($post, $fields);
     $post = $uploaded['post'];
     $post['__terms'] = contentAdminTermsInput($type ?? [], $post);
+    $post['__children'] = contentAdminChildrenInput($type ?? [], $post);
     $fallback = contentAdminPostedFields($post, $fields);
 
     if ($uploaded['error'] !== '' && $type !== null) {
@@ -948,6 +982,7 @@ function coreAdminContentEntryAction(array $params = []): void
         $uploaded = contentAdminEntryPostWithUploads($post, $fields);
         $post = $uploaded['post'];
         $post['__terms'] = contentAdminTermsInput($type, $post);
+        $post['__children'] = contentAdminChildrenInput($type, $post);
         $fallback = contentAdminPostedFields($post, $fields);
 
         if ($uploaded['error'] !== '') {

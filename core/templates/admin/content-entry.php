@@ -9,6 +9,8 @@ declare(strict_types=1);
 /** @var array<string, string|list<string>> $data */
 /** @var list<array{slug: string, label: string}> $termOptions */
 /** @var list<string> $termIds */
+/** @var list<array{id: string, title: string, slug: string}> $childOptions */
+/** @var list<string> $childIds */
 /** @var array<string, list<string>> $relationIds */
 /** @var array<string, string> $errors */
 /** @var list<array<string, mixed>> $schedules */
@@ -98,6 +100,20 @@ if ($termOptions !== []) {
                 <h2 class="font-semibold">Таксономия</h2>
                 <p class="mt-1 text-sm text-ink/70">Термины задаются в настройках типа. По ним можно фильтровать публичный список.</p>
                 <?= $content /* @safe html */ ?>
+            </section>
+        <?php endif; ?>
+        <?php if ($childOptions !== []): ?>
+            <section class="mt-3 rounded-lg border border-ink/10 bg-white p-4">
+                <h2 class="font-semibold">Коллекция</h2>
+                <label class="mt-2 block text-sm"><span class="block font-medium">Дочерние записи</span>
+                    <select class="min-h-[44px] <?= e($input) ?>" multiple size="6" name="children[]">
+                        <?php foreach ($childOptions as $child): ?>
+                            <?php $selected = in_array($child['id'], $childIds, true) ? ' selected' : ''; ?>
+                            <option value="<?= e($child['id']) ?>"<?php if ($selected): ?> selected<?php endif; ?>><?= e($child['title']) ?> (<?= e($child['slug']) ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                    <span class="mt-1.5 block text-ink/60">Выберите записи из дочернего типа — они пойдут списком на карточке.</span>
+                </label>
             </section>
         <?php endif; ?>
         <p class="mt-3"><button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit"><?= e($isNew ? 'Создать запись' : 'Сохранить запись') ?></button></p>
