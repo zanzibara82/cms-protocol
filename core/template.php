@@ -32,9 +32,23 @@ function themeRoots(): array
  * манифеста. Имена проверяются регуляркой: из манифеста не должно пройти ничего, кроме пар
  * «раздел/шаблон». Кэш живёт до конца процесса, как и у других настроек темы.
  */
-function themeAllowsTemplateOverride(string $root, string $name): bool
+/** @return array<string, array<string, bool>> */
+function &templateOverrideCache(): array
 {
     static $cache = [];
+
+    return $cache;
+}
+
+function templateOverrideCacheReset(): void
+{
+    $cache = &templateOverrideCache();
+    $cache = [];
+}
+
+function themeAllowsTemplateOverride(string $root, string $name): bool
+{
+    $cache = &templateOverrideCache();
 
     if (!function_exists('themeManifestParse')) {
         return false;
@@ -60,7 +74,52 @@ function themeAllowsTemplateOverride(string $root, string $name): bool
     return isset($cache[$root][$name]);
 }
 
+function templatePathCacheVersion(): int
+{
+    if (defined('SETUP_FLOW')) {
+        return 0;
+    }
+
+    // Экран «сайт не установлен» рендерится без схемы: читать опцию там нельзя.
+    try {
+        return max(0, (int) getOption('template_cache_version', '0'));
+    } catch (Throwable) {
+        return 0;
+    }
+}
+
+/** Сброс кеша путей: вызывается после правки темы и кнопкой в админке. */
+function templatePathCacheReset(): void
+{
+    $registry = &templatePathCache();
+    $registry = [];
+    if (!defined('SETUP_FLOW')) {
+        setOption('template_cache_version', (string) (templatePathCacheVersion() + 1));
+    }
+}
+
+/** @return array<string, string> */
+function &templatePathCache(): array
+{
+    static $cache = [];
+
+    return $cache;
+}
+
 function resolveTemplate(string $template): string
+{
+    $roots = themeRoots();
+    $key = str_replace(['..', '\\'], '', $template) . '|' . implode('|', $roots) . '|' . templatePathCacheVersion();
+    $cache = &templatePathCache();
+    if (isset($cache[$key])) {
+        return $cache[$key];
+    }
+
+    return $cache[$key] = resolveTemplateUncached($template, $roots);
+}
+
+/** @param list<string> $roots */
+function resolveTemplateUncached(string $template, array $roots): string
 {
     // «..» и обратный слэш вырезаются: имя шаблона приходит из кода, но лишний барьер не мешает.
     $name = str_replace(['..', '\\'], '', $template);
@@ -68,7 +127,6 @@ function resolveTemplate(string $template): string
     $root = dirname(__DIR__);
 
     $candidates = [];
-    $roots = themeRoots();
     if (count($parts) >= 2) {
         // Обычно приложение идёт первым. Но если тема объявила шаблон в манифесте, её файл
         // встаёт раньше — это и есть контракт полной интеграции: тема меняет вёрстку раздела,

@@ -33,6 +33,8 @@ function registerCoreRoutes(): void
     // Безопасность: настройки блокировки, список забаненных адресов и журнал — только администратору.
     addRoute('GET', '/admin/security', 'coreAdminSecurity', ['private' => true, 'permission' => 'manage']);
     addRoute('POST', '/admin/security', 'coreAdminSecurityAction', ['private' => true, 'permission' => 'manage']);
+    // Общий сброс кеша: кнопки есть в настройках и в разделах тем.
+    addRoute('POST', '/admin/cache/clear', 'coreCacheClear', ['private' => true, 'permission' => 'manage']);
     // Генерация текста — private POST с CSRF: ключ модели остаётся на сервере, браузер получает только текст.
     addRoute('POST', '/admin/ai/generate', 'coreAiGenerate', ['private' => true, 'permission' => 'login']);
     // Дизайн → Темы: каталог установленных тем и переключение активной. Установка темы меняет
@@ -1348,7 +1350,7 @@ function coreAdminSecurity(array $params = []): void
         'windowMin' => SECURITY_WINDOW_MIN,
         'windowMax' => SECURITY_WINDOW_MAX,
         'defaults' => ['attempts' => SECURITY_ATTEMPTS_DEFAULT, 'window' => SECURITY_WINDOW_DEFAULT],
-    ], ['title' => 'Безопасность — админка', 'noindex' => true]);
+    ], ['head' => ADMIN_SECURITY_HEAD, 'title' => 'Безопасность — админка', 'noindex' => true]);
 }
 
 /**
@@ -1395,6 +1397,24 @@ function coreAdminSecurityAction(array $params = []): void
     }
 
     finishAppAction(['ok' => false, 'error' => 'Неизвестное действие.'], '/admin/security', '');
+}
+
+/**
+ * Сброс кешей из админки. Возврат — только на известные экраны, чтобы форма не стала
+ * открытым редиректом.
+ *
+ * @param array<string, string> $params
+ */
+function coreCacheClear(array $params = []): void
+{
+    csrfCheck();
+
+    cmsCacheReset();
+    $back = postString('back');
+    $to = in_array($back, ['/admin/settings', '/admin/themes'], true) ? $back : '/admin/settings';
+
+    auditLog('cache.cleared', 'settings', '', [], 'Кеш CMS сброшен');
+    finishAppAction(['ok' => true, 'error' => ''], $to, 'cache_cleared');
 }
 
 /**

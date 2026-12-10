@@ -339,7 +339,7 @@ function themeSupports(string $feature): bool
         return true;
     }
 
-    static $cache = [];
+    $cache = &themeSupportsCache();
     if (!array_key_exists($slug, $cache)) {
         $file = themesRoot() . DIRECTORY_SEPARATOR . $slug . DIRECTORY_SEPARATOR . 'theme.json';
         $json = @file_get_contents($file);
@@ -348,6 +348,21 @@ function themeSupports(string $feature): bool
     }
 
     return in_array($feature, (array) $cache[$slug], true);
+}
+
+/** Сброс кеша манифеста активной темы: после правки theme.json возможности должны обновиться. */
+function themeSupportsCacheReset(): void
+{
+    $registry = &themeSupportsCache();
+    $registry = [];
+}
+
+/** @return array<string, list<string>> */
+function &themeSupportsCache(): array
+{
+    static $cache = [];
+
+    return $cache;
 }
 
 // Активация: тема должна быть в реестре и иметь каркас. Возвращает результат значением —

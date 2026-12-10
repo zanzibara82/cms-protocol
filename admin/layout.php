@@ -45,6 +45,8 @@ const ADMIN_AI_HEAD = '<script src="/assets/js/admin-ai.js" defer></script>';
 const ADMIN_CONTENT_REPEAT_HEAD = '<script src="/assets/js/admin-content-repeatable.js" defer></script>';
 // Условная видимость полей: скрывает block по значению другого поля без инлайнового кода.
 const ADMIN_CONTENT_CONDITIONS_HEAD = '<script src="/assets/js/admin-content-conditions.js" defer></script>';
+// Журнал безопасности: окно фиксированной высоты прокручивается к последним записям.
+const ADMIN_SECURITY_HEAD = '<script src="/assets/js/admin-security-log.js" defer></script>';
 // Редакция: автосохранение полей страницы, локальный черновик, heartbeat блокировки и присутствия.
 const ADMIN_EDITORIAL_HEAD = '<script src="/assets/js/admin-editorial.js" defer></script>';
 // Поля файла: имя выбранного файла в строке-плейсхолдере рядом с кнопкой-иконкой (медиатека).

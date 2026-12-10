@@ -168,4 +168,8 @@ $installZip = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 text-sm font-medium text-cream hover:opacity-90" type="submit">Установить тему</button>'
     . '</form></section>';
 
-/* @safe html */ echo adminShell('Темы', $alert . $brokenHtml . $empty . '<div class="grid gap-3 sm:grid-cols-2">' . $cards . '</div>' . $transfer . $installZip . $help, $notice);
+$cacheForm = '<form class="mt-3" method="post" action="/admin/cache/clear">' . csrfField()
+    . '<input type="hidden" name="back" value="/admin/themes">'
+    . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" type="submit">Сбросить кеш шаблонов</button></form>';
+
+/* @safe html */ echo adminShell('Темы', $alert . $brokenHtml . $empty . '<div class="grid gap-3 sm:grid-cols-2">' . $cards . '</div>' . $transfer . $installZip . $cacheForm . $help, $notice);

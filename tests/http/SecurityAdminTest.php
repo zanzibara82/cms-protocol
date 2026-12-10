@@ -85,6 +85,9 @@ final class SecurityAdminTest extends TestCase
         self::assertStringContainsString('name="window"', $screen['body']);
         self::assertStringContainsString('Заблокированные адреса', $screen['body']);
         self::assertStringContainsString('Журнал событий', $screen['body']);
+        self::assertStringContainsString('max-h-[32rem] overflow-auto', $screen['body']);
+        self::assertStringContainsString('data-log-window', $screen['body']);
+        self::assertStringContainsString('/assets/js/admin-security-log.js', $screen['body']);
 
         $saved = Kernel::post('/admin/security', [
             '_token' => Kernel::tokenFrom($screen['body']),

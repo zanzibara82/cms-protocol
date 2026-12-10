@@ -78,12 +78,13 @@ foreach ($logs as $entry) {
 
 $logTable = '<section class="min-w-0 rounded-lg border border-ink/10 bg-white p-4">'
     . '<h2 class="text-base font-semibold">Журнал событий</h2>'
-    . '<p class="mt-1 text-sm text-ink/70">Последние ' . count($logs) . ' строк журнала ядра: входы, отказы и ошибки. '
-    . 'Файл лежит вне документ-корня и браузером не отдаётся.</p>'
+    . '<p class="mt-1 text-sm text-ink/70">Окно показывает последние ' . count($logs) . ' строк журнала ядра: входы, отказы и ошибки. '
+    . 'Прокрутите вверх, чтобы увидеть более ранние. Файл лежит вне документ-корня и браузером не отдаётся.</p>'
     . ($logRows === ''
         ? '<p class="mt-2 text-sm text-ink/60">Журнал пока пуст.</p>'
-        : '<div class="mt-3 overflow-x-auto"><table class="w-full min-w-[44rem] text-left">'
-        . '<thead><tr class="border-b border-ink/10 text-xs text-ink/60"><th class="py-2 pr-3">Время UTC</th>'
+        : '<div class="mt-3 max-h-[32rem] overflow-auto" data-log-window>'
+        . '<table class="w-full min-w-[44rem] text-left">'
+        . '<thead class="sticky top-0 bg-white"><tr class="border-b border-ink/10 text-xs text-ink/60"><th class="py-2 pr-3">Время UTC</th>'
         . '<th class="py-2 pr-3">Уровень</th><th class="py-2 pr-3">Событие</th>'
         . '<th class="py-2">Контекст</th></tr></thead><tbody>' . $logRows . '</tbody></table></div>')
     . '</section>';

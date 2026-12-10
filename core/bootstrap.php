@@ -20,6 +20,7 @@ require_once __DIR__ . '/template.php';
 // Реестр тем читается иерархией шаблонов (themeRoots()), поэтому идёт сразу после template.php.
 // Каталог тем может отсутствовать: тогда сайт работает на встроенной theme/.
 require_once __DIR__ . '/theme.php';
+require_once __DIR__ . '/cache-control.php';
 // Стили приложений от темы: подключаются через page_meta по имени шаблона раздела.
 require_once __DIR__ . '/theme-app-styles.php';
 addFilter('page_meta', 'themeAppStylesMeta', 30);

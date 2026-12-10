@@ -158,4 +158,10 @@ $tabs = '<nav aria-label="Вкладки настроек"><ul class="flex flex-
 // Отказ: заголовок из словаря уведомлений, причина — из сессионного flash (admin/alert).
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);
 
-/* @safe html */ echo adminShell('Настройки', $alert . $tabs . ($tab === 'ai' ? $aiForm : $siteForm), $notice);
+$cacheForm = '<form class="mt-4" method="post" action="/admin/cache/clear">' . csrfField()
+    . '<input type="hidden" name="back" value="/admin/settings">'
+    . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" type="submit">Сбросить общий кеш</button>'
+    . '<span class="mt-1.5 block text-ink/60">Обновляет пути шаблонов, настройки тем и опции — примените после правки файлов темы на сервере.</span>'
+    . '</form>';
+
+/* @safe html */ echo adminShell('Настройки', $alert . $tabs . ($tab === 'ai' ? $aiForm : $siteForm) . $cacheForm, $notice);
