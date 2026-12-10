@@ -104,6 +104,7 @@ require_once __DIR__ . '/theme-transfer.php';
 // действием. Ставит их через createSection(), поэтому подключается после pages.php и trash.php —
 // замена содержимого убирает прежние блоки в корзину.
 require_once __DIR__ . '/template-library.php';
+require_once __DIR__ . '/template-transfer.php';
 // Template Studio: пользовательские шаблоны из блоков существующих страниц. Рядом с каталогом,
 // потому что применяет те же createSection() и trashSection().
 require_once __DIR__ . '/template-studio.php';

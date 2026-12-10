@@ -129,6 +129,7 @@ const CORE_NOTICE_TEXT = [
     'studio_applied' => 'Шаблон Studio применён — блоки на странице.',
     'studio_deleted' => 'Шаблон Studio удалён.',
     'studio_moved' => 'Порядок блоков в шаблоне Studio изменён.',
+    'studio_imported' => 'Шаблон ввезён из файла — проверьте блоки и макет.',
     'ai_saved' => 'Настройки ИИ сохранены.',
     'security_saved' => 'Настройки безопасности сохранены.',
     'security_unbanned' => 'Адрес разблокирован.',

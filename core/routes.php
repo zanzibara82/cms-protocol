@@ -1873,6 +1873,72 @@ function coreAdminTemplatesAction(array $params = []): void
         return;
     }
 
+    // Перенос шаблона файлом: выгрузка отдаёт JSON вместо редиректа (иначе браузер сохранил бы
+    // страницу), ввоз принимает файл и создаёт новый шаблон с проверкой формата.
+    if ($op === 'studio-export') {
+        $template = templateStudioFind(postString('studio_id'));
+        if ($template === null) {
+            finishAppAction(['ok' => false, 'error' => 'Шаблон не найден — обновите список.'], '/admin/templates', '');
+
+            return;
+        }
+
+        $json = templateTransferJson($template);
+        auditLog('studio.export', 'template', $template['id'], [], 'Выгружен шаблон Studio');
+        respond(200, $json, [
+            'Content-Type' => 'application/json; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="' . templateTransferFilename($template['slug']) . '"',
+            // Выгрузка — данные сайта: кэшировать её на прокси нельзя.
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    if ($op === 'studio-import') {
+        if (!roleGrantsManage(currentUser())) {
+            finishAppAction(['ok' => false, 'error' => 'Ввозить шаблоны Studio может только администратор.'], '/admin/templates', '');
+
+            return;
+        }
+
+        $file = uploadedFile('template_file');
+        if ($file === null) {
+            finishAppAction(['ok' => false, 'error' => 'Выберите файл шаблона.'], '/admin/templates', '');
+
+            return;
+        }
+
+        $raw = @file_get_contents((string) ($file['tmp_name'] ?? ''));
+        $checked = templateTransferValidate(is_string($raw) ? $raw : '');
+
+        if ($checked['error'] !== '') {
+            finishAppAction(['ok' => false, 'error' => $checked['error']], '/admin/templates', '');
+
+            return;
+        }
+
+        // Ввоз создаёт новый шаблон: чужой файл не перезаписывает существующий. Пустой адрес
+        // означает «собери из названия» — правило адреса то же, что у сохранения.
+        $payload = $checked['payload'];
+        $saved = templateStudioSave(null, [
+            'title' => $payload['title'],
+            'slug' => $payload['slug'],
+            'description' => $payload['description'],
+            'layout' => $payload['layout'],
+            'sections' => $payload['sections'],
+        ]);
+
+        if (($saved['ok'] ?? false) === true) {
+            auditLog('studio.import', 'template', (string) $saved['id'], [], 'Ввезён шаблон Studio');
+            finishAppAction(['ok' => true, 'error' => ''], '/admin/templates', 'studio_imported');
+
+            return;
+        }
+
+        finishAppAction($saved, '/admin/templates', '');
+
+        return;
+    }
+
     if ($op !== 'apply') {
         finishAppAction(['ok' => false, 'error' => 'Неизвестное действие.'], '/admin/templates', '');
 

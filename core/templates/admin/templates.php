@@ -114,6 +114,31 @@ foreach (PAGE_LAYOUTS as $layout) {
     $studioLayoutOptions .= '<option value="' . e($layout) . '">' . e(PAGE_LAYOUT_NAMES[$layout]) . '</option>';
 }
 
+// Перенос шаблона файлом: выгрузка отдаёт JSON, ввоз создаёт новый шаблон. Форма ввоза —
+// multipart, потому что файл читает сервер; кнопка выгрузки обычная форма без файла.
+$studioExportForms = '';
+foreach ($studioTemplates as $studio) {
+    $studioExportForms .= '<form class="inline" method="post" action="/admin/templates">' . csrfField()
+        . '<input type="hidden" name="op" value="studio-export">'
+        . '<input type="hidden" name="studio_id" value="' . e($studio['id']) . '">'
+        . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" type="submit">Выгрузить «' . e($studio['title']) . '»</button>'
+        . '</form>';
+}
+
+$studioImportForm = '<form class="space-y-3 rounded-lg border border-ink/10 p-3" method="post" action="/admin/templates" enctype="multipart/form-data">' . csrfField()
+    . '<input type="hidden" name="op" value="studio-import">'
+    . '<h3 class="text-base font-semibold">Ввезти шаблон из файла</h3>'
+    . '<p class="text-sm text-ink/70">Файл, выгруженный с другого сайта. Ввоз создаёт новый шаблон — существующие не перезаписываются.</p>'
+    . partial('partials/file-picker', [
+        'name' => 'template_file',
+        'label' => 'Файл шаблона',
+        'value' => '',
+        'accept' => '.json,application/json',
+        'hint' => 'JSON до 256 КБ.',
+    ])
+    . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 text-sm font-medium text-cream hover:opacity-90" type="submit">Ввезти шаблон</button>'
+    . '</form>';
+
 $studioSaveForm = '';
 if ($studioPageOptions !== '') {
     $studioSaveForm = '<form class="space-y-3 rounded-lg border border-ink/10 p-3" method="post" action="/admin/templates">' . csrfField()
@@ -197,6 +222,8 @@ $studioSection = '<section class="rounded-lg border border-ink/10 bg-white p-4">
     . '<p class="mt-1 text-sm text-ink/70">Соберите свой шаблон из блоков готовой страницы, затем применяйте его к другим страницам. Карточка показывает структуру: вид блока и ширину.</p>'
     . '<div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">' . $studioCards . '</div>'
     . '<div class="mt-3 grid gap-3 lg:grid-cols-2">' . $studioSaveForm . $studioApplyForm . '</div>'
+    . '<div class="mt-3 grid gap-3 lg:grid-cols-2">' . $studioImportForm . '</div>'
+    . ($studioExportForms !== '' ? '<div class="mt-3 flex flex-wrap gap-2">' . $studioExportForms . '</div>' : '')
     . ($studioDeleteForms !== '' ? '<div class="mt-3 flex flex-wrap gap-2">' . $studioDeleteForms . '</div>' : '')
     . '</section>';
 
