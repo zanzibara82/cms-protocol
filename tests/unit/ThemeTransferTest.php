@@ -51,6 +51,31 @@ final class ThemeTransferTest extends TestCase
         self::assertSame(44, $result['payload']['fonts']['h1']);
     }
 
+    public function testНастройкиОформленияПереносятсяИПроверяются(): void
+    {
+        $payload = $this->payload();
+        $payload['settings'] = [
+            'pattern' => '/uploads/images/fon.png',
+            'header_elements' => ['brand', 'menu', 'account', 'unknown'],
+            'footer_elements' => ['copyright'],
+            'site_links' => "FR | https://example.com/fr\nВред | javascript:alert(1)",
+            'site_languages' => "ru | Русский\nen | English\nbad | Вред",
+            'menu_sticky' => true,
+        ];
+
+        $result = themeTransferValidate((string) json_encode($payload, JSON_UNESCAPED_UNICODE));
+        $settings = $result['payload']['settings'];
+
+        self::assertSame('/uploads/images/fon.png', $settings['design_pattern_image']);
+        self::assertStringContainsString('brand', $settings['header_elements']);
+        self::assertStringNotContainsString('unknown', $settings['header_elements']);
+        self::assertStringContainsString('FR | https://example.com/fr', $settings['site_links']);
+        self::assertStringNotContainsString('javascript', $settings['site_links']);
+        self::assertStringContainsString('en | English', $settings['site_languages']);
+        self::assertStringNotContainsString('bad', $settings['site_languages']);
+        self::assertSame('1', $settings['menu_sticky']);
+    }
+
     public function testБитыйJsonОтклоняется(): void
     {
         $result = themeTransferValidate('{"format":"cms-theme"}');

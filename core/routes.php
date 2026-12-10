@@ -1481,7 +1481,15 @@ function coreAdminThemesAction(array $params = []): void
                 'author' => (string) ($manifest['author'] ?? ''),
             ],
             $current['colors'],
-            $current['sizes']
+            $current['sizes'],
+            [
+                'pattern' => getOption(DESIGN_PATTERN_OPTION, ''),
+                'header_elements' => implode(',', siteBarElements('header')),
+                'footer_elements' => implode(',', siteBarElements('footer')),
+                'site_links' => getOption('site_links', ''),
+                'site_languages' => getOption('site_languages', ''),
+                'menu_sticky' => getOption('menu_sticky', '') === '1' ? '1' : '',
+            ]
         );
 
         auditLog('theme.export', 'theme', (string) $manifest['slug'], [], 'Выгружено оформление темы');
@@ -1523,6 +1531,9 @@ function coreAdminThemesAction(array $params = []): void
         }
 
         designSystemSave(['colors' => $checked['payload']['colors'], 'sizes' => $checked['payload']['fonts']]);
+        foreach ($checked['payload']['settings'] as $name => $value) {
+            setOption($name, $value);
+        }
         optionsReset();
         auditLog('theme.import', 'theme', (string) $checked['payload']['manifest']['slug'], [], 'Ввезено оформление темы');
 

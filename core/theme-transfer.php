@@ -19,7 +19,7 @@ declare(strict_types=1);
 const THEME_TRANSFER_FORMAT = 'cms-theme';
 
 /** Версия формата. Растёт, когда меняется смысл полей, а не при каждой правке. */
-const THEME_TRANSFER_VERSION = 1;
+const THEME_TRANSFER_VERSION = 2;
 
 /**
  * Предел размера файла. Настройки темы — это несколько килобайт; мегабайтный JSON означает либо
@@ -31,11 +31,11 @@ const THEME_TRANSFER_MAX_BYTES = 262144;
  * Проверка ввезённого файла. Возвращает разобранный перенос с ключом `error`: пустая строка
  * означает «файл годен». Ошибка — значение, а не исключение: экран показывает причину.
  *
- * @return array{error: string, payload: array{manifest: array<string, string>, colors: array<string, string>, fonts: array<string, int>}}
+ * @return array{error: string, payload: array{manifest: array<string, string>, colors: array<string, string>, fonts: array<string, int>, settings: array<string, string>}}
  */
 function themeTransferValidate(string $json): array
 {
-    $empty = ['error' => '', 'payload' => ['manifest' => [], 'colors' => [], 'fonts' => []]];
+    $empty = ['error' => '', 'payload' => ['manifest' => [], 'colors' => [], 'fonts' => [], 'settings' => []]];
 
     // Размер проверяется до разбора: разбирать мегабайт незачем, если файл всё равно отклонят.
     if (strlen($json) > THEME_TRANSFER_MAX_BYTES) {
@@ -99,6 +99,57 @@ function themeTransferValidate(string $json): array
         }
     }
 
+    // Дополнительные настройки оформления: фон, состав полос, ссылки и языки. Старые файлы
+    // версии 1 не несут этого блока — они применяются как раньше, только палитрой и шрифтами.
+    $settings = [];
+    $rawSettings = is_array($decoded['settings'] ?? null) ? $decoded['settings'] : [];
+
+    $pattern = designPatternPathOf($rawSettings['pattern'] ?? '');
+    if ($pattern !== '') {
+        $settings['design_pattern_image'] = $pattern;
+    }
+
+    foreach (['header' => 'header_elements', 'footer' => 'footer_elements'] as $slot => $option) {
+        $rawElements = $rawSettings[$option] ?? [];
+        if (is_string($rawElements)) {
+            $rawElements = array_values(array_filter(
+                array_map('trim', explode(',', $rawElements)),
+                static fn (string $element): bool => $element !== ''
+            ));
+        }
+        if (!is_array($rawElements)) {
+            $rawElements = [];
+        }
+        $allowed = array_keys(SITE_BAR_ELEMENTS[$slot]);
+        $elements = [];
+        foreach ($rawElements as $element) {
+            if (is_string($element) && in_array($element, $allowed, true) && !in_array($element, $elements, true)) {
+                $elements[] = $element;
+            }
+        }
+        if ($elements !== []) {
+            $settings[$option] = (string) json_encode($elements, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+    }
+
+    $links = siteLinksParse(is_string($rawSettings['site_links'] ?? null) ? $rawSettings['site_links'] : '');
+    $lines = [];
+    foreach ($links as $link) {
+        $lines[] = $link['label'] . ' | ' . $link['href'];
+    }
+    if ($lines !== []) {
+        $settings['site_links'] = implode("\n", $lines);
+    }
+
+    $languages = localizationNormalize(is_string($rawSettings['site_languages'] ?? null) ? $rawSettings['site_languages'] : '');
+    if ($languages !== '') {
+        $settings['site_languages'] = $languages;
+    }
+
+    if (is_bool($rawSettings['menu_sticky'] ?? null) || ($rawSettings['menu_sticky'] ?? null) === '1') {
+        $settings['menu_sticky'] = '1';
+    }
+
     return [
         'error' => '',
         'payload' => [
@@ -113,6 +164,7 @@ function themeTransferValidate(string $json): array
             ],
             'colors' => $colors,
             'fonts' => $fonts,
+            'settings' => $settings,
         ],
     ];
 }
@@ -124,8 +176,9 @@ function themeTransferValidate(string $json): array
  * @param array<string, string> $manifest slug, name, version, description, author
  * @param array<string, string> $colors
  * @param array<string, int> $fonts
+ * @param array<string, string> $settings
  */
-function themeTransferJson(array $manifest, array $colors, array $fonts): string
+function themeTransferJson(array $manifest, array $colors, array $fonts, array $settings = []): string
 {
     return (string) json_encode([
         'format' => THEME_TRANSFER_FORMAT,
@@ -139,6 +192,7 @@ function themeTransferJson(array $manifest, array $colors, array $fonts): string
         ],
         'colors' => $colors,
         'fonts' => $fonts,
+        'settings' => $settings,
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 }
 
