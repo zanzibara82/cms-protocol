@@ -188,16 +188,23 @@ function adminProfileHtml(): string
     return '<div class="rounded-lg border border-ink/10 bg-white p-3">'
         . '<p class="text-sm font-medium">' . e($name !== '' ? $name : 'Сотрудник') . '</p>'
         . ($email !== '' ? '<p class="mt-0.5 text-xs break-all text-ink/60">' . e($email) . '</p>' : '')
-        . '<form class="mt-2" method="post" action="/logout">' . csrfField()
+        . '<div class="mt-2 flex flex-wrap gap-2">'
+        . '<a class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5"'
+        . ' href="/" target="_blank" rel="noopener noreferrer" title="Открыть сайт в новом окне" aria-label="Открыть сайт в новом окне">'
+        . '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+        . '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/>'
+        . '<path d="M3 12h18M12 3c2.5 2.5 3.8 5.6 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3Z"'
+        . ' stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Сайт</a>'
+        . '<form method="post" action="/logout">' . csrfField()
         . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" type="submit">Выйти из админки</button>'
-        . '</form></div>';
+        . '</form></div></div>';
 }
 
 // Админка печатается внутри каркаса темы, но без сайтовой шапки и подвала: render() снимает
 // обвязку для вошедшего сотрудника, а навигация и профиль живут в левом столбце.
 function adminShell(string $heading, string $content, ?string $notice = null): string
 {
-    return '<div class="flex w-full flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">'
+    return '<div class="flex w-full flex-col gap-6 px-2 py-6 sm:px-3 lg:flex-row">'
         . '<aside class="w-full shrink-0 space-y-3 lg:w-56">' . adminProfileHtml() . adminTabsHtml(requestPath()) . '</aside>'
         . '<div class="min-w-0 flex-1 space-y-4">'
         . adminNotice($notice)

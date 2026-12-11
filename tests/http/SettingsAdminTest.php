@@ -54,11 +54,14 @@ final class SettingsAdminTest extends TestCase
         $screen = Kernel::get('/admin/settings');
 
         self::assertSame(200, $screen['status']);
-        self::assertStringContainsString('class="flex w-full flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row"', $screen['body']);
+        self::assertStringContainsString('class="flex w-full flex-col gap-6 px-2 py-6 sm:px-3 lg:flex-row"', $screen['body']);
+        self::assertStringContainsString('<main id="main" class="w-full">', $screen['body']);
         self::assertStringNotContainsString('max-w-[92rem]', $screen['body']);
         self::assertStringContainsString('aria-label="Разделы админки"', $screen['body']);
         self::assertStringContainsString('action="/logout"', $screen['body']);
         self::assertStringContainsString('Выйти из админки', $screen['body']);
+        self::assertStringContainsString('aria-label="Открыть сайт в новом окне"', $screen['body']);
+        self::assertStringContainsString('target="_blank" rel="noopener noreferrer"', $screen['body']);
         self::assertStringNotContainsString('<footer', $screen['body']);
         self::assertStringNotContainsString('class="cat-idle"', $screen['body']);
     }

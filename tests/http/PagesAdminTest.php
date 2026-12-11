@@ -441,7 +441,7 @@ final class PagesAdminTest extends TestCase
         self::assertStringContainsString('name="image_file"', $screen['body'], 'поле выбора картинки');
         self::assertStringContainsString('accept="image/jpeg,image/png,image/webp"', $screen['body'], 'формат файла ограничен');
         self::assertStringContainsString('data-section-form', $screen['body'], 'форма секции участвует в общем сохранении');
-        self::assertStringContainsString('data-save-button', $screen['body'], 'плавающая кнопка сохранения');
+        self::assertStringNotContainsString('data-save-button', $screen['body'], 'плавающая кнопка сохранения убрана');
         self::assertStringContainsString('src="/assets/js/admin-sections.js"', $screen['body'], 'скрипт подключён внешним файлом');
     }
 
@@ -965,14 +965,25 @@ final class PagesAdminTest extends TestCase
         // строки выглядели разъехавшимися. Выравнивание по верху ставит все подписи на одну
         // линию, а подсказка картинки свисает ниже, не сдвигая соседей.
         self::assertStringContainsString(
-            'grid items-start gap-2 sm:grid-cols-2 lg:grid-cols-3" data-item-row=',
+            'grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3',
             $body,
             'ячейки строки выровнены по верхнему краю — по подписи поля картинки'
         );
         self::assertStringNotContainsString(
-            'grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-3',
+            'items-end gap-3 sm:grid-cols-2 lg:grid-cols-3',
             $body,
             'выравнивание по низу убрано'
+        );
+        self::assertStringContainsString('rounded-lg border border-ink/10 bg-cream/40 p-3" data-item-row', $body, 'строки разделены карточками');
+        self::assertGreaterThan(
+            (int) strpos($body, 'name="items[0][title]"'),
+            (int) strpos($body, 'name="items[0][note]"'),
+            'подпись стоит под заголовком'
+        );
+        self::assertGreaterThan(
+            (int) strpos($body, 'name="items[0][text]"'),
+            (int) strpos($body, 'name="items[0][href]"'),
+            'адрес ссылки стоит под текстом'
         );
     }
 

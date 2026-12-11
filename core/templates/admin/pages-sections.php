@@ -146,30 +146,47 @@ $itemsRows = static function (array $rows, array $fields) use ($input): string {
 
     $rowsHtml = '';
     foreach (array_merge($rows, [$empty]) as $index => $row) {
-        $rowsHtml .= '<div class="grid items-start gap-2 sm:grid-cols-2 lg:grid-cols-3" data-item-row="' . e((string) $index) . '">';
-        foreach ($fields as $field) {
-            $key = $field['key'];
-            $value = (string) ($row[$key] ?? '');
-            $label = e($field['label']);
+        // Каждая строка — отдельная карточка: граница и фон отделяют картинку и поля одного
+        // элемента от соседнего. Колонки сетки одинаковой ширины, поля выровнены по верху.
+        $rowsHtml .= '<div class="rounded-lg border border-ink/10 bg-cream/40 p-3" data-item-row="' . e((string) $index) . '">'
+            . '<div class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">';
 
-            if ($key === 'image') {
-                $rowsHtml .= partial('partials/file-picker', [
-                    'name' => 'items[' . (string) $index . '][image]',
-                    'fileKey' => 'items[' . (string) $index . '][image_file]',
-                    'value' => $value,
-                    'label' => $label,
-                    'hint' => 'Путь на сайте или файл: jpg, png, webp до 5 МБ.',
-                    'inputClass' => $input,
-                    'buttonTitle' => 'Выбрать картинку с компьютера',
-                ]);
+        // Картинка слева, заголовок с подписью в середине, текст с адресом ссылки справа.
+        foreach ([0, 1, 2] as $column) {
+            $rowsHtml .= '<div class="min-w-0 space-y-3">';
 
-                continue;
+            foreach ($fields as $field) {
+                $key = $field['key'];
+                $target = $key === 'image' ? 0 : (in_array($key, ['title', 'note'], true) ? 1 : 2);
+                if ($target !== $column) {
+                    continue;
+                }
+
+                $value = (string) ($row[$key] ?? '');
+                $label = e($field['label']);
+
+                if ($key === 'image') {
+                    $rowsHtml .= partial('partials/file-picker', [
+                        'name' => 'items[' . (string) $index . '][image]',
+                        'fileKey' => 'items[' . (string) $index . '][image_file]',
+                        'value' => $value,
+                        'label' => $label,
+                        'hint' => 'Путь на сайте или файл: jpg, png, webp до 5 МБ.',
+                        'inputClass' => $input,
+                        'buttonTitle' => 'Выбрать картинку с компьютера',
+                    ]);
+
+                    continue;
+                }
+
+                $rowsHtml .= '<label class="block text-sm"><span class="block font-medium">' . $label . '</span>'
+                    . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="items[' . e((string) $index) . '][' . e($key) . ']" value="' . e($value) . '"></label>';
             }
 
-            $rowsHtml .= '<label class="text-sm"><span class="block font-medium">' . $label . '</span>'
-                . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="items[' . e((string) $index) . '][' . e($key) . ']" value="' . e($value) . '"></label>';
+            $rowsHtml .= '</div>';
         }
-        $rowsHtml .= '</div>';
+
+        $rowsHtml .= '</div></div>';
     }
 
     return '<div class="space-y-3" data-items-editor>'
@@ -357,16 +374,5 @@ $content .= '<details class="rounded-lg border border-ink/10 bg-white" open>'
     . $sectionForm([])
     . '</div></details>';
 
-// Плавающая кнопка сохранения: одна на страницу, вне форм секций. Скрипт admin-sections.js
-// включает её, когда хотя бы в одной форме есть изменения; без скрипта каждая секция
-// сохраняется своей кнопкой. Обёртка не перехватывает нажатия мимо кнопки.
-$saveBar = '<div class="pointer-events-none fixed bottom-4 right-4 z-40 max-w-xs md:bottom-auto md:right-6 md:top-24">'
-    . '<div class="pointer-events-auto flex flex-col items-end gap-2 rounded-lg border border-ink/10 bg-white p-3 shadow-lg">'
-    . '<p class="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad" data-save-error hidden></p>'
-    . '<button class="admin-save-button inline-flex min-h-[44px] items-center rounded-lg bg-ink/20 px-4 py-2 text-sm font-medium text-ink/50 shadow-lg transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:bg-ink/20 disabled:text-ink/50" type="button" data-save-button data-dirty="0" disabled>Сохранить</button>'
-    . '<span class="sr-only" data-save-status aria-live="polite">Все изменения сохранены</span>'
-    . '</div></div>';
-
-$content .= $saveBar;
-
+// Каждая секция сохраняется своей кнопкой: плавающей кнопки в углу больше нет.
 /* @safe html */ echo '<div class="mt-3 space-y-3">' . $content . '</div>';

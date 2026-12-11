@@ -38,6 +38,11 @@ $hint = (string) ($hint ?? '');
 $inputClass = (string) ($inputClass ?? 'mt-1.5 w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm');
 $buttonTitle = (string) ($buttonTitle ?? 'Выбрать картинку с компьютера');
 $preview = (string) ($preview ?? '');
+// Превью обязано быть у каждого поля с картинкой: вызывающие не всегда передают его,
+// но путь уже сохранён — человек должен видеть, что именно загружено.
+if ($preview === '' && $value !== '') {
+    $preview = adminImagePreview($value);
+}
 $maxLength = (int) ($maxLength ?? 0);
 $accept = (string) ($accept ?? 'image/jpeg,image/png,image/webp');
 $required = (bool) ($required ?? false);
@@ -104,12 +109,14 @@ $caption = $name === ''
 // Отступы заданы явно, а не обёрткой space-y-2: она давала 8 px там, где у обычных полей
 // mt-1.5 — 6 px, и строка картинки отставала от соседних полей на 3 px. В строке карточек поля
 // стоят рядом, и такая разница видна как разъехавшиеся подписи.
-$content = '<div>' . ($preview !== '' ? '<div class="mb-2">' . $preview . '</div>' : '')
-    . $caption
+// Подпись и контрол идут первыми, чтобы поля соседних колонок начинались на одной высоте;
+// превью уходит под контрол и не сдвигает соседние поля.
+$content = '<div>' . $caption
     . '<input class="sr-only" id="' . e($fieldId) . '" type="file" name="' . e($fileKey) . '"'
     . ' accept="' . e($accept) . '"' . ($multiple ? ' multiple' : '') . ($required ? ' required' : '') . '>'
     . ($name === '' ? $placeholderRow : $textRow)
     . ($hint !== '' ? '<span class="mt-1.5 block text-ink/60">' . $hint . '</span>' : '')
+    . $preview
     . '</div>';
 ?>
 <?= $content /* @safe html */ ?>
