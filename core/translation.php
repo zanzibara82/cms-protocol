@@ -152,6 +152,30 @@ function translationSave(string $entityType, string $entityId, string $lang, arr
     }
 
     $data = translationNormalize($entityType, $values);
+
+    // Пустая форма значит «перевода нет», а не «перевод пустой строкой». Так пустые поля всех
+    // блоков не оставляют в базе десятки бесполезных строк и запасной текст работает честно.
+    $hasText = false;
+    foreach ($data as $value) {
+        if ($value !== '') {
+            $hasText = true;
+            break;
+        }
+    }
+    if (!$hasText) {
+        try {
+            run(
+                'DELETE FROM ' . t('translation') . ' WHERE entity_type = ? AND entity_id = ? AND lang = ?',
+                [$entityType, $entityId, $lang]
+            );
+        } catch (Throwable) {
+            return $fail('Не удалось убрать пустой перевод.');
+        }
+        logInfo('translation.cleared', ['type' => $entityType, 'id' => $entityId, 'lang' => $lang]);
+
+        return ['ok' => true, 'error' => ''];
+    }
+
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if (!is_string($json)) {
         return $fail('Не удалось собрать перевод.');

@@ -66,6 +66,10 @@ final class TranslationTest extends TestCase
         $sections = translationApplySections(pageSections((string) $page['id']), 'en');
         self::assertSame('Оригинальный блок', $sections[0]['title']);
         self::assertSame('Только текст', $sections[0]['lead_text']);
+
+        // Полностью пустая форма убирает запись: запасной текст и без неё работает.
+        self::assertTrue(translationSave('section', $section, 'en', ['title' => '', 'lead_text' => ''])['ok']);
+        self::assertSame([], translationLoad('section', $section, 'en'));
     }
 
     public function testНеизвестныйЯзыкОтклоняетсяАДлинныеПоляОбрезаются(): void
