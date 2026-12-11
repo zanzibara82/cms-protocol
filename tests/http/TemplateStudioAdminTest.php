@@ -301,6 +301,45 @@ final class TemplateStudioAdminTest extends TestCase
         self::assertSame(['faq'], $this->kinds($studio['id']));
     }
 
+    public function testПравкаПолейБлокаЧерезАдминку(): void
+    {
+        $this->login();
+
+        Kernel::post('/admin/templates', [
+            '_token' => Kernel::tokenFrom(Kernel::get('/admin/templates')['body']),
+            'op' => 'studio-create',
+            'studio_title' => 'Макет для правки',
+            'studio_slug' => 'maket-dlya-pravki',
+            'studio_layout' => 'default',
+            'studio_kind' => 'prose',
+        ]);
+        $studio = templateStudioAll()[0] ?? null;
+        self::assertNotNull($studio);
+
+        $screen = Kernel::get('/admin/templates');
+        self::assertStringContainsString('name="op" value="studio-edit"', $screen['body']);
+        self::assertStringContainsString('Править поля блока', $screen['body']);
+
+        $edited = Kernel::post('/admin/templates', [
+            '_token' => Kernel::tokenFrom($screen['body']),
+            'op' => 'studio-edit',
+            'studio_id' => $studio['id'],
+            'index' => '0',
+            'title' => 'Заголовок из формы',
+            'lead_text' => 'Текст из формы',
+            'width' => 'wide',
+            'width_custom' => '1400',
+        ]);
+        self::assertSame(302, $edited['status']);
+        self::assertStringContainsString('notice=studio_section_edited', $edited['headers']['location']);
+
+        $found = templateStudioFind($studio['id']);
+        self::assertNotNull($found);
+        self::assertSame('Заголовок из формы', $found['sections'][0]['title']);
+        self::assertSame('Текст из формы', $found['sections'][0]['lead_text']);
+        self::assertSame('wide', $found['sections'][0]['width']);
+    }
+
     public function testГостьНеСобираетМакеты(): void
     {
         Kernel::freshCookies();

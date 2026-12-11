@@ -289,6 +289,53 @@ function templateStudioRemoveSection(string $id, int $index): array
 }
 
 /**
+ * Правка полей блока прямо в карточке макета. Списки (строки и кнопки) здесь не трогаются:
+ * их наполняют в редакторе страницы после применения. Пределы строк берутся из PAGES_FIELDS —
+ * тех же, что проверяет конструктор, чтобы макет не принёс на страницу негодный текст.
+ *
+ * @param array<string, mixed> $values
+ * @return array{ok: bool, error: string, notice: string}
+ */
+function templateStudioEditSection(string $id, int $index, array $values): array
+{
+    $fail = static fn (string $error): array => ['ok' => false, 'error' => $error, 'notice' => ''];
+
+    if (!tableExists('page_template')) {
+        return $fail('Таблицы шаблонов нет — примените обновление ядра.');
+    }
+
+    $template = templateStudioFind($id);
+    if ($template === null) {
+        return $fail('Шаблон не найден — обновите список.');
+    }
+    if ($index < 0 || $index >= count($template['sections'])) {
+        return $fail('Блок не найден — обновите список.');
+    }
+
+    $section = templateStudioSectionValues($template['sections'][$index]);
+    $section['title'] = mb_substr(trim((string) ($values['title'] ?? '')), 0, PAGES_FIELDS['sectionTitle']['max']);
+    $section['badge'] = mb_substr(trim((string) ($values['badge'] ?? '')), 0, PAGES_FIELDS['badge']['max']);
+    $section['lead_text'] = mb_substr((string) ($values['lead_text'] ?? ''), 0, PAGES_FIELDS['leadText']['max']);
+    $section['note'] = mb_substr(trim((string) ($values['note'] ?? '')), 0, PAGES_FIELDS['note']['max']);
+    $section['image'] = mb_substr(trim((string) ($values['image'] ?? '')), 0, PAGES_FIELDS['image']['max']);
+    $section['image_alt'] = mb_substr(trim((string) ($values['image_alt'] ?? '')), 0, PAGES_FIELDS['imageAlt']['max']);
+    $section['width'] = sectionWidthOf($values['width'] ?? $section['width']);
+    $section['width_custom'] = sectionWidthCustomOf($values['width_custom'] ?? $section['width_custom']);
+
+    $sections = $template['sections'];
+    $sections[$index] = $section;
+
+    $written = templateStudioWriteSections($id, $sections);
+    if (($written['ok'] ?? false) !== true) {
+        return $fail((string) ($written['error'] ?? 'Не удалось сохранить блок.'));
+    }
+
+    logInfo('studio.section_edited', ['id' => $id, 'index' => $index]);
+
+    return ['ok' => true, 'error' => '', 'notice' => 'studio_section_edited'];
+}
+
+/**
  * Сохранение шаблона из страницы. Возвращает результат значением: форма покажет причину отказа.
  *
  * @param array<string, mixed> $values

@@ -132,6 +132,7 @@ const CORE_NOTICE_TEXT = [
     'studio_created' => 'Макет собран с нуля — добавьте блоки и примените шаблон.',
     'studio_section_added' => 'Блок добавлен в макет Studio.',
     'studio_section_removed' => 'Блок убран из макета Studio.',
+    'studio_section_edited' => 'Поля блока в макете Studio обновлены.',
     'studio_imported' => 'Шаблон ввезён из файла — проверьте блоки и макет.',
     'ai_saved' => 'Настройки ИИ сохранены.',
     'security_saved' => 'Настройки безопасности сохранены.',

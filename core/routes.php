@@ -1879,9 +1879,9 @@ function coreAdminTemplatesAction(array $params = []): void
         return;
     }
 
-    // Палитра добавляет блок в макет, кнопка в карточке убирает его. Право то же, что у порядка:
-    // меняется содержимое шаблона, а не только его положение на странице.
-    if ($op === 'studio-add' || $op === 'studio-remove') {
+    // Палитра добавляет блок в макет, форма в карточке правит его поля, кнопка убирает блок.
+    // Право то же, что у порядка: меняется содержимое шаблона, а не положение на странице.
+    if ($op === 'studio-add' || $op === 'studio-edit' || $op === 'studio-remove') {
         if (!roleGrantsManage(currentUser())) {
             finishAppAction(['ok' => false, 'error' => 'Управлять шаблонами Studio может только администратор.'], '/admin/templates', '');
 
@@ -1899,6 +1899,29 @@ function coreAdminTemplatesAction(array $params = []): void
             }
 
             finishAppAction($added, '/admin/templates', '');
+
+            return;
+        }
+
+        if ($op === 'studio-edit') {
+            $edited = templateStudioEditSection($studioId, postInt('index') ?? -1, [
+                'title' => postString('title'),
+                'badge' => postString('badge'),
+                'lead_text' => postString('lead_text'),
+                'note' => postString('note'),
+                'image' => postString('image'),
+                'image_alt' => postString('image_alt'),
+                'width' => postString('width'),
+                'width_custom' => postInt('width_custom'),
+            ]);
+            if (($edited['ok'] ?? false) === true) {
+                auditLog('studio.section_edited', 'template', $studioId, [], 'Изменены поля блока макета Studio');
+                finishAppAction($edited, '/admin/templates', 'studio_section_edited');
+
+                return;
+            }
+
+            finishAppAction($edited, '/admin/templates', '');
 
             return;
         }

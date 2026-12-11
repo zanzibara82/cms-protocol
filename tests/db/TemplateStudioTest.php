@@ -260,6 +260,49 @@ final class TemplateStudioTest extends TestCase
         self::assertSame(['faq'], $this->kinds($id));
     }
 
+    public function testПоляБлокаПравятсяВКарточкеИОбрезаютсяПоПределам(): void
+    {
+        $created = templateStudioCreate([
+            'title' => 'Макет с правкой',
+            'slug' => 'maket-s-pravkoj',
+            'layout' => 'default',
+            'kind' => 'prose',
+        ]);
+        self::assertTrue($created['ok'], $created['error']);
+
+        $edited = templateStudioEditSection($created['id'], 0, [
+            'title' => 'Новый заголовок',
+            'badge' => 'Подзаголовок',
+            'lead_text' => 'Новый текст',
+            'note' => 'Подпись',
+            'image' => '/assets/img/test.png',
+            'image_alt' => 'Картинка',
+            'width' => 'wide',
+            'width_custom' => 1400,
+        ]);
+        self::assertTrue($edited['ok'], $edited['error']);
+        self::assertSame('studio_section_edited', $edited['notice']);
+
+        $found = templateStudioFind($created['id']);
+        self::assertNotNull($found);
+        $section = $found['sections'][0];
+        self::assertSame('Новый заголовок', $section['title']);
+        self::assertSame('Подзаголовок', $section['badge']);
+        self::assertSame('Новый текст', $section['lead_text']);
+        self::assertSame('wide', $section['width']);
+        self::assertSame(1400, $section['width_custom']);
+        self::assertSame('prose', $section['kind'], 'вид блока при правке не меняется');
+        self::assertArrayNotHasKey('anchor', $section);
+
+        $long = templateStudioEditSection($created['id'], 0, ['title' => str_repeat('x', 200)]);
+        self::assertTrue($long['ok'], $long['error']);
+        $found = templateStudioFind($created['id']);
+        self::assertNotNull($found);
+        self::assertSame(PAGES_FIELDS['sectionTitle']['max'], mb_strlen((string) $found['sections'][0]['title']));
+
+        self::assertFalse(templateStudioEditSection($created['id'], 5, ['title' => 'Титл'])['ok']);
+    }
+
     public function testПалитраНеПревышаетПределБлоков(): void
     {
         $created = templateStudioCreate([

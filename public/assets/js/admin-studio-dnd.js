@@ -42,12 +42,24 @@
         });
     }
 
-    function mark(target, on) {
-        if (on) {
-            target.classList.add('border-accent');
-        } else {
-            target.classList.remove('border-accent');
-        }
+    var accent = window.getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || '#d97706';
+
+    function clearMarks() {
+        blocks.forEach(function (block) {
+            block.classList.remove('border-accent');
+            block.style.boxShadow = '';
+        });
+    }
+
+    // Линия вставки показывает, куда именно встанет блок: в верхнюю или нижнюю половину строки.
+    // Цвет берётся из палитры темы, а стиль ставится напрямую: transient-класс не должен жить
+    // в артефакте стилей, который собирается из разметки.
+    function dropMark(block, event) {
+        clearMarks();
+        var rect = block.getBoundingClientRect();
+        var after = event.clientY > rect.top + rect.height / 2;
+        block.style.boxShadow = 'inset 0 ' + (after ? '-' : '') + '3px 0 0 ' + accent;
+        return after;
     }
 
     // Блок из палитры перетаскивается в карточку: вид запоминается здесь и уходит в форму
@@ -71,46 +83,59 @@
     blocks.forEach(function (block) {
         block.addEventListener('dragover', function (event) {
             event.preventDefault();
-            mark(block, true);
+            event.stopPropagation();
+            dropMark(block, event);
         });
 
         block.addEventListener('dragleave', function () {
-            mark(block, false);
+            clearMarks();
         });
 
         block.addEventListener('drop', function (event) {
             event.preventDefault();
             event.stopPropagation();
-            mark(block, false);
 
             var id = block.getAttribute('data-studio-block');
-            var to = Number(block.getAttribute('data-studio-from'));
+            var index = Number(block.getAttribute('data-studio-from'));
             if (id === null) {
                 return;
             }
 
+            var rect = block.getBoundingClientRect();
+            var at = index + (event.clientY > rect.top + rect.height / 2 ? 1 : 0);
+            clearMarks();
+
             if (paletteKind !== null && knownKinds.indexOf(paletteKind) !== -1) {
-                post({ op: 'studio-add', studio_id: id, kind: paletteKind, at: String(to) });
+                post({ op: 'studio-add', studio_id: id, kind: paletteKind, at: String(at) });
                 return;
             }
 
-            if (dragging === null || dragging === to) {
+            if (dragging === null || dragging === at || (dragging === index && at === index + 1)) {
                 return;
             }
-            post({ op: 'studio-move', studio_id: id, from: String(dragging), to: String(to) });
+            post({ op: 'studio-move', studio_id: id, from: String(dragging), to: String(at) });
         });
     });
 
-    // Бросок ниже последнего блока добавляет элемент в конец макета.
+    // Бросок ниже последнего блока добавляет элемент в конец макета и подсвечивает это место.
     lists.forEach(function (list) {
         list.addEventListener('dragover', function (event) {
             event.preventDefault();
+            if (paletteKind === null || knownKinds.indexOf(paletteKind) === -1) {
+                return;
+            }
+            clearMarks();
+            var own = Array.prototype.slice.call(list.querySelectorAll('[data-studio-block]'));
+            if (own.length > 0) {
+                own[own.length - 1].style.boxShadow = 'inset 0 -3px 0 0 ' + accent;
+            }
         });
 
         list.addEventListener('drop', function (event) {
             event.preventDefault();
 
             var id = list.getAttribute('data-studio-target');
+            clearMarks();
             if (id === null || paletteKind === null || knownKinds.indexOf(paletteKind) === -1) {
                 return;
             }
@@ -130,9 +155,7 @@
         });
 
         handle.addEventListener('dragend', function () {
-            blocks.forEach(function (block) {
-                mark(block, false);
-            });
+            clearMarks();
             dragging = null;
         });
     });
