@@ -133,6 +133,7 @@ const CORE_NOTICE_TEXT = [
     'studio_section_added' => 'Блок добавлен в макет Studio.',
     'studio_section_removed' => 'Блок убран из макета Studio.',
     'studio_section_edited' => 'Поля блока в макете Studio обновлены.',
+    'translation_saved' => 'Перевод сохранён — откройте страницу с выбранным языком.',
     'studio_imported' => 'Шаблон ввезён из файла — проверьте блоки и макет.',
     'ai_saved' => 'Настройки ИИ сохранены.',
     'security_saved' => 'Настройки безопасности сохранены.',

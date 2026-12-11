@@ -19,6 +19,7 @@ $link = static function (string $href, string $label, bool $active): string {
 $content = '<nav aria-label="Вкладки страницы"><ul class="flex flex-wrap gap-2">'
     . $link($base, 'Страница', $tab === 'content')
     . $link($base . '?tab=seo', 'SEO', $tab === 'seo')
+    . $link($base . '?tab=translate', 'Перевод', $tab === 'translate')
     . $link($base . '?tab=template', 'Шаблон', $tab === 'template')
     . '</ul></nav>';
 

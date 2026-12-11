@@ -94,6 +94,9 @@ require_once __DIR__ . '/options.php';
 require_once __DIR__ . '/security.php';
 // Локализация читает список языков из опций; тема печатает язык и переключатель на своей стороне.
 require_once __DIR__ . '/localization.php';
+// Переводы авторского текста страниц и блоков: читают локаль из localization.php и пределы полей
+// из pages.php, поэтому подключаются после обоих.
+require_once __DIR__ . '/translation.php';
 // Оформление темы (цвета и типографика) лежит в опциях, поэтому подключается после options.php.
 // Каркас темы печатает свой <style> из designSystemCurrent(), маршруты админки правят значения.
 require_once __DIR__ . '/design-system.php';

@@ -129,15 +129,20 @@ function registerCoreRoutes(): void
 function coreHome(array $params = []): void
 {
     $seo = pageSeoByPageId(PAGES_HOME_ID);
+    $lang = localizationCurrent();
+    $homeTranslation = translationLoad('page', PAGES_HOME_ID, $lang);
+    $description = ($homeTranslation['description'] ?? '') !== ''
+        ? (string) $homeTranslation['description']
+        : 'Новости, курсы и объявления школы английского языка.';
 
     render('home', [
-        'sections' => homeSections(true),
+        'sections' => translationApplySections(homeSections(true), $lang),
         'seo' => $seo,
         'page_seo' => $seo,
         'page_path' => '/',
     ], [
         'title' => (string) configValue('SITE_NAME', 'Школа'),
-        'description' => 'Новости, курсы и объявления школы английского языка.',
+        'description' => $description,
     ]);
 }
 
@@ -188,8 +193,13 @@ function corePage(array $params = []): void
 
     $seo = pageSeoByPageId((string) $page['id']);
 
+    // Перевод подменяет только текст: адрес, порядок блоков, видимость и SEO-настройки остаются
+    // теми же, что на языке автора. Пустой перевод означает «показывать оригинал».
+    $lang = localizationCurrent();
+    $page = translationApplyPage($page, $lang);
+
     render('page', [
-        'sections' => pageSections((string) $page['id'], true),
+        'sections' => translationApplySections(pageSections((string) $page['id'], true), $lang),
         'page' => $page,
         'preview' => !$published,
         'seo' => $seo,
@@ -738,11 +748,20 @@ function coreAdminPageScreen(string $pageId): void
     contentRevisionEnsureBaseline('page', $pageId);
     $editorialVersion = contentRevisionVersion('page', $pageId);
     $tab = queryString('tab', '');
+    $codes = localizationCodes();
+    $lang = queryString('lang', '');
+    $lang = in_array($lang, $codes, true) ? $lang : ($codes[0] ?? LOCALIZATION_FALLBACK);
+    $sections = pageSections($pageId);
+    $sectionIds = array_map(static fn (array $section): string => (string) ($section['id'] ?? ''), $sections);
     $data = [
-        'tab' => in_array($tab, ['seo', 'template'], true) ? $tab : 'content',
+        'tab' => in_array($tab, ['seo', 'template', 'translate'], true) ? $tab : 'content',
+        'languages' => localizationLanguages(),
+        'translationLang' => $lang,
+        'pageTranslation' => translationLoad('page', $pageId, $lang),
+        'sectionTranslations' => translationLoadMany('section', $sectionIds, $lang),
         'studioTemplates' => templateStudioAll(),
         'kinds' => pagesKindOptions(),
-        'sections' => pageSections($pageId),
+        'sections' => $sections,
         'notice' => noticeForAdminScreen(CORE_NOTICE_TEXT),
         // Буфер обмена общий для всех страниц: вставлять секцию можно на любой из них.
         'clipboard' => clipboardGet(is_array($editor) ? (string) $editor['id'] : ''),
@@ -921,6 +940,45 @@ function coreAdminPagesAction(array $params = []): void
         'expected_version' => postInt('expected_version'),
         'idempotency_key' => postString('idempotency_key'),
     ];
+
+    // Перевод живёт в отдельной таблице: сам авторский текст и его ревизии не меняются, поэтому
+    // проверка версии здесь не нужна. Пустые поля означают «показывать оригинал».
+    if ($op === 'save-page-translation') {
+        $lang = postString('lang');
+        $backTo = $to . '?tab=translate&lang=' . rawurlencode($lang);
+        $savedPage = translationSave('page', $pageId, $lang, [
+            'title' => postString('title'),
+            'description' => postString('description'),
+        ]);
+        if (($savedPage['ok'] ?? false) !== true) {
+            finishAppAction($savedPage, $to . '?tab=translate', '');
+
+            return;
+        }
+
+        $allowed = [];
+        foreach (pageSections($pageId) as $section) {
+            $allowed[(string) ($section['id'] ?? '')] = true;
+        }
+        $posted = $_POST['sections'] ?? [];
+        foreach (is_array($posted) ? $posted : [] as $sectionId => $values) {
+            $sectionId = (string) $sectionId;
+            if (!isset($allowed[$sectionId]) || !is_array($values)) {
+                continue;
+            }
+            $savedSection = translationSave('section', $sectionId, $lang, $values);
+            if (($savedSection['ok'] ?? false) !== true) {
+                finishAppAction($savedSection, $backTo, '');
+
+                return;
+            }
+        }
+
+        auditLog('page.translation_saved', 'page', $pageId, ['lang' => $lang], 'Сохранён перевод страницы');
+        finishAppAction(['ok' => true, 'error' => ''], $backTo, 'translation_saved');
+
+        return;
+    }
 
     // SEO-вкладка: значения добавляются в отдельную строку, но проходят ту же проверку версии.
     if ($op === 'save-page-seo') {

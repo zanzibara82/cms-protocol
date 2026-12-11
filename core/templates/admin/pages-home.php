@@ -9,6 +9,10 @@ declare(strict_types=1);
 /** @var list<array<string, mixed>> $sections */
 /** @var array<string, string> $pageSeo */
 /** @var string $tab */
+/** @var list<array{code: string, label: string}> $languages */
+/** @var string $translationLang */
+/** @var array<string, string> $pageTranslation */
+/** @var array<string, array<string, string>> $sectionTranslations */
 /** @var list<array{id: string, title: string, description: string, sections: int}> $studioTemplates */
 /** @var array{label: string, updated_at: string, section: array<string, mixed>}|null $clipboard */
 /** @var int $editorialVersion */
@@ -53,9 +57,23 @@ $templateForm = partial('admin/page-template', [
     'back' => '/admin/pages/home',
 ]);
 
+$translationForm = partial('admin/page-translation', [
+    'pageId' => PAGES_HOME_ID,
+    'target' => '/admin/pages/home',
+    'pageTitle' => (string) configValue('SITE_NAME', 'Школа'),
+    'pageDescription' => 'Новости, курсы и объявления школы английского языка.',
+    'languages' => $languages,
+    'translationLang' => $translationLang,
+    'pageTranslation' => $pageTranslation,
+    'sectionTranslations' => $sectionTranslations,
+    'sections' => $sections,
+]);
+
 $body = $clipboardCard . $sectionsCard;
 if ($tab === 'seo') {
     $body = $seoForm;
+} elseif ($tab === 'translate') {
+    $body = $translationForm;
 } elseif ($tab === 'template') {
     $body = $templateForm;
 }
