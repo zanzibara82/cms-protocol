@@ -77,6 +77,7 @@
 
         chip.addEventListener('dragend', function () {
             paletteKind = null;
+            clearMarks();
         });
     });
 
