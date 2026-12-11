@@ -222,4 +222,108 @@ final class TemplateStudioAdminTest extends TestCase
         self::assertStringContainsString('notice=studio_applied', $applied['headers']['location']);
         self::assertCount(1, pageSections((string) $target['id']));
     }
+
+    public function testПалитраИФормыСборкиЕстьНаЭкранеШаблонов(): void
+    {
+        $this->login();
+
+        $created = Kernel::post('/admin/templates', [
+            '_token' => Kernel::tokenFrom(Kernel::get('/admin/templates')['body']),
+            'op' => 'studio-create',
+            'studio_title' => 'Макет для палитры',
+            'studio_slug' => 'maket-dlya-palitry',
+            'studio_layout' => 'default',
+            'studio_kind' => 'hero',
+        ]);
+        self::assertSame(302, $created['status']);
+
+        // Удалить можно только блок из макета, где есть ещё хотя бы один: проверяем разметку
+        // на двух блоках, чтобы кнопка «Убрать» была на месте.
+        $studio = templateStudioAll()[0] ?? null;
+        self::assertNotNull($studio);
+        $added = Kernel::post('/admin/templates', [
+            '_token' => Kernel::tokenFrom(Kernel::get('/admin/templates')['body']),
+            'op' => 'studio-add',
+            'studio_id' => $studio['id'],
+            'kind' => 'faq',
+        ]);
+        self::assertSame(302, $added['status']);
+
+        $screen = Kernel::get('/admin/templates');
+        self::assertSame(200, $screen['status']);
+        self::assertStringContainsString('Палитра блоков', $screen['body']);
+        self::assertStringContainsString('data-studio-kind="prose"', $screen['body']);
+        self::assertStringContainsString('name="studio_kind"', $screen['body']);
+        self::assertStringContainsString('name="op" value="studio-create"', $screen['body']);
+        self::assertStringContainsString('data-studio-target="', $screen['body']);
+        self::assertStringContainsString('name="op" value="studio-add"', $screen['body']);
+        self::assertStringContainsString('name="op" value="studio-remove"', $screen['body']);
+        self::assertStringContainsString('data-studio-handle', $screen['body'], 'перетаскивание порядка сохранено');
+    }
+
+    public function testСборкаМакетаСНуляИПравкаБлоковЧерезАдминку(): void
+    {
+        $this->login();
+
+        $created = Kernel::post('/admin/templates', [
+            '_token' => Kernel::tokenFrom(Kernel::get('/admin/templates')['body']),
+            'op' => 'studio-create',
+            'studio_title' => 'Собранный макет',
+            'studio_slug' => 'sobrannyj-maket',
+            'studio_layout' => 'default',
+            'studio_kind' => 'prose',
+        ]);
+        self::assertSame(302, $created['status']);
+        self::assertStringContainsString('notice=studio_created', $created['headers']['location']);
+
+        $studio = templateStudioAll()[0] ?? null;
+        self::assertNotNull($studio);
+        self::assertSame('Текстовый блок', templateStudioFind($studio['id'])['sections'][0]['title']);
+
+        $added = Kernel::post('/admin/templates', [
+            '_token' => Kernel::tokenFrom(Kernel::get('/admin/templates')['body']),
+            'op' => 'studio-add',
+            'studio_id' => $studio['id'],
+            'kind' => 'faq',
+        ]);
+        self::assertSame(302, $added['status']);
+        self::assertStringContainsString('notice=studio_section_added', $added['headers']['location']);
+        self::assertSame(['prose', 'faq'], $this->kinds($studio['id']));
+
+        $removed = Kernel::post('/admin/templates', [
+            '_token' => Kernel::tokenFrom(Kernel::get('/admin/templates')['body']),
+            'op' => 'studio-remove',
+            'studio_id' => $studio['id'],
+            'index' => '0',
+        ]);
+        self::assertSame(302, $removed['status']);
+        self::assertStringContainsString('notice=studio_section_removed', $removed['headers']['location']);
+        self::assertSame(['faq'], $this->kinds($studio['id']));
+    }
+
+    public function testГостьНеСобираетМакеты(): void
+    {
+        Kernel::freshCookies();
+
+        $login = Kernel::get('/login');
+        $attempt = Kernel::post('/admin/templates', [
+            '_token' => Kernel::tokenFrom($login['body']),
+            'op' => 'studio-create',
+            'studio_title' => 'Чужой макет',
+            'studio_slug' => 'chuzhoj-maket',
+            'studio_layout' => 'default',
+            'studio_kind' => 'prose',
+        ]);
+        self::assertSame(403, $attempt['status']);
+        self::assertSame([], templateStudioAll());
+    }
+
+    /** @return list<string> */
+    private function kinds(string $id): array
+    {
+        $found = templateStudioFind($id);
+        self::assertNotNull($found);
+
+        return array_map(static fn (array $row): string => (string) $row['kind'], $found['sections']);
+    }
 }

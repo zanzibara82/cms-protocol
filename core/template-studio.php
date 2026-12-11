@@ -113,6 +113,182 @@ function templateStudioSectionValues(array $section): array
 }
 
 /**
+ * Человеческая подпись вида для палитры и заготовки блока. Виды приложений не обязаны попадать
+ * в PAGES_KIND_NAMES ядра, поэтому имя берётся из единого перечня pagesKindOptions().
+ */
+function templateStudioKindName(string $kind): string
+{
+    foreach (pagesKindOptions() as $option) {
+        if ((string) $option['kind'] === $kind) {
+            return (string) $option['name'];
+        }
+    }
+
+    return PAGES_KIND_NAMES[$kind] ?? $kind;
+}
+
+/**
+ * Заготовка блока, собранного с нуля в палитре. Это каркас макета: вид, подпись по имени вида
+ * и ширина по умолчанию. Текст и строки заготовка не несёт — их заполняют в редакторе страницы
+ * после применения, точно так же, как у вручную добавленного блока.
+ *
+ * Якорь не нужен: createSection() соберёт ключ из подписи и разведёт одинаковые виды.
+ *
+ * @return array<string, mixed>
+ */
+function templateStudioBlankSection(string $kind): array
+{
+    $layouts = pagesLayoutOptionsOf($kind);
+
+    return templateStudioSectionValues([
+        'kind' => $kind,
+        'title' => templateStudioKindName($kind),
+        'layout' => $layouts !== [] ? (string) $layouts[0]['value'] : '',
+        'width' => 'standard',
+        'width_custom' => 1200,
+        'visible' => true,
+    ]);
+}
+
+/**
+ * Шаблон «с нуля»: один блок из палитры вместо страницы-источника. Дальше блоки добавляются
+ * в карточке тем же обработчиком, что и перетаскивание с палитры.
+ *
+ * @param array<string, mixed> $values
+ * @return array{ok: bool, error: string, id: string}
+ */
+function templateStudioCreate(array $values): array
+{
+    $kind = (string) ($values['kind'] ?? '');
+    $known = [];
+    foreach (pagesKindOptions() as $option) {
+        $known[(string) $option['kind']] = true;
+    }
+    if (!isset($known[$kind])) {
+        return ['ok' => false, 'error' => 'Выберите вид блока из палитры.', 'id' => ''];
+    }
+
+    $values['sections'] = [templateStudioBlankSection($kind)];
+
+    return templateStudioSave(null, $values);
+}
+
+/**
+ * Перезапись набора блоков сохранённого шаблона: общая точка для перестановки, вставки и удаления.
+ * Порядок пересобирается целиком, чтобы в JSON не осталось пропусков.
+ *
+ * @param list<array<string, mixed>> $sections
+ * @return array{ok: bool, error: string}
+ */
+function templateStudioWriteSections(string $id, array $sections): array
+{
+    $json = json_encode(
+        array_map(static fn (array $row): array => templateStudioSectionValues($row), $sections),
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+    );
+    if (!is_string($json)) {
+        return ['ok' => false, 'error' => 'Не удалось собрать набор блоков.'];
+    }
+
+    run('UPDATE ' . t('page_template') . ' SET sections = ?, updated_at = ? WHERE id = ?', [
+        $json,
+        utcStamp(nowUtc()),
+        $id,
+    ]);
+
+    return ['ok' => true, 'error' => ''];
+}
+
+/**
+ * Добавление блока из палитры в сохранённый шаблон. Позиция приходит от перетаскивания: без неё
+ * блок встаёт в конец, с ней — перед блоком, на который его бросили.
+ *
+ * @return array{ok: bool, error: string, notice: string}
+ */
+function templateStudioAddSection(string $id, string $kind, ?int $at = null): array
+{
+    $fail = static fn (string $error): array => ['ok' => false, 'error' => $error, 'notice' => ''];
+
+    if (!tableExists('page_template')) {
+        return $fail('Таблицы шаблонов нет — примените обновление ядра.');
+    }
+
+    $template = templateStudioFind($id);
+    if ($template === null) {
+        return $fail('Шаблон не найден — обновите список.');
+    }
+
+    $known = [];
+    foreach (pagesKindOptions() as $option) {
+        $known[(string) $option['kind']] = true;
+    }
+    if (!isset($known[$kind])) {
+        return $fail('Выберите вид блока из палитры.');
+    }
+
+    $sections = $template['sections'];
+    $count = count($sections);
+    if ($count >= PAGES_SECTIONS_LIMIT) {
+        return $fail('В шаблоне больше ' . PAGES_SECTIONS_LIMIT . ' блоков — уберите лишние.');
+    }
+
+    $position = $at ?? $count;
+    if ($position < 0 || $position > $count) {
+        return $fail('Место вставки не найдено — обновите список.');
+    }
+
+    array_splice($sections, $position, 0, [templateStudioBlankSection($kind)]);
+
+    $written = templateStudioWriteSections($id, $sections);
+    if (($written['ok'] ?? false) !== true) {
+        return $fail((string) ($written['error'] ?? 'Не удалось сохранить блок.'));
+    }
+
+    logInfo('studio.section_added', ['id' => $id, 'kind' => $kind, 'at' => $position]);
+
+    return ['ok' => true, 'error' => '', 'notice' => 'studio_section_added'];
+}
+
+/**
+ * Удаление блока из шаблона. Последний блок удалить нельзя: пустой шаблон нельзя применить,
+ * а весь шаблон убирают отдельной кнопкой.
+ *
+ * @return array{ok: bool, error: string, notice: string}
+ */
+function templateStudioRemoveSection(string $id, int $index): array
+{
+    $fail = static fn (string $error): array => ['ok' => false, 'error' => $error, 'notice' => ''];
+
+    if (!tableExists('page_template')) {
+        return $fail('Таблицы шаблонов нет — примените обновление ядра.');
+    }
+
+    $template = templateStudioFind($id);
+    if ($template === null) {
+        return $fail('Шаблон не найден — обновите список.');
+    }
+
+    $sections = $template['sections'];
+    if ($index < 0 || $index >= count($sections)) {
+        return $fail('Блок не найден — обновите список.');
+    }
+    if (count($sections) === 1) {
+        return $fail('В шаблоне должен остаться хотя бы один блок — удалите весь шаблон.');
+    }
+
+    array_splice($sections, $index, 1);
+
+    $written = templateStudioWriteSections($id, $sections);
+    if (($written['ok'] ?? false) !== true) {
+        return $fail((string) ($written['error'] ?? 'Не удалось сохранить блок.'));
+    }
+
+    logInfo('studio.section_removed', ['id' => $id, 'index' => $index]);
+
+    return ['ok' => true, 'error' => '', 'notice' => 'studio_section_removed'];
+}
+
+/**
  * Сохранение шаблона из страницы. Возвращает результат значением: форма покажет причину отказа.
  *
  * @param array<string, mixed> $values
@@ -305,19 +481,11 @@ function templateStudioMove(string $id, int $from, int $to): array
     array_splice($sections, $from, 1);
     array_splice($sections, $to, 0, [$moved]);
 
-    $json = json_encode(
-        array_map(static fn (array $row): array => templateStudioSectionValues($row), $sections),
-        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-    );
-    if (!is_string($json)) {
-        return ['ok' => false, 'error' => 'Не удалось собрать набор блоков.', 'notice' => ''];
+    $written = templateStudioWriteSections($id, $sections);
+    if (($written['ok'] ?? false) !== true) {
+        return ['ok' => false, 'error' => (string) ($written['error'] ?? 'Не удалось сохранить набор блоков.'), 'notice' => ''];
     }
 
-    run('UPDATE ' . t('page_template') . ' SET sections = ?, updated_at = ? WHERE id = ?', [
-        $json,
-        utcStamp(nowUtc()),
-        $id,
-    ]);
     logInfo('studio.section_moved', ['id' => $id, 'from' => $from, 'to' => $to]);
 
     return ['ok' => true, 'error' => '', 'notice' => 'studio_moved'];

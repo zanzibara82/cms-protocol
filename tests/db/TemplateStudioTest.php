@@ -178,6 +178,116 @@ final class TemplateStudioTest extends TestCase
         self::assertFalse($bad['ok']);
     }
 
+    public function testМакетСобираетсяСНуляИзБлокаПалитры(): void
+    {
+        $created = templateStudioCreate([
+            'title' => 'Макет с нуля',
+            'slug' => 'maket-s-nulya',
+            'layout' => 'default',
+            'kind' => 'prose',
+        ]);
+        self::assertTrue($created['ok'], $created['error']);
+
+        $found = templateStudioFind($created['id']);
+        self::assertNotNull($found);
+        self::assertCount(1, $found['sections']);
+        self::assertSame('prose', $found['sections'][0]['kind']);
+        self::assertSame('Текстовый блок', $found['sections'][0]['title']);
+        self::assertArrayNotHasKey('anchor', $found['sections'][0]);
+        self::assertSame('standard', $found['sections'][0]['width']);
+
+        $target = $this->page('studio-scratch-target');
+        $applied = templateStudioApply($created['id'], (string) $target['id']);
+        self::assertTrue($applied['ok'], $applied['error']);
+        self::assertCount(1, pageSections((string) $target['id']));
+    }
+
+    public function testНеизвестныйВидПалитрыОтклоняется(): void
+    {
+        $created = templateStudioCreate([
+            'title' => 'Чужой макет',
+            'slug' => 'chuzhoj-maket',
+            'layout' => 'default',
+            'kind' => 'net-takogo-vida',
+        ]);
+
+        self::assertFalse($created['ok']);
+        self::assertSame([], templateStudioAll());
+    }
+
+    public function testБлокДобавляетсяВКонецИВУказаннуюПозицию(): void
+    {
+        $created = templateStudioCreate([
+            'title' => 'Макет с добавлением',
+            'slug' => 'maket-s-dobavleniem',
+            'layout' => 'default',
+            'kind' => 'hero',
+        ]);
+        self::assertTrue($created['ok'], $created['error']);
+        $id = $created['id'];
+
+        self::assertTrue(templateStudioAddSection($id, 'faq')['ok']);
+        self::assertSame(['hero', 'faq'], $this->kinds($id));
+
+        $inserted = templateStudioAddSection($id, 'prose', 1);
+        self::assertTrue($inserted['ok'], $inserted['error']);
+        self::assertSame('studio_section_added', $inserted['notice']);
+        self::assertSame(['hero', 'prose', 'faq'], $this->kinds($id));
+
+        self::assertFalse(templateStudioAddSection($id, 'net-takogo-vida')['ok']);
+        self::assertFalse(templateStudioAddSection($id, 'prose', 9)['ok']);
+    }
+
+    public function testБлокУбираетсяИзМакетаИПоследнийОстаётся(): void
+    {
+        $created = templateStudioCreate([
+            'title' => 'Макет с удалением',
+            'slug' => 'maket-s-udaleniem',
+            'layout' => 'default',
+            'kind' => 'hero',
+        ]);
+        self::assertTrue($created['ok'], $created['error']);
+        $id = $created['id'];
+        self::assertTrue(templateStudioAddSection($id, 'faq')['ok']);
+
+        $removed = templateStudioRemoveSection($id, 0);
+        self::assertTrue($removed['ok'], $removed['error']);
+        self::assertSame('studio_section_removed', $removed['notice']);
+        self::assertSame(['faq'], $this->kinds($id));
+
+        self::assertFalse(templateStudioRemoveSection($id, 0)['ok']);
+        self::assertFalse(templateStudioRemoveSection($id, 5)['ok']);
+        self::assertSame(['faq'], $this->kinds($id));
+    }
+
+    public function testПалитраНеПревышаетПределБлоков(): void
+    {
+        $created = templateStudioCreate([
+            'title' => 'Полный макет',
+            'slug' => 'polnyj-maket',
+            'layout' => 'default',
+            'kind' => 'prose',
+        ]);
+        self::assertTrue($created['ok'], $created['error']);
+
+        for ($index = 1; $index < PAGES_SECTIONS_LIMIT; $index++) {
+            $added = templateStudioAddSection($created['id'], 'prose');
+            self::assertTrue($added['ok'], $added['error']);
+        }
+
+        self::assertCount(PAGES_SECTIONS_LIMIT, templateStudioFind($created['id'])['sections']);
+        self::assertFalse(templateStudioAddSection($created['id'], 'prose')['ok']);
+    }
+
+    /** @return list<string> */
+    private function kinds(string $id): array
+    {
+        $found = templateStudioFind($id);
+        self::assertNotNull($found);
+
+        return array_map(static fn (array $row): string => (string) $row['kind'], $found['sections']);
+    }
+
     /** @return array<string, mixed> */
     private function page(string $slug): array
     {

@@ -45,4 +45,23 @@ final class StudioCatalogTest extends TestCase
         self::assertSame([], $values['settings']);
         self::assertSame('standard', $values['width']);
     }
+
+    public function testЗаготовкаИзПалитрыНеНесётЯкорьИДаётПодписьВида(): void
+    {
+        $prose = templateStudioBlankSection('prose');
+
+        self::assertSame('prose', $prose['kind']);
+        self::assertSame('Текстовый блок', $prose['title']);
+        self::assertArrayNotHasKey('anchor', $prose);
+        self::assertSame('standard', $prose['width']);
+        self::assertSame([], $prose['items']);
+
+        self::assertSame('Текстовый блок', templateStudioKindName('prose'));
+        self::assertSame('neizvestnyj', templateStudioKindName('neizvestnyj'), 'чужой вид остаётся собой');
+
+        // У видов с вёрсткой заготовка берёт первый вариант селекта: он же значение по умолчанию.
+        $files = templateStudioBlankSection('files');
+        self::assertSame('', $files['layout']);
+        self::assertSame('', PAGES_KIND_LAYOUTS['files'][0]['value']);
+    }
 }

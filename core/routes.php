@@ -1786,11 +1786,37 @@ function coreAdminTemplatesAction(array $params = []): void
 
     $op = postString('op');
 
-    // Template Studio: свои шаблоны собираются из блоков существующей страницы. Создание и
-    // удаление меняют каталог разделов — только администратор; применение — право конструктора.
-    if ($op === 'studio-save' || $op === 'studio-delete') {
+    // Template Studio: свои шаблоны собираются из блоков страницы или с нуля из палитры.
+    // Создание и удаление меняют каталог разделов — только администратор; применение — право конструктора.
+    if ($op === 'studio-create' || $op === 'studio-save' || $op === 'studio-delete') {
         if (!roleGrantsManage(currentUser())) {
             finishAppAction(['ok' => false, 'error' => 'Управлять шаблонами Studio может только администратор.'], '/admin/templates', '');
+
+            return;
+        }
+
+        // Новый макет начинается с одного блока из палитры; остальные добавляются в карточке.
+        if ($op === 'studio-create') {
+            $created = templateStudioCreate([
+                'title' => postString('studio_title'),
+                'slug' => postString('studio_slug'),
+                'description' => postString('studio_description'),
+                'layout' => postString('studio_layout'),
+                'kind' => postString('studio_kind'),
+            ]);
+
+            if (($created['ok'] ?? false) === true) {
+                auditLog('studio.create', 'template', (string) $created['id'], [], 'Собран макет Studio с нуля');
+                finishAppAction(
+                    ['ok' => true, 'error' => ''],
+                    templatesStudioBack(postString('back'), '/admin/templates'),
+                    'studio_created'
+                );
+
+                return;
+            }
+
+            finishAppAction($created, '/admin/templates', '');
 
             return;
         }
@@ -1849,6 +1875,43 @@ function coreAdminTemplatesAction(array $params = []): void
         }
 
         finishAppAction($moved, '/admin/templates', '');
+
+        return;
+    }
+
+    // Палитра добавляет блок в макет, кнопка в карточке убирает его. Право то же, что у порядка:
+    // меняется содержимое шаблона, а не только его положение на странице.
+    if ($op === 'studio-add' || $op === 'studio-remove') {
+        if (!roleGrantsManage(currentUser())) {
+            finishAppAction(['ok' => false, 'error' => 'Управлять шаблонами Studio может только администратор.'], '/admin/templates', '');
+
+            return;
+        }
+
+        $studioId = postString('studio_id');
+        if ($op === 'studio-add') {
+            $added = templateStudioAddSection($studioId, postString('kind'), postInt('at'));
+            if (($added['ok'] ?? false) === true) {
+                auditLog('studio.section_added', 'template', $studioId, [], 'Добавлен блок в макет Studio');
+                finishAppAction($added, '/admin/templates', 'studio_section_added');
+
+                return;
+            }
+
+            finishAppAction($added, '/admin/templates', '');
+
+            return;
+        }
+
+        $removed = templateStudioRemoveSection($studioId, postInt('index') ?? -1);
+        if (($removed['ok'] ?? false) === true) {
+            auditLog('studio.section_removed', 'template', $studioId, [], 'Убран блок из макета Studio');
+            finishAppAction($removed, '/admin/templates', 'studio_section_removed');
+
+            return;
+        }
+
+        finishAppAction($removed, '/admin/templates', '');
 
         return;
     }

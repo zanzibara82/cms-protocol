@@ -114,6 +114,24 @@ foreach (PAGE_LAYOUTS as $layout) {
     $studioLayoutOptions .= '<option value="' . e($layout) . '">' . e(PAGE_LAYOUT_NAMES[$layout]) . '</option>';
 }
 
+// Палитра блоков для сборки макета мышью. Те же виды лежат в селектах формы:
+// перетаскивание — быстрый путь, форма под карточкой — запасной способ без JavaScript.
+$studioKindOptions = '';
+$studioPalette = '';
+foreach (pagesKindOptions() as $option) {
+    $kind = (string) $option['kind'];
+    $name = (string) $option['name'];
+    $studioKindOptions .= '<option value="' . e($kind) . '">' . e($name) . '</option>';
+    $studioPalette .= '<button class="inline-flex min-h-[44px] cursor-grab items-center rounded-lg border border-ink/20 bg-white px-3 py-1.5 text-sm hover:bg-ink/5"'
+        . ' type="button" draggable="true" data-studio-kind="' . e($kind) . '"'
+        . ' aria-label="Перетащить блок «' . e($name) . '» в макет">⋮ ' . e($name) . '</button>';
+}
+$studioPaletteBlock = '<div class="rounded-lg border border-accent/30 bg-accent/10 p-3">'
+    . '<h3 class="text-sm font-semibold">Палитра блоков</h3>'
+    . '<p class="mt-1 text-sm text-ink/70">Перетащите блок на карточку макета — он встанет перед тем блоком, '
+    . 'на который вы его бросили. Без перетаскивания пользуйтесь формой «Добавить блок» под карточкой.</p>'
+    . '<div class="mt-2 flex flex-wrap gap-2">' . $studioPalette . '</div></div>';
+
 // Перенос шаблона файлом: выгрузка отдаёт JSON, ввоз создаёт новый шаблон. Форма ввоза —
 // multipart, потому что файл читает сервер; кнопка выгрузки обычная форма без файла.
 $studioExportForms = '';
@@ -160,6 +178,26 @@ if ($studioPageOptions !== '') {
         . '</form>';
 }
 
+// Сборка с нуля: не требует страницы-источника. Первый блок задаёт палитра, остальные
+// добавляются в карточке — получившийся набор применяется тем же обработчиком studio-apply.
+$studioCreateForm = '<form class="space-y-3 rounded-lg border border-ink/10 p-3" method="post" action="/admin/templates">' . csrfField()
+    . '<input type="hidden" name="op" value="studio-create">'
+    . '<h3 class="text-base font-semibold">Собрать макет с нуля</h3>'
+    . '<p class="text-sm text-ink/70">Начните с одного блока из палитры, затем добавляйте остальные прямо в карточке макета.</p>'
+    . '<label class="block text-sm"><span class="block font-medium">Первый блок</span>'
+    . '<select class="min-h-[44px] ' . e($input) . '" name="studio_kind" required>' . $studioKindOptions . '</select></label>'
+    . '<label class="block text-sm"><span class="block font-medium">Название</span>'
+    . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="studio_title" required maxlength="190"></label>'
+    . '<label class="block text-sm"><span class="block font-medium">Адрес макета</span>'
+    . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="studio_slug" maxlength="80">'
+    . '<span class="mt-1.5 block text-ink/60">Пусто — собрать из названия.</span></label>'
+    . '<label class="block text-sm"><span class="block font-medium">Описание</span>'
+    . '<textarea class="min-h-[44px] ' . e($input) . '" name="studio_description" rows="2" maxlength="500"></textarea></label>'
+    . '<label class="block text-sm"><span class="block font-medium">Макет страницы</span>'
+    . '<select class="min-h-[44px] ' . e($input) . '" name="studio_layout">' . $studioLayoutOptions . '</select></label>'
+    . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 text-sm font-medium text-cream hover:opacity-90" type="submit">Собрать макет</button>'
+    . '</form>';
+
 $studioApplyForm = '';
 if ($studioPageOptions !== '' && $studioTemplateOptions !== '') {
     $studioApplyForm = '<form class="space-y-3 rounded-lg border border-ink/10 p-3" method="post" action="/admin/templates">' . csrfField()
@@ -187,6 +225,25 @@ $studioMoveForm = static function (string $id, int $from, int $to, string $label
         . '</form>';
 };
 
+// Добавление и удаление блоков доступны без JavaScript: перетаскивание шлёт те же операции.
+$studioAddForm = static function (string $id) use ($input, $studioKindOptions): string {
+    return '<form class="mt-3 flex flex-wrap items-end gap-2" method="post" action="/admin/templates">' . csrfField()
+        . '<input type="hidden" name="op" value="studio-add">'
+        . '<input type="hidden" name="studio_id" value="' . e($id) . '">'
+        . '<label class="block text-sm"><span class="block font-medium">Добавить блок</span>'
+        . '<select class="min-h-[44px] ' . e($input) . '" name="kind">' . $studioKindOptions . '</select></label>'
+        . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 text-sm font-medium text-cream hover:opacity-90" type="submit">Добавить блок</button>'
+        . '</form>';
+};
+$studioRemoveForm = static function (string $id, int $index): string {
+    return '<form class="inline" method="post" action="/admin/templates">' . csrfField()
+        . '<input type="hidden" name="op" value="studio-remove">'
+        . '<input type="hidden" name="studio_id" value="' . e($id) . '">'
+        . '<input type="hidden" name="index" value="' . e((string) $index) . '">'
+        . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-bad/30 px-2 text-xs text-bad hover:bg-bad/10" type="submit">Убрать</button>'
+        . '</form>';
+};
+
 $studioCards = '';
 foreach ($studioTemplates as $studio) {
     $stored = templateStudioFind($studio['id']);
@@ -205,6 +262,7 @@ foreach ($studioTemplates as $studio) {
             . '<span class="flex flex-wrap items-center gap-2"><span class="text-xs text-ink/50">' . e(PAGE_WIDTH_NAMES[$width] ?? $width) . '</span>'
             . ($index > 0 ? $studioMoveForm($studio['id'], (int) $index, (int) $index - 1, 'Выше') : '')
             . ($index < count($sections) - 1 ? $studioMoveForm($studio['id'], (int) $index, (int) $index + 1, 'Ниже') : '')
+            . (count($sections) > 1 ? $studioRemoveForm($studio['id'], (int) $index) : '')
             . '</span></li>';
     }
 
@@ -214,14 +272,17 @@ foreach ($studioTemplates as $studio) {
         . e(PAGE_LAYOUT_NAMES[pageLayoutPlan($studio['layout'])['layout']] ?? $studio['layout'])
         . ' · блоков: ' . e((string) $studio['sections']) . '</p>'
         . ($studio['description'] !== '' ? '<p class="mt-1 text-sm text-ink/70">' . e($studio['description']) . '</p>' : '')
-        . '<ul class="mt-3">' . $structure . '</ul></article>';
+        . '<ul class="mt-3" data-studio-target="' . e($studio['id']) . '">' . $structure . '</ul>'
+        . $studioAddForm($studio['id']) . '</article>';
 }
 
 $studioSection = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<h2 class="text-base font-semibold">Template Studio</h2>'
-    . '<p class="mt-1 text-sm text-ink/70">Соберите свой шаблон из блоков готовой страницы, затем применяйте его к другим страницам. Карточка показывает структуру: вид блока и ширину.</p>'
+    . '<p class="mt-1 text-sm text-ink/70">Соберите макет с нуля из палитры блоков или сохраните готовую страницу как шаблон. '
+    . 'Карточка показывает структуру: вид блока и ширину; блоки можно перетаскивать, добавлять и убирать.</p>'
+    . '<div class="mt-3">' . $studioPaletteBlock . '</div>'
     . '<div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">' . $studioCards . '</div>'
-    . '<div class="mt-3 grid gap-3 lg:grid-cols-2">' . $studioSaveForm . $studioApplyForm . '</div>'
+    . '<div class="mt-3 grid gap-3 lg:grid-cols-3">' . $studioCreateForm . $studioSaveForm . $studioApplyForm . '</div>'
     . '<div class="mt-3 grid gap-3 lg:grid-cols-2">' . $studioImportForm . '</div>'
     . ($studioExportForms !== '' ? '<div class="mt-3 flex flex-wrap gap-2">' . $studioExportForms . '</div>' : '')
     . ($studioDeleteForms !== '' ? '<div class="mt-3 flex flex-wrap gap-2">' . $studioDeleteForms . '</div>' : '')
