@@ -38,6 +38,8 @@ require_once __DIR__ . '/router.php';
 require_once __DIR__ . '/auth.php';
 // routes.php идёт после auth.php, request.php и router.php: его обработчики регистрируются через addRoute().
 require_once __DIR__ . '/routes.php';
+// Экран общих ключей API: обработчики отделены от реестра маршрутов, как у редакции.
+require_once __DIR__ . '/api-keys-routes.php';
 // Реестр приложений подключается после маршрутизатора: его функции нужны dispatch()-гейту и админке.
 require_once __DIR__ . '/apps.php';
 // Слой меню строит публичные шапку/подвал и экран /admin/menu. Пункты создаёт только
@@ -70,6 +72,9 @@ require_once __DIR__ . '/content-types.php';
 require_once __DIR__ . '/content-public.php';
 // Машинное API чтения: те же опубликованные данные в JSON, без сессии и cookie.
 require_once __DIR__ . '/api-v1.php';
+// Запись через API: регистрирует CSRF-фильтр с проверкой Bearer-ключа до чтения запроса.
+require_once __DIR__ . '/api-v1-write.php';
+apiV1WriteBoot();
 // Живая подборка популярных записей: вклад конструктора через page_meta-похожий фильтр блоков.
 require_once __DIR__ . '/popular-entries.php';
 addFilter('pages_block_kinds', 'popularEntriesBlockKinds');
@@ -90,6 +95,8 @@ require_once __DIR__ . '/leads.php';
 require_once __DIR__ . '/lead-mail.php';
 // Настройки сайта читают установщик и экраны админки, поэтому подключаются до них.
 require_once __DIR__ . '/options.php';
+// Общие ключи машинного API: нужны и админке ключей, и обработчикам записи api-v1.
+require_once __DIR__ . '/api-keys.php';
 // Безопасность: настройки бана и чтение журнала; проверка входа вызывает securityIsBanned().
 require_once __DIR__ . '/security.php';
 // Локализация читает список языков из опций; тема печатает язык и переключатель на своей стороне.

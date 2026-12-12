@@ -140,6 +140,7 @@ const ADMIN_PAGES = [
   { name: 'меню', href: '/admin/menu' },
   { name: 'настройки', href: '/admin/settings' },
   { name: 'безопасность', href: '/admin/security' },
+  { name: 'ключи API', href: '/admin/api-keys' },
   { name: 'темы', href: '/admin/themes' },
   { name: 'оформление', href: '/admin/design' },
   { name: 'шаблоны', href: '/admin/templates' },

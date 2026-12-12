@@ -958,9 +958,10 @@ function pagesSettingsOf(mixed $raw): array
  * проверкой и записью.
  *
  * @param array<string, mixed> $values поля формы: title, slug, description, status, noindex
+ * @param array<string, mixed> $meta атрибуция изменения: machine API приходит с source = api
  * @return array{ok: bool, error: string, id: string, slug: string, notice: string}
  */
-function createPage(array $values, ?DateTimeImmutable $now = null): array
+function createPage(array $values, ?DateTimeImmutable $now = null, array $meta = []): array
 {
     $slug = trim((string) ($values['slug'] ?? ''));
 
@@ -989,7 +990,7 @@ function createPage(array $values, ?DateTimeImmutable $now = null): array
     $moment = utcStamp($now ?? nowUtc());
 
     try {
-        tx(static function () use ($id, $slug, $values, $moment, $now): void {
+        tx(static function () use ($id, $slug, $values, $moment, $now, $meta): void {
             insert('page', [
                 'id' => $id,
                 'slug' => $slug,
@@ -1004,7 +1005,7 @@ function createPage(array $values, ?DateTimeImmutable $now = null): array
                 'updated_at' => $moment,
             ]);
 
-            contentRevisionCommit('page', $id, ['operation' => 'initial', 'source' => 'editor'], $now);
+            contentRevisionCommit('page', $id, contentRevisionMeta($meta + ['operation' => 'initial', 'source' => 'editor']), $now);
         });
     } catch (Throwable $error) {
         return [

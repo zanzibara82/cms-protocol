@@ -32,6 +32,8 @@ function registerCoreRoutes(): void
     addRoute('POST', '/admin/settings', 'coreAdminSettingsAction', ['private' => true, 'permission' => 'login']);
     // Безопасность: настройки блокировки, список забаненных адресов и журнал — только администратору.
     addRoute('GET', '/admin/security', 'coreAdminSecurity', ['private' => true, 'permission' => 'manage']);
+    addRoute('GET', '/admin/api-keys', 'coreAdminApiKeys', ['private' => true, 'permission' => 'manage']);
+    addRoute('POST', '/admin/api-keys', 'coreAdminApiKeysAction', ['private' => true, 'permission' => 'manage']);
     addRoute('POST', '/admin/security', 'coreAdminSecurityAction', ['private' => true, 'permission' => 'manage']);
     // Общий сброс кеша: кнопки есть в настройках и в разделах тем.
     addRoute('POST', '/admin/cache/clear', 'coreCacheClear', ['private' => true, 'permission' => 'manage']);
@@ -73,6 +75,11 @@ function registerCoreRoutes(): void
     addRoute('GET', '/api/v1/types', 'coreApiTypes', ['sessionless' => true]);
     addRoute('GET', '/api/v1/types/{slug}', 'coreApiType', ['sessionless' => true]);
     addRoute('GET', '/api/v1/types/{slug}/{entry}', 'coreApiEntry', ['sessionless' => true]);
+    // Машинная запись по отзываемому ключу. Сессии нет — CSRF проверяется режимом 'public'
+    // через фильтр, который сверяет Bearer-ключ и отвечает JSON-401 без открытия сессии.
+    addRoute('POST', '/api/v1/pages', 'coreApiPageCreate', ['sessionless' => true]);
+    addRoute('POST', '/api/v1/pages/{slug}', 'coreApiPageUpdate', ['sessionless' => true]);
+    addRoute('POST', '/api/v1/pages/{slug}/sections', 'coreApiSectionCreate', ['sessionless' => true]);
     // Предпросмотр черновика по одноразовой ссылке и сброс пароля редактора.
     addRoute('GET', '/preview/{token}', 'corePreviewPage');
     addRoute('GET', '/forgot-password', 'coreForgotPasswordPage');
