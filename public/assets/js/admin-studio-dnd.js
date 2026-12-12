@@ -82,6 +82,16 @@
     });
 
     blocks.forEach(function (block) {
+        // Строка целиком draggable: перетаскивание за подпись должно работать так же, как за ручку.
+        block.addEventListener('dragstart', function (event) {
+            if (paletteKind !== null || !event.dataTransfer) {
+                return;
+            }
+            dragging = Number(block.getAttribute('data-studio-from'));
+            event.dataTransfer.setData('text/plain', block.getAttribute('data-studio-block') || '');
+            event.dataTransfer.effectAllowed = 'move';
+        });
+
         block.addEventListener('dragover', function (event) {
             event.preventDefault();
             event.stopPropagation();
