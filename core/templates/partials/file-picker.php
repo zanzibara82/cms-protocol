@@ -29,6 +29,7 @@ declare(strict_types=1);
  * @var string $accept какие файлы принимать (по умолчанию картинки)
  * @var bool $required нативная проверка браузера: без файла форма не уходит
  * @var bool $multiple выбирать несколько файлов сразу (галерея объявления)
+ * @var string $layout 'side' — превью слева, поле справа; по умолчанию превью под полем
  */
 $name = (string) ($name ?? 'image');
 $fileKey = (string) ($fileKey ?? 'image_file');
@@ -47,6 +48,7 @@ $maxLength = (int) ($maxLength ?? 0);
 $accept = (string) ($accept ?? 'image/jpeg,image/png,image/webp');
 $required = (bool) ($required ?? false);
 $multiple = (bool) ($multiple ?? false);
+$layout = (string) ($layout ?? '');
 $max = $maxLength > 0 ? ' maxlength="' . e((string) $maxLength) . '"' : '';
 $fieldId = 'file-' . ($name !== '' ? $name : $fileKey) . '-' . $fileKey;
 
@@ -110,13 +112,17 @@ $caption = $name === ''
 // mt-1.5 — 6 px, и строка картинки отставала от соседних полей на 3 px. В строке карточек поля
 // стоят рядом, и такая разница видна как разъехавшиеся подписи.
 // Подпись и контрол идут первыми, чтобы поля соседних колонок начинались на одной высоте;
-// превью уходит под контрол и не сдвигает соседние поля.
-$content = '<div>' . $caption
+// превью уходит под контрол и не сдвигает соседние поля (в режиме 'side' — стоит слева от него).
+$main = $caption
     . '<input class="sr-only" id="' . e($fieldId) . '" type="file" name="' . e($fileKey) . '"'
     . ' accept="' . e($accept) . '"' . ($multiple ? ' multiple' : '') . ($required ? ' required' : '') . '>'
     . ($name === '' ? $placeholderRow : $textRow)
-    . ($hint !== '' ? '<span class="mt-1.5 block text-ink/60">' . $hint . '</span>' : '')
-    . $preview
-    . '</div>';
+    . ($hint !== '' ? '<span class="mt-1.5 block text-ink/60">' . $hint . '</span>' : '');
+
+// В настройках картинка стоит слева, а поле — справа от неё: так строка не расползается на
+// всю ширину формы и повторяет карточку блока конструктора. В остальных формах превью под полем.
+$content = $layout === 'side'
+    ? '<div class="flex items-start gap-3">' . $preview . '<div class="min-w-0 flex-1">' . $main . '</div></div>'
+    : '<div>' . $main . $preview . '</div>';
 ?>
 <?= $content /* @safe html */ ?>

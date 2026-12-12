@@ -95,7 +95,14 @@ final class Release21HttpTest extends TestCase
         $this->enter();
 
         self::assertSame(200, Kernel::get('/admin/audit')['status']);
-        self::assertSame(200, Kernel::get('/admin/consents')['status']);
+        $consents = Kernel::get('/admin/consents');
+        self::assertSame(200, $consents['status']);
+        self::assertStringContainsString('aria-label="Вкладки заявок"', $consents['body']);
+        self::assertStringContainsString('href="/admin/leads"', $consents['body']);
+        self::assertStringContainsString('aria-current="page"', $consents['body']);
+        $leads = Kernel::get('/admin/leads');
+        self::assertStringContainsString('aria-label="Вкладки заявок"', $leads['body']);
+        self::assertStringContainsString('href="/admin/consents"', $leads['body']);
         self::assertSame(200, Kernel::get('/admin/trash')['status']);
         self::assertSame(200, Kernel::get('/admin/media')['status']);
         // Кириллица в адресе обязана быть закодирована: curl не кодирует её сам, и сервер
@@ -221,6 +228,9 @@ final class Release21HttpTest extends TestCase
         self::assertSame(200, $screen['status']);
         self::assertStringContainsString('page.create', $screen['body']);
         self::assertStringContainsString('Создана страница', $screen['body']);
+        self::assertStringContainsString('data-log-window', $screen['body'], 'журнал в окне с вертикальной прокруткой');
+        self::assertStringContainsString('max-h-[32rem] overflow-auto', $screen['body']);
+        self::assertStringContainsString('последние ' . AUDIT_PAGE_SIZE . ' действий', $screen['body']);
     }
 
     // --- Журнал согласий ---------------------------------------------------------------------

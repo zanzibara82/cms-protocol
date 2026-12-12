@@ -91,4 +91,6 @@ $logTable = '<section class="min-w-0 rounded-lg border border-ink/10 bg-white p-
 
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);
 
-/* @safe html */ echo adminShell('Безопасность', $alert . '<div class="space-y-4">' . $settingsForm . $banTable . $logTable . '</div>', $notice);
+$tabs = partial('admin/settings-tabs', ['active' => 'security']);
+
+/* @safe html */ echo adminShell('Безопасность', $alert . $tabs . '<div class="space-y-4">' . $settingsForm . $banTable . $logTable . '</div>', $notice);

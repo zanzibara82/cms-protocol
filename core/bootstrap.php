@@ -85,6 +85,8 @@ require_once __DIR__ . '/editorial-routes.php';
 require_once __DIR__ . '/media.php';
 require_once __DIR__ . '/preview.php';
 require_once __DIR__ . '/password-reset.php';
+// Публичная регистрация: читает настройку из options и хеш пароля из auth.php.
+require_once __DIR__ . '/registration.php';
 require_once __DIR__ . '/search.php';
 require_once __DIR__ . '/feeds.php';
 // Правила переноса данных портала из PostgreSQL: чистые функции без базы, потребитель — оболочка

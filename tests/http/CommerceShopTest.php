@@ -107,6 +107,18 @@ final class CommerceShopTest extends TestCase
         self::assertStringContainsString('/login', (string) ($page['headers']['location'] ?? ''));
     }
 
+    public function testАдминкаМагазинаНаВсюШиринуБезСайтовойОбвязки(): void
+    {
+        $this->ensureEditor();
+        $this->login();
+        $screen = Kernel::get('/commerce/admin');
+
+        self::assertSame(200, $screen['status']);
+        self::assertStringContainsString('<main id="main" class="w-full">', $screen['body']);
+        self::assertStringNotContainsString('max-w-5xl', $screen['body'], 'каркас приложения не ограничивает ширину');
+        self::assertStringContainsString('aria-label="Разделы админки"', $screen['body'], 'меню админки на месте');
+    }
+
     public function testПотокПокупкиСписываетОстатокИДержитПодтверждение(): void
     {
         // Карточка товара: токен формы живёт на странице

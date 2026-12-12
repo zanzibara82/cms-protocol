@@ -107,7 +107,10 @@ final class PagesAdminTest extends TestCase
 
         self::assertSame(200, $list['status']);
         self::assertStringContainsString('О нас', $list['body'], 'созданная страница в списке');
-        self::assertStringContainsString('href="/admin/pages/home"', $list['body'], 'блоки главной редактируются отдельным экраном');
+        self::assertStringContainsString('href="/admin/pages/home"', $list['body'], 'главная — первая строка списка и ведёт в свой редактор');
+        self::assertStringNotContainsString('Блоки главной', $list['body'], 'отдельной секции над списком больше нет');
+        self::assertStringNotContainsString('Отметить страницу «Главная страница»', $list['body'], 'главную нельзя отметить для массовых действий');
+        self::assertSame(PAGES_HOME_ID, pagesAdminList()[0]['id'] ?? null, 'главная стоит первой');
         self::assertStringContainsString('href="/admin/pages/' . (string) $page['id'] . '"', $list['body'], 'страница ведёт в свой редактор');
         self::assertStringContainsString('href="/o-nas" target="_blank" rel="noopener noreferrer"', $list['body'], 'иконка открывает публичную страницу');
         self::assertStringContainsString('aria-label="Открыть страницу «О нас»"', $list['body'], 'у иконки просмотра есть подпись для чтения с экрана');

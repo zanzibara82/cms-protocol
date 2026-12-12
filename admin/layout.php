@@ -6,7 +6,7 @@ declare(strict_types=1);
 // theme/ и core/templates, а каталога admin/ в этой цепочке нет. Экраны админки лежат в
 // core/templates/admin/ и вызывают adminShell(), поэтому вкладки и уведомление собраны в одном месте.
 const ADMIN_CORE_TABS = [
-    ['href' => '/admin', 'label' => 'Сводка'],
+    // Сводка и безопасность — вкладки раздела «Настройки», а не отдельные пункты списка.
     ['href' => '/admin/pages', 'label' => 'Страницы'],
     ['href' => '/admin/editorial', 'label' => 'Редакция'],
     ['href' => '/admin/content', 'label' => 'Контент'],
@@ -17,11 +17,10 @@ const ADMIN_CORE_TABS = [
     ['href' => '/admin/apps', 'label' => 'Приложения'],
     ['href' => '/admin/leads', 'label' => 'Заявки'],
     ['href' => '/admin/menu', 'label' => 'Меню'],
-    ['href' => '/admin/consents', 'label' => 'Согласия'],
     ['href' => '/admin/audit', 'label' => 'Журнал'],
     ['href' => '/admin/settings', 'label' => 'Настройки'],
-    ['href' => '/admin/security', 'label' => 'Безопасность'],
     ['href' => '/admin/api-keys', 'label' => 'API-ключи'],
+    ['href' => '/admin/users', 'label' => 'Пользователи'],
     // Дизайн → Темы и Оформление: реестр тем и палитра активной темы. Вкладки стоят рядом,
     // потому что это один раздел оформления, и человек ищет их вместе.
     ['href' => '/admin/themes', 'label' => 'Темы'],
@@ -110,7 +109,9 @@ function adminImagePreview(string $src, string $alt = ''): string
 
     $alt = trim($alt);
 
-    return '<div class="mb-2 overflow-hidden rounded-lg border border-ink/10 bg-cream p-2" data-admin-image-preview>'
+    // Обёртка сжимается по картинке: в широкой форме превью не растягивается во всю строку,
+    // а остаётся слева под полем — как в карточке блока конструктора.
+    return '<div class="mb-2 inline-flex max-w-full overflow-hidden rounded-lg border border-ink/10 bg-cream p-2" data-admin-image-preview>'
         . '<img class="max-h-40 w-auto max-w-full rounded object-contain" src="' . e($src) . '"'
         . ' alt="' . e($alt !== '' ? $alt : 'Текущая картинка') . '" loading="lazy">'
         . '</div>';

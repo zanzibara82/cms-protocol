@@ -85,4 +85,6 @@ if ($pages > 1) {
 
 $header = '<p class="text-sm text-ink/70">Каждая запись фиксирует контакт, источник формы, версию текста согласия, адрес и браузер. Строки живут отдельно от заявок: удаление заявки не стирает доказательство согласия.</p>';
 
-/* @safe html */ echo adminShell('Согласия на обработку данных', $header . $search . $table . $pager, null);
+$tabs = partial('admin/leads-tabs', ['active' => 'consents']);
+
+/* @safe html */ echo adminShell('Согласия на обработку данных', $tabs . $header . $search . $table . $pager, null);

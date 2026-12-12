@@ -64,8 +64,8 @@ $table = $rows === []
             ? 'Ни одна запись не подходит под запрос «' . e($query) . '».'
             : 'Журнал пока пуст: действия появятся здесь после первых правок.')
         . '</p>'
-    : '<div class="overflow-x-auto rounded-lg border border-ink/10 bg-white">'
-        . '<table class="w-full min-w-[56rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/60">'
+    : '<div class="max-h-[32rem] overflow-auto rounded-lg border border-ink/10 bg-white" data-log-window>'
+        . '<table class="w-full min-w-[56rem] text-sm"><thead class="sticky top-0 bg-white"><tr class="border-b border-ink/10 text-left text-ink/60">'
         . '<th class="py-2 pr-3 pl-4 font-medium">Когда</th><th class="py-2 pr-3 font-medium">Кто</th>'
         . '<th class="py-2 pr-3 font-medium">Действие</th><th class="py-2 pr-3 font-medium">Что произошло</th>'
         . '<th class="py-2 pr-4 font-medium">IP</th></tr></thead><tbody>' . $rowsHtml . '</tbody></table></div>';
@@ -89,6 +89,8 @@ if ($pages > 1) {
     $pager .= '</div></div>';
 }
 
-$header = '<p class="text-sm text-ink/70">Журнал хранит вход и выход, правки страниц и секций, действия с приложениями, меню, настройками и заявками. Записи не редактируются.</p>';
+$header = '<p class="text-sm text-ink/70">Журнал хранит вход и выход, правки страниц и секций, действия с приложениями, меню, настройками и заявками. Записи не редактируются.</p>'
+    . '<p class="mt-1 text-sm text-ink/60">Окно показывает последние ' . e((string) AUDIT_PAGE_SIZE)
+    . ' действий — прокрутите его вниз, чтобы увидеть более ранние строки этой страницы.</p>';
 
 /* @safe html */ echo adminShell('Журнал действий', $header . $search . $table . $pager, null);

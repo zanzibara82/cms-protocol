@@ -37,6 +37,8 @@ final class BreadcrumbsTest extends TestCase
         'home.php',
         'layout.php',
         'login.php',
+        // Регистрация — тот же служебный вход без иерархии страниц, что и форма входа.
+        'register.php',
     ];
 
     public function testОбщийPartialКрошекЗадаётВыравниваниеИДоступность(): void

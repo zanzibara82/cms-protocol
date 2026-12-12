@@ -51,4 +51,6 @@ $content = '<dl class="grid gap-3 sm:grid-cols-3">' . $cards . '</dl>'
     . '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<h2 class="font-semibold">Установленные разделы</h2><ul class="mt-2">' . $rows . '</ul></section>';
 
-/* @safe html */ echo adminShell('Сводка', $content, $notice);
+$tabs = partial('admin/settings-tabs', ['active' => 'summary']);
+
+/* @safe html */ echo adminShell('Сводка', $tabs . $content, $notice);

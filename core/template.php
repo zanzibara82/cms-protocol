@@ -260,8 +260,9 @@ function renderPage(string $template, array $data = [], array $page = []): void
     // страницы отказа (`403`, `404`, `error`). Своего бокового меню у них нет — сняв обвязку по
     // одному адресу, мы оставили бы человека на голом тексте без единой ссылки. Правило простое:
     // обвязку теряет экран, который сам рисует меню, то есть шаблон каталога `admin/`.
-    if ($chrome && str_starts_with(requestPath(), '/admin')
-        && str_starts_with($template, 'admin/')
+    // Правило смотрит на шаблон, а не только на адрес: админки приложений живут по адресам
+    // /commerce/admin, /news/admin и т. п., но рисуют то же боковое меню adminShell().
+    if ($chrome && (str_starts_with($template, 'admin/') || str_contains($template, '/admin/'))
         && function_exists('currentUser') && currentUser() !== null) {
         $chrome = false;
     }
@@ -329,7 +330,7 @@ function renderPage(string $template, array $data = [], array $page = []): void
     $layout = (string) ($page['layout'] ?? PAGE_LAYOUT_DEFAULT);
 
     // Админка занимает всю ширину: макеты сайта с max-w-* остаются публичным страницам.
-    if (!$chrome && str_starts_with(requestPath(), '/admin')) {
+    if (!$chrome && (str_starts_with(requestPath(), '/admin') || str_contains($template, '/admin/'))) {
         $layout = 'blank';
     }
 

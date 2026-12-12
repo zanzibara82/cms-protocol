@@ -7,6 +7,8 @@ function registerCoreRoutes(): void
 {
     addRoute('GET', '/', 'coreHome');
     addRoute('GET', '/login', 'coreLoginPage');
+    addRoute('GET', '/register', 'coreRegisterPage');
+    addRoute('POST', '/register', 'coreRegisterSubmit');
     addRoute('POST', '/login', 'coreLoginSubmit');
     addRoute('POST', '/logout', 'coreLogout');
     addRoute('GET', '/admin', 'coreAdminSummary', ['private' => true, 'permission' => 'login']);
@@ -35,6 +37,8 @@ function registerCoreRoutes(): void
     addRoute('GET', '/admin/api-keys', 'coreAdminApiKeys', ['private' => true, 'permission' => 'manage']);
     addRoute('POST', '/admin/api-keys', 'coreAdminApiKeysAction', ['private' => true, 'permission' => 'manage']);
     addRoute('POST', '/admin/security', 'coreAdminSecurityAction', ['private' => true, 'permission' => 'manage']);
+    // Пользователи: список зарегистрированных аккаунтов и их данных — только администратору.
+    addRoute('GET', '/admin/users', 'coreAdminUsers', ['private' => true, 'permission' => 'manage']);
     // Общий сброс кеша: кнопки есть в настройках и в разделах тем.
     addRoute('POST', '/admin/cache/clear', 'coreCacheClear', ['private' => true, 'permission' => 'manage']);
     // Генерация текста — private POST с CSRF: ключ модели остаётся на сервере, браузер получает только текст.
@@ -220,6 +224,56 @@ function corePage(array $params = []): void
         // поэтому проверяется правилом, а не доверяется как есть.
         'layout' => pageLayoutPlan($page['layout'] ?? null)['layout'],
     ]);
+}
+
+/** @param array<string, string> $params */
+/** @param array<string, string> $params */
+function coreRegisterPage(array $params = []): void
+{
+    if (!registrationEnabled() || currentUser() !== null) {
+        notFound();
+    }
+
+    render('register', [
+        'error' => '',
+        'name' => '',
+        'email' => '',
+        'notice' => (string) (noticeOfRequest(CORE_NOTICE_TEXT) ?? ''),
+    ], ['title' => 'Регистрация', 'noindex' => true]);
+}
+
+/** @param array<string, string> $params */
+function coreRegisterSubmit(array $params = []): void
+{
+    csrfCheck();
+
+    if (!registrationEnabled()) {
+        notFound();
+    }
+
+    $values = [
+        'name' => postString('name'),
+        'email' => postString('email'),
+        'password' => postString('password'),
+        'password_again' => postString('password_again'),
+    ];
+    $created = registrationCreate($values);
+
+    if (($created['ok'] ?? false) !== true) {
+        render('register', [
+            'error' => (string) ($created['error'] ?? 'Не удалось зарегистрировать.'),
+            'name' => (string) ($created['name'] ?? ''),
+            'email' => (string) ($created['email'] ?? ''),
+            'notice' => '',
+        ], ['title' => 'Регистрация', 'noindex' => true]);
+
+        return;
+    }
+
+    $user = (array) ($created['user'] ?? []);
+    loginUser($user);
+    auditLog('auth.register', 'user', (string) ($user['id'] ?? ''), [], 'Регистрация посетителя');
+    redirectWithNotice('/', 'registration_completed');
 }
 
 /** @param array<string, string> $params */
@@ -597,9 +651,18 @@ function coreAdminAppsAction(array $params = []): void
 /** @return list<array{id: string, title: string, slug: string, status: string, noindex: string, updated: string}> */
 function pagesAdminList(): array
 {
+    // Главная живёт без строки tbl_page, но в списке она первая — редактируется тем же редактором,
+    // что и остальные страницы, только по адресу /admin/pages/home.
+    $rows = [[
+        'id' => PAGES_HOME_ID,
+        'title' => 'Главная страница',
+        'slug' => '',
+        'status' => 'Опубликована',
+        'noindex' => '—',
+        'updated' => '—',
+    ]];
     // Список конструктора ограничен сверху, как справочники новостей (рубрики, теги, блоки):
     // страж производительности требует у однострочного all() предел выгрузки.
-    $rows = [];
     foreach (all('SELECT id, title, slug, status, noindex, updated_at FROM ' . t('page') . ' ORDER BY updated_at DESC, id ASC LIMIT 500') as $row) {
         $rows[] = [
             'id' => (string) $row['id'],
@@ -1351,7 +1414,7 @@ function coreAdminSettingsAction(array $params = []): void
     $values = siteSettingsFromPost();
     $uploaded = [];
 
-    foreach (['header_logo' => 'header_logo_file', 'footer_logo' => 'footer_logo_file'] as $key => $fileKey) {
+    foreach (['header_logo' => 'header_logo_file', 'footer_logo' => 'footer_logo_file', 'favicon' => 'favicon_file'] as $key => $fileKey) {
         $file = uploadedFile($fileKey);
 
         if ($file === null) {
@@ -1392,6 +1455,54 @@ function coreAdminSettingsAction(array $params = []): void
     auditLog('settings.update', 'settings', '', ['keys' => implode(',', array_keys(SITE_SETTINGS_FIELDS))], 'Сохранены настройки шапки и подвала');
 
     finishAppAction(['ok' => true, 'error' => ''], '/admin/settings', 'settings_saved');
+}
+
+/**
+ * Список аккаунтов: зарегистрированные посетители и сотрудники. Пароль и токены сессии из базы
+ * не читаются вовсе — на экран уходят только данные, которые можно показывать администратору.
+ *
+ * @return list<array{id: string, name: string, email: string, role: string, roleLabel: string, created: string, status: string, version: int}>
+ */
+function usersAdminList(): array
+{
+    $out = [];
+    foreach (all(
+        'SELECT id, email, name, role, created_at, blocked_at, session_version FROM ' . t('user')
+        . ' ORDER BY created_at DESC, id ASC LIMIT 500',
+        []
+    ) as $row) {
+        $role = (string) $row['role'];
+        $out[] = [
+            'id' => (string) $row['id'],
+            'name' => (string) $row['name'],
+            'email' => (string) $row['email'],
+            'role' => $role,
+            'roleLabel' => match ($role) {
+                ROLES['admin'] => 'Администратор',
+                ROLES['editor'] => 'Редактор',
+                REGISTRATION_ROLE => 'Посетитель',
+                default => $role,
+            },
+            'created' => formatRuDateTime(fromDb((string) $row['created_at'])),
+            'status' => $row['blocked_at'] !== null ? 'Заблокирован' : 'Активен',
+            'version' => (int) $row['session_version'],
+        ];
+    }
+
+    return $out;
+}
+
+/** @param array<string, string> $params */
+function coreAdminUsers(array $params = []): void
+{
+    $alertReason = takeAdminFlashReason();
+
+    render('admin/users', [
+        'notice' => noticeForAdminScreen(CORE_NOTICE_TEXT),
+        'alertTitle' => adminFailureTitle($alertReason),
+        'alertReason' => $alertReason,
+        'rows' => usersAdminList(),
+    ], ['title' => 'Пользователи — админка', 'noindex' => true]);
 }
 
 /**

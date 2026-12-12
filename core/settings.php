@@ -11,6 +11,8 @@ const SITE_SETTINGS_FIELDS = [
     'header_text' => ['max' => 120],
     'footer_logo' => ['max' => 200],
     'footer_text' => ['max' => 300],
+    // Значок вкладки браузера: путь к своей картинке или пусто — тогда печатается встроенный.
+    'favicon' => ['max' => 200],
     'footer_copyright' => ['max' => 200],
     // Режим техобслуживания: флажок едет через ту же форму и ту же транзакцию, что и тексты.
     // Отсутствие ключа в POST означает «выключено», поэтому значение хранится как '1' или пусто:
@@ -28,6 +30,8 @@ const SITE_SETTINGS_FIELDS = [
     // Языки переключателя: по строке «код | подпись». Нормализуется перед записью, чтобы
     // подделанный список не вывел сайт без языка и не раздул опцию.
     'site_languages' => ['max' => 600],
+    // Публичная регистрация: флажок включает иконку человека в шапке и адрес /register.
+    'registration_enabled' => ['max' => 1],
 ];
 
 // Значение по умолчанию — то, что человек видит на свежем сайте до первой правки. Пустая строка
@@ -50,6 +54,34 @@ function siteSettingDefault(string $key): string
 function siteSettingValue(string $key): string
 {
     return getOption($key, siteSettingDefault($key));
+}
+
+/** Встроенный значок: используется, пока в настройках не задан свой. */
+const SITE_FAVICON_DEFAULT = '/assets/img/brand/favicon.png';
+
+/**
+ * Путь фавикона для шапки страницы. Принимаем только локальный путь: подделанная опция не должна
+ * превратить значок вкладки во внешнюю ссылку.
+ */
+function siteFaviconHref(): string
+{
+    // Каркас печатает фавикон даже на экранах установщика, где таблицы опций ещё нет.
+    // Чтение опции там невозможно: config-loader прерывает запрос exit(), ловить нечего.
+    if (defined('SETUP_FLOW')) {
+        return SITE_FAVICON_DEFAULT;
+    }
+
+    try {
+        $value = trim(siteSettingValue('favicon'));
+    } catch (Throwable) {
+        return SITE_FAVICON_DEFAULT;
+    }
+
+    if ($value === '' || !str_starts_with($value, '/') || str_starts_with($value, '//')) {
+        return SITE_FAVICON_DEFAULT;
+    }
+
+    return $value;
 }
 
 /**

@@ -14,23 +14,23 @@ declare(strict_types=1);
 // литералом в каждом атрибуте class (страж TapTargetTest читает классы значения атрибута).
 $input = 'mt-1.5 w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm';
 
-/** Поле логотипа: путь в опции, выбор файла и превью того, что стоит сейчас. */
-$logoField = static function (string $key, string $fileKey, string $label) use ($input, $values): string {
-    $fieldId = 'settings-' . $key . '-file';
-    $value = (string) ($values[$key] ?? '');
-    $preview = adminImagePreview($value, $label);
-
-    return '<div class="space-y-2">' . $preview
-        . '<label class="block text-sm"><span class="block font-medium">' . e($label) . '</span>'
-        . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="' . e($key) . '" value="' . e($value) . '">'
-        . '<span class="mt-1.5 block text-ink/60">Путь на сайте или файл: jpg, png, webp до 5 МБ. Пусто — логотипа нет.</span></label>'
-        . '<div class="flex items-start gap-2">'
-        . '<input class="sr-only" id="' . e($fieldId) . '" type="file" name="' . e($fileKey) . '" accept="image/jpeg,image/png,image/webp">'
-        . '<label class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-ink/20 bg-white hover:bg-ink/5" for="' . e($fieldId) . '" title="Выбрать логотип с компьютера">'
-        . '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
-        . '<span class="sr-only">Выбрать логотип с компьютера</span></label>'
-        . '<span class="text-sm text-ink/60">Присланный файл заменит путь после сохранения.</span>'
-        . '</div></div>';
+/** Поле картинки: тот же партиал, что и в конструкторе страниц, — иконка внутри строки пути. */
+$logoField = static function (
+    string $key,
+    string $fileKey,
+    string $label,
+    string $hint = 'Путь на сайте или файл: jpg, png, webp до 5 МБ. Пусто — логотипа нет.'
+) use ($values): string {
+    return partial('partials/file-picker', [
+        'name' => $key,
+        'fileKey' => $fileKey,
+        'value' => (string) ($values[$key] ?? ''),
+        'label' => e($label),
+        'hint' => e($hint),
+        'maxLength' => 200,
+        'buttonTitle' => 'Выбрать картинку с компьютера',
+        'layout' => 'side',
+    ]);
 };
 
 /** Текстовое поле: обычная строка для шапки, многострочное — для подписи подвала. */
@@ -103,12 +103,32 @@ $footer = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-
     )
     . '</section>';
 
+// Значок вкладки браузера: свой файл или встроенный, если поле пустое.
+$favicon = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-4">'
+    . '<h2 class="font-semibold">Значок сайта</h2>'
+    . '<p class="text-sm text-ink/70">Картинка во вкладке браузера и в закладках. Пусто — встроенный значок.</p>'
+    . $logoField(
+        'favicon',
+        'favicon_file',
+        'Фавикон',
+        'Путь на сайте или файл: jpg, png, webp до 5 МБ. Пусто — встроенный значок сайта.'
+    )
+    . '</section>';
+
 // Языки переводят только служебные подписи полос: контент остаётся таким, как его написали
 // редакторы. Сам переключатель появляется на сайте, когда элемент «Языки» отмечен на /admin/menu.
 $languages = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-4">'
     . '<h2 class="font-semibold">Языки сайта</h2>'
     . '<p class="text-sm text-ink/70">Список задаёт языки переключателя и язык служебных подписей — «К содержимому», «Вход», поиск. Тексты страниц не переводятся.</p>'
     . $textField('site_languages', 'Список языков', 'Одна строка на язык: «ru | Русский». Код — две строчные буквы, можно с областью: en_US. Пустой список возвращает русский и английский.', true)
+    . '</section>';
+
+// Регистрация посетителей: флажок включает иконку человека в шапке и форму на /register.
+$registration = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-4">'
+    . '<h2 class="font-semibold">Регистрация посетителей</h2>'
+    . '<p class="text-sm text-ink/70">Когда флажок включён, посетитель видит в шапке иконку человека '
+    . 'и может завести аккаунт. Новый аккаунт получает право только входа на сайт — в админку он не попадает.</p>'
+    . adminCheckbox('registration_enabled', 'Добавить регистрацию', '1', ($values['registration_enabled'] ?? '') === '1')
     . '</section>';
 
 // Режим техобслуживания: флажок и текст заглушки в одной форме с шапкой и подвалом — включение
@@ -131,7 +151,9 @@ $maintenance = '<section class="space-y-4 rounded-lg border border-ink/10 bg-whi
 $siteForm = '<form class="space-y-4" method="post" action="/admin/settings" enctype="multipart/form-data">' . csrfField()
     . $header
     . $footer
+    . $favicon
     . $languages
+    . $registration
     . $maintenance
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:opacity-90" type="submit">Сохранить настройки</button>'
     . '</form>';
@@ -142,18 +164,7 @@ $aiForm = '<form class="space-y-4" method="post" action="/admin/settings">' . cs
     . partial('admin/settings-ai', ['aiSettings' => $aiSettings])
     . '</form>';
 
-$tabLink = static function (string $href, string $label, bool $active): string {
-    $class = $active
-        ? 'inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-2 text-sm font-medium text-cream'
-        : 'inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ink/70 hover:bg-ink/5';
-    $aria = $active ? ' aria-current="page"' : '';
-
-    return '<li><a class="' . $class . '" href="' . e($href) . '"' . $aria . '>' . e($label) . '</a></li>';
-};
-$tabs = '<nav aria-label="Вкладки настроек"><ul class="flex flex-wrap gap-2">'
-    . $tabLink('/admin/settings', 'Сайт', $tab === 'site')
-    . $tabLink('/admin/settings?tab=ai', 'ИИ', $tab === 'ai')
-    . '</ul></nav>';
+$tabs = partial('admin/settings-tabs', ['active' => $tab]);
 
 // Отказ: заголовок из словаря уведомлений, причина — из сессионного flash (admin/alert).
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);

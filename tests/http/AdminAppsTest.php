@@ -79,6 +79,9 @@ final class AdminAppsTest extends TestCase
 
         self::assertSame(200, $page['status']);
         self::assertStringContainsString('Сводка', $page['body']);
+        self::assertStringContainsString('aria-label="Вкладки настроек"', $page['body']);
+        self::assertStringContainsString('href="/admin/settings"', $page['body']);
+        self::assertStringContainsString('href="/admin/security"', $page['body']);
         self::assertStringContainsString('noindex, nofollow', $page['body']);
         self::assertStringContainsString('Приложения', $page['body'], 'Вкладки админки обязаны быть на каждом экране');
         self::assertStringContainsString('Выйти', $page['body']);

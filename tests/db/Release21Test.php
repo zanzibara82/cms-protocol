@@ -41,6 +41,21 @@ final class Release21Test extends TestCase
 
     // --- Журнал действий ---------------------------------------------------------------------
 
+    public function testСтраницаЖурналаПоказываетНеБольшеПятнадцатиДействий(): void
+    {
+        for ($index = 0; $index < AUDIT_PAGE_SIZE + 3; $index++) {
+            auditLog('test.action', 'test', 'id' . $index, [], 'Действие ' . $index);
+        }
+
+        $first = auditPage(1);
+        self::assertSame(AUDIT_PAGE_SIZE + 3, $first['total']);
+        self::assertCount(AUDIT_PAGE_SIZE, $first['rows']);
+        self::assertSame(2, $first['pages']);
+
+        $second = auditPage(2);
+        self::assertCount(3, $second['rows']);
+    }
+
     public function testЗаписьЖурналаСохраняетДействиеИПодробности(): void
     {
         auditLog('page.create', 'page', 'str-1', ['slug' => 'o-nas'], 'Создана страница');

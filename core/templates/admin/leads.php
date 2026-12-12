@@ -184,4 +184,6 @@ $header = '<p class="text-sm text-ink/70">Заявки приходят с фо�
 
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);
 
-/* @safe html */ echo adminShell('Заявки с публичных страниц (' . $total . ')', $alert . $header . $filters . $search . $table . $pager, $notice);
+$tabs = partial('admin/leads-tabs', ['active' => 'leads']);
+
+/* @safe html */ echo adminShell('Заявки с публичных страниц (' . $total . ')', $alert . $tabs . $header . $filters . $search . $table . $pager, $notice);

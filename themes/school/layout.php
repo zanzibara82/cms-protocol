@@ -46,7 +46,7 @@ $shell = match (true) {
         <meta name="robots" content="<?= e($robots !== '' ? $robots : 'noindex, nofollow') ?>">
     <?php endif; ?>
     <link rel="stylesheet" href="/assets/app.css">
-    <link rel="icon" href="/assets/img/brand/favicon.png" type="image/png">
+    <link rel="icon" href="<?= e(siteFaviconHref()) ?>" type="image/png">
     <?php if ($chrome): ?>
         <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed.xml">
         <link rel="alternate" type="application/atom+xml" title="Atom" href="/feed.atom">

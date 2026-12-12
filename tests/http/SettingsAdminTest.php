@@ -99,18 +99,31 @@ final class SettingsAdminTest extends TestCase
         self::assertStringContainsString('name="footer_logo_file"', $screen['body'], 'выбор файла логотипа подвала');
         self::assertStringContainsString('name="footer_text"', $screen['body'], 'текст подвала');
         self::assertStringContainsString('name="footer_copyright"', $screen['body'], 'копирайт подвала');
+        self::assertStringContainsString('Значок сайта', $screen['body'], 'секция фавикона');
+        self::assertStringContainsString('name="favicon"', $screen['body'], 'путь фавикона');
+        self::assertStringContainsString('name="favicon_file"', $screen['body'], 'выбор файла фавикона');
+        self::assertStringContainsString('class="flex items-start gap-3"', $screen['body'], 'превью слева, поле справа');
+        self::assertGreaterThan(
+            (int) strpos($screen['body'], 'data-admin-image-preview'),
+            (int) strpos($screen['body'], 'name="header_logo"'),
+            'поле пути стоит справа от картинки'
+        );
         self::assertStringContainsString('noindex, nofollow', $screen['body'], 'приватный экран поисковой машине закрыт');
         self::assertStringContainsString('href="/admin/menu"', $screen['body'], 'вкладка меню в каркасе админки');
+        self::assertStringContainsString('aria-label="Вкладки настроек"', $screen['body']);
+        self::assertStringContainsString('href="/admin"', $screen['body'], 'сводка стала вкладкой настроек');
+        self::assertStringContainsString('href="/admin/security"', $screen['body'], 'безопасность стала вкладкой настроек');
+        self::assertStringNotContainsString('<a class="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-ink/70 hover:bg-ink/5" href="/admin">Сводка</a>', $screen['body'], 'пункт убран из списка разделов');
 
         // У обоих полей загрузки есть подпись-кнопка с иконкой папки: нативное поле человек
         // находит по браузерной строке «Выберите файл», а иконку ищет глазами. Страж
         // FilePickerIconTest читает исходник шаблона, поэтому здесь проверяется уже напечатанный
         // экран — ровно то, что видит администратор.
-        foreach (['header_logo', 'footer_logo'] as $logoKey) {
+        foreach (['header_logo', 'footer_logo', 'favicon'] as $logoKey) {
             self::assertMatchesRegularExpression(
-                '~<label\b[^>]*\bfor="settings-' . $logoKey . '-file"[^>]*>\s*<svg\b~u',
+                '~<label\b[^>]*\bfor="file-' . $logoKey . '-' . $logoKey . '_file"[^>]*>\s*<span[^>]*>\s*<svg\b~u',
                 $screen['body'],
-                'у поля «' . $logoKey . '» нет подписи-кнопки с иконкой папки'
+                'у поля «' . $logoKey . '» нет иконки папки внутри строки пути'
             );
         }
     }
@@ -191,6 +204,52 @@ final class SettingsAdminTest extends TestCase
             }
 
             deleteOption('header_logo');
+        }
+    }
+
+    public function testСвойФавиконЗагружаетсяИПечатаетсяВБраузернойВкладке(): void
+    {
+        $source = dirname(__DIR__, 2) . '/public/assets/img/brand/og-default.png';
+        self::assertFileExists($source);
+
+        $this->login();
+        $before = Kernel::get('/');
+        self::assertStringContainsString(
+            'rel="icon" href="' . SITE_FAVICON_DEFAULT . '"',
+            $before['body'],
+            'пока свой фавикон не задан, печатается встроенный'
+        );
+
+        $token = Kernel::tokenFrom(Kernel::get('/admin/settings')['body']);
+        try {
+            $saved = Kernel::post('/admin/settings', [
+                '_token' => $token,
+                'favicon' => '',
+                'favicon_file' => new CURLFile($source, 'image/png', 'favicon.png'),
+            ]);
+            self::assertSame(302, $saved['status']);
+            self::assertStringContainsString('notice=settings_saved', $saved['headers']['location']);
+
+            $favicon = getOption('favicon');
+            self::assertMatchesRegularExpression(
+                '#^/uploads/images/[0-9a-hjkmnp-tv-z]{26}\.png$#',
+                $favicon,
+                'сервер сам назвал файл фавикона'
+            );
+            self::assertFileExists(dirname(__DIR__, 2) . '/public' . $favicon);
+
+            $home = Kernel::get('/');
+            self::assertStringContainsString('rel="icon" href="' . $favicon . '"', $home['body'], 'свой фавикон печатается темой');
+
+            $screen = Kernel::get('/admin/settings');
+            self::assertStringContainsString('value="' . $favicon . '"', $screen['body'], 'путь вернулся в форму');
+        } finally {
+            $favicon = getOption('favicon');
+
+            if ($favicon !== '') {
+                pageImageDelete($favicon);
+            }
+            deleteOption('favicon');
         }
     }
 
