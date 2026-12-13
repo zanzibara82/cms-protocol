@@ -123,6 +123,14 @@ $languages = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white
     . $textField('site_languages', 'Список языков', 'Одна строка на язык: «ru | Русский». Код — две строчные буквы, можно с областью: en_US. Пустой список возвращает русский и английский.', true)
     . '</section>';
 
+// Индексирование: общий флажок закрывает сайт от поисковых роботов — meta robots и robots.txt.
+$indexing = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-4">'
+    . '<h2 class="font-semibold">Индексирование сайта</h2>'
+    . '<p class="text-sm text-ink/70">С включённым флажком все публичные страницы получают '
+    . '<code>noindex, nofollow</code>, а robots.txt запрещает обход всего сайта. Карта сайта из него убирается.</p>'
+    . adminCheckbox('site_noindex', 'Не индексировать сайт', '1', ($values['site_noindex'] ?? '') === '1')
+    . '</section>';
+
 // Регистрация посетителей: флажок включает иконку человека в шапке и форму на /register.
 $registration = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-4">'
     . '<h2 class="font-semibold">Регистрация посетителей</h2>'
@@ -153,6 +161,7 @@ $siteForm = '<form class="space-y-4" method="post" action="/admin/settings" enct
     . $footer
     . $favicon
     . $languages
+    . $indexing
     . $registration
     . $maintenance
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:opacity-90" type="submit">Сохранить настройки</button>'

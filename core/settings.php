@@ -32,6 +32,8 @@ const SITE_SETTINGS_FIELDS = [
     'site_languages' => ['max' => 600],
     // Публичная регистрация: флажок включает иконку человека в шапке и адрес /register.
     'registration_enabled' => ['max' => 1],
+    // Общий запрет индексирования: закрывает сайт от роботов Яндекса, Google и других.
+    'site_noindex' => ['max' => 1],
 ];
 
 // Значение по умолчанию — то, что человек видит на свежем сайте до первой правки. Пустая строка
@@ -54,6 +56,23 @@ function siteSettingDefault(string $key): string
 function siteSettingValue(string $key): string
 {
     return getOption($key, siteSettingDefault($key));
+}
+
+/**
+ * Общий запрет индексирования из настроек сайта. На установщике опций ещё нет, поэтому
+ * проверка не должна прерывать запрос — config-loader в таком случае зовёт exit().
+ */
+function siteNoindexEnabled(): bool
+{
+    if (defined('SETUP_FLOW')) {
+        return false;
+    }
+
+    try {
+        return getOption('site_noindex', '') === '1';
+    } catch (Throwable) {
+        return false;
+    }
 }
 
 /** Встроенный значок: используется, пока в настройках не задан свой. */

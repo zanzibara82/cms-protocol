@@ -102,6 +102,8 @@ final class SettingsAdminTest extends TestCase
         self::assertStringContainsString('Значок сайта', $screen['body'], 'секция фавикона');
         self::assertStringContainsString('name="favicon"', $screen['body'], 'путь фавикона');
         self::assertStringContainsString('name="favicon_file"', $screen['body'], 'выбор файла фавикона');
+        self::assertStringContainsString('name="site_noindex"', $screen['body'], 'чекбокс запрета индексирования');
+        self::assertStringContainsString('Не индексировать сайт', $screen['body']);
         self::assertStringContainsString('class="flex items-start gap-3"', $screen['body'], 'превью слева, поле справа');
         self::assertGreaterThan(
             (int) strpos($screen['body'], 'data-admin-image-preview'),

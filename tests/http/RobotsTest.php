@@ -84,4 +84,30 @@ final class RobotsTest extends TestCase
 
         self::assertNotContains('/sluzhebnoe/', robotsDisallowed());
     }
+
+    public function testОбщийЗапретИндексированияЗакрываетСайтОтРоботов(): void
+    {
+        deleteOption('site_noindex');
+        self::assertFalse(siteNoindexEnabled());
+
+        setOption('site_noindex', '1');
+        try {
+            self::assertTrue(siteNoindexEnabled());
+
+            $robots = Kernel::get('/robots.txt');
+            self::assertSame(200, $robots['status']);
+            self::assertStringContainsString('User-agent: *', $robots['body']);
+            self::assertStringContainsString('Disallow: /', $robots['body']);
+            self::assertStringNotContainsString('Sitemap:', $robots['body'], 'карта сайта роботам не нужна');
+
+            $home = Kernel::get('/');
+            self::assertSame(200, $home['status']);
+            self::assertStringContainsString('noindex, nofollow', $home['body']);
+            self::assertStringContainsString('noindex', (string) ($home['headers']['x-robots-tag'] ?? ''));
+        } finally {
+            deleteOption('site_noindex');
+        }
+
+        self::assertStringContainsString('Sitemap:', Kernel::get('/robots.txt')['body']);
+    }
 }

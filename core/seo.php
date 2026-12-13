@@ -236,6 +236,12 @@ function sitemapPartOf(array $parts, int $part): string
 /** @return list<string> */
 function robotsLines(): array
 {
+    // При общем запрете индексировать закрываем весь сайт: роботам нечего обходить,
+    // и ссылка на карту сайта в таком файле только мешает.
+    if (function_exists('siteNoindexEnabled') && siteNoindexEnabled()) {
+        return ['User-agent: *', 'Disallow: /'];
+    }
+
     $lines = ['User-agent: *', 'Crawl-delay: 1'];
 
     foreach (robotsDisallowed() as $path) {

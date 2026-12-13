@@ -284,6 +284,14 @@ function renderPage(string $template, array $data = [], array $page = []): void
     $noindex = (bool) ($meta['noindex'] ?? $noindex);
     $robots = (string) ($meta['robots'] ?? $robots);
 
+    // Общий флажок «Не индексировать сайт» закрывает публичные страницы от поисковиков.
+    // Метка noindex и заголовок X-Robots-Tag ставятся тем же каналом, что и у приватных экранов.
+    if (function_exists('siteNoindexEnabled') && siteNoindexEnabled()) {
+        $noindex = true;
+        // SEO-настройки страницы могут явно просить «index, follow» — общий запрет сильнее.
+        $robots = 'noindex, nofollow';
+    }
+
     ob_start();
     doAction('page_head');
     // Порядок: сначала вывод хука page_head, затем значение $page['head'] — читающий каскад видит их в этом порядке.
