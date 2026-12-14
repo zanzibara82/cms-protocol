@@ -404,6 +404,35 @@ final class PagesAdminTest extends TestCase
         self::assertStringNotContainsString('Ушла', $list['body'], 'удалённая страница ушла из списка');
     }
 
+    public function testПоляКартинокСтрокРазныхБлоковИмеютУникальныеId(): void
+    {
+        $page = createPage([
+            'title' => 'Уникальные id картинок',
+            'slug' => 'unik-id-kartinok',
+            'description' => '',
+            'status' => PAGES_STATUS_DRAFT,
+            'noindex' => '1',
+        ], nowUtc());
+        self::assertTrue($page['ok'], $page['error']);
+
+        foreach ([0, 1] as $index) {
+            $created = createSection((string) $page['id'], [
+                'kind' => 'gallery',
+                'title' => 'Галерея ' . $index,
+                'items' => [['title' => 'Кадр', 'image' => '/assets/img/brand/og-default.png']],
+            ], nowUtc());
+            self::assertTrue($created['ok'], $created['error']);
+        }
+
+        $this->login();
+        $body = Kernel::get('/admin/pages/' . (string) $page['id'])['body'];
+
+        preg_match_all('/id="item-image-[^"]+"/', $body, $matches);
+        $ids = $matches[0] ?? [];
+        self::assertGreaterThanOrEqual(2, count($ids), 'у каждого блока есть поле картинки строки');
+        self::assertCount(count($ids), array_unique($ids), 'одинаковые id заставляли подпись выбирать файл в другой форме');
+    }
+
     public function testБлокиСворачиваютсяИПринимаютФайл(): void
     {
         $page = createPage([
@@ -444,7 +473,7 @@ final class PagesAdminTest extends TestCase
         self::assertStringContainsString('name="image_file"', $screen['body'], 'поле выбора картинки');
         self::assertStringContainsString('accept="image/jpeg,image/png,image/webp"', $screen['body'], 'формат файла ограничен');
         self::assertStringContainsString('data-section-form', $screen['body'], 'форма секции участвует в общем сохранении');
-        self::assertStringNotContainsString('data-save-button', $screen['body'], 'плавающая кнопка сохранения убрана');
+        self::assertStringContainsString('data-save-button', $screen['body'], 'плавающая кнопка сохранения');
         self::assertStringContainsString('src="/assets/js/admin-sections.js"', $screen['body'], 'скрипт подключён внешним файлом');
     }
 
@@ -857,8 +886,8 @@ final class PagesAdminTest extends TestCase
         // Картинка строки — та же кнопка выбора файла, что и у общей картинки блока: без неё
         // человек вписывал путь руками, хотя рядом у остальных полей кнопка есть.
         self::assertStringContainsString('type="file" name="items[0][image_file]"', $body, 'в строке есть выбор файла');
-        self::assertStringContainsString(
-            'for="file-items[0][image]-items[0][image_file]"',
+        self::assertMatchesRegularExpression(
+            '/for="item-image-[^"]+-0"/',
             $body,
             'подпись-кнопка открывает файл своей строки'
         );
