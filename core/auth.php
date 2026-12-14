@@ -116,7 +116,7 @@ function currentUser(): ?array
     }
 
     $row = one(
-        'SELECT id, email, name, role, session_version, blocked_at FROM ' . t('user') . ' WHERE id = ?',
+        'SELECT id, email, name, avatar, role, session_version, blocked_at FROM ' . t('user') . ' WHERE id = ?',
         [$id]
     );
     if ($row === null) {
@@ -131,6 +131,45 @@ function currentUser(): ?array
     }
 
     return $row;
+}
+
+/**
+ * Аватар из строки пользователя. Пустое или внешнее значение не становится src картинки —
+ * значок берётся только из локальных загрузок.
+ *
+ * @param array<string, mixed>|null $user
+ */
+function userAvatarHref(?array $user): string
+{
+    if (!is_array($user)) {
+        return '';
+    }
+
+    $value = trim((string) ($user['avatar'] ?? ''));
+    if ($value === '' || !str_starts_with($value, '/') || str_starts_with($value, '//')) {
+        return '';
+    }
+
+    return $value;
+}
+
+/** @return array{ok: bool, error: string, id: string} */
+function userAvatarSet(string $userId, string $href): array
+{
+    if (!tableExists('user')) {
+        return ['ok' => false, 'error' => 'Таблицы пользователей нет — примените обновление ядра.', 'id' => ''];
+    }
+    if ($userId === '') {
+        return ['ok' => false, 'error' => 'Пользователь не найден — войдите заново.', 'id' => ''];
+    }
+    if (!str_starts_with($href, '/') || str_starts_with($href, '//')) {
+        return ['ok' => false, 'error' => 'Путь картинки должен быть локальным.', 'id' => ''];
+    }
+
+    run('UPDATE ' . t('user') . ' SET avatar = ? WHERE id = ? LIMIT 1', [$href, $userId]);
+    logInfo('user.avatar_saved', ['id' => $userId]);
+
+    return ['ok' => true, 'error' => '', 'id' => $userId];
 }
 
 // Подбор пароля. Попытки пишутся в tbl_login_attempt и читаются только из неё: лимит по IP

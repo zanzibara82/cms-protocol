@@ -32,6 +32,9 @@ function registerCoreRoutes(): void
     // Текст и логотипы шапки/подвала — настройки контента, поэтому право то же, что у меню.
     addRoute('GET', '/admin/settings', 'coreAdminSettings', ['private' => true, 'permission' => 'login']);
     addRoute('POST', '/admin/settings', 'coreAdminSettingsAction', ['private' => true, 'permission' => 'login']);
+    // Настройки пользователя: аватар и данные вошедшего сотрудника.
+    addRoute('GET', '/admin/profile', 'coreAdminProfile', ['private' => true, 'permission' => 'login']);
+    addRoute('POST', '/admin/profile', 'coreAdminProfileAction', ['private' => true, 'permission' => 'login']);
     // Безопасность: настройки блокировки, список забаненных адресов и журнал — только администратору.
     addRoute('GET', '/admin/security', 'coreAdminSecurity', ['private' => true, 'permission' => 'manage']);
     addRoute('GET', '/admin/api-keys', 'coreAdminApiKeys', ['private' => true, 'permission' => 'manage']);
@@ -1353,6 +1356,57 @@ function coreAdminMenuAction(array $params = []): void
 }
 
 /**
+ * Настройки пользователя: аватар вошедшего. Ссылка на экран видна в блоке профиля.
+ *
+ * @param array<string, string> $params
+ */
+function coreAdminProfile(array $params = []): void
+{
+    $alertReason = takeAdminFlashReason();
+    render('admin/profile', [
+        'notice' => noticeForAdminScreen(CORE_NOTICE_TEXT),
+        'alertTitle' => adminFailureTitle($alertReason),
+        'alertReason' => $alertReason,
+        'user' => currentUser(),
+    ], ['title' => 'Профиль — админка', 'noindex' => true]);
+}
+
+/** @param array<string, string> $params */
+function coreAdminProfileAction(array $params = []): void
+{
+    csrfCheck();
+
+    $user = currentUser();
+    if (!is_array($user)) {
+        finishAppAction(['ok' => false, 'error' => 'Войдите заново, чтобы сменить аватар.'], '/admin/profile', '');
+
+        return;
+    }
+
+    $href = postString('avatar');
+    $file = uploadedFile('avatar_file');
+    if ($file !== null) {
+        $stored = pageImageStore($file);
+        if (($stored['ok'] ?? false) !== true) {
+            $failed = $stored;
+            finishAppAction($failed, '/admin/profile', '');
+
+            return;
+        }
+        $href = (string) $stored['href'];
+    }
+
+    $saved = userAvatarSet((string) $user['id'], $href);
+    if (($saved['ok'] ?? false) === true) {
+        finishAppAction($saved, '/admin/profile', 'settings_saved');
+
+        return;
+    }
+
+    finishAppAction($saved, '/admin/profile', '');
+}
+
+/**
  * Экран «Настройки»: текст, логотип и копирайт шапки и подвала. Значения читаются с запасными из
  * siteSettingDefault(), чтобы пустая установка показывала то, что и так печатает тема.
  *
@@ -1428,7 +1482,8 @@ function coreAdminSettingsAction(array $params = []): void
                 pageImageDelete($href);
             }
 
-            finishAppAction(['ok' => false, 'error' => (string) ($stored['error'] ?? '')], '/admin/settings', '');
+            $failed = ['ok' => false, 'error' => (string) ($stored['error'] ?? '')];
+            finishAppAction($failed, '/admin/settings', '');
 
             return;
         }

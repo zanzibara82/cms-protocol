@@ -24,6 +24,7 @@ declare(strict_types=1);
  * @var string $hint подсказка под строкой пути
  * @var string $inputClass класс текстовой строки (по умолчанию — как у полей админки)
  * @var string $buttonTitle что делает кнопка (для title и sr-only)
+ * @var string $id явный id поля: нужен, когда одинаковые строки повторяются в нескольких формах
  * @var string $preview готовое превью от adminImagePreview() или пустая строка
  * @var int $maxLength предел длины пути, 0 — без ограничения
  * @var string $accept какие файлы принимать (по умолчанию картинки)
@@ -49,8 +50,11 @@ $accept = (string) ($accept ?? 'image/jpeg,image/png,image/webp');
 $required = (bool) ($required ?? false);
 $multiple = (bool) ($multiple ?? false);
 $layout = (string) ($layout ?? '');
+$idOverride = trim((string) ($id ?? ''));
 $max = $maxLength > 0 ? ' maxlength="' . e((string) $maxLength) . '"' : '';
-$fieldId = 'file-' . ($name !== '' ? $name : $fileKey) . '-' . $fileKey;
+// Одинаковые имена строк в разных блоках давали одинаковые id: подпись кликала по полю
+// первой попавшейся формы. Явный id делает каждую кнопку связанной со своей строкой.
+$fieldId = $idOverride !== '' ? $idOverride : 'file-' . ($name !== '' ? $name : $fileKey) . '-' . $fileKey;
 
 // Строка пути нужна только там, где человек задаёт адрес картинки текстом. В медиатеке путь
 // решает сервер, поэтому строки пути нет — но пустое место рядом с кнопкой оставлять нельзя:

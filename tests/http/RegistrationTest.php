@@ -70,7 +70,8 @@ final class RegistrationTest extends TestCase
         self::assertSame(REGISTRATION_ROLE, $user['role']);
 
         $after = Kernel::get('/');
-        self::assertStringContainsString('Анна', $after['body'], 'после регистрации посетитель вошёл');
+        self::assertStringContainsString('aria-label="Профиль"', $after['body'], 'после регистрации посетитель вошёл');
+        self::assertStringContainsString('action="/logout"', $after['body']);
         $admin = Kernel::get('/admin');
         self::assertNotSame(200, $admin['status'], 'у посетителя нет прав админки');
         self::assertStringNotContainsString('Сводка', $admin['body']);

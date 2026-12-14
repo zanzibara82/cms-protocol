@@ -186,10 +186,27 @@ function adminProfileHtml(): string
     $user = function_exists('currentUser') ? currentUser() : null;
     $name = is_array($user) ? (string) ($user['name'] ?? $user['email'] ?? '') : '';
     $email = is_array($user) ? (string) ($user['email'] ?? '') : '';
+    $avatar = function_exists('userAvatarHref') ? userAvatarHref($user) : '';
+    $person = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+        . '<circle cx="12" cy="9" r="3.5" stroke="currentColor" stroke-width="1.6"/>'
+        . '<path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+        . '</svg>';
+    $badge = '<span class="inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ink/20 bg-cream text-ink/60">'
+        . ($avatar !== ''
+            ? '<img class="h-full w-full object-cover" src="' . e($avatar) . '" alt="Аватар" loading="lazy">'
+            : $person)
+        . '</span>';
+
+    // Аватар — ссылка на настройки пользователя: само поле загрузки живёт на отдельном экране.
+    $profileLink = '<a class="inline-flex min-h-[44px] min-w-[44px] h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ink/20 hover:border-accent"'
+        . ' href="/admin/profile" title="Изменить профиль" aria-label="Изменить профиль">'
+        . $badge . '</a>';
 
     return '<div class="rounded-lg border border-ink/10 bg-white p-3">'
-        . '<p class="text-sm font-medium">' . e($name !== '' ? $name : 'Сотрудник') . '</p>'
+        . '<div class="flex items-center gap-3">' . $profileLink
+        . '<div class="min-w-0"><p class="text-sm font-medium">' . e($name !== '' ? $name : 'Сотрудник') . '</p>'
         . ($email !== '' ? '<p class="mt-0.5 text-xs break-all text-ink/60">' . e($email) . '</p>' : '')
+        . '</div></div>'
         . '<div class="mt-2 flex flex-wrap gap-2">'
         . '<a class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5"'
         . ' href="/" target="_blank" rel="noopener noreferrer" title="Открыть сайт в новом окне" aria-label="Открыть сайт в новом окне">'

@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Вкладки раздела «Настройки». Сводка и безопасность живут здесь же, а не в общем списке
  * разделов: это те же настройки сайта, только другие их стороны.
  *
- * @var string $active site|ai|summary|security
+ * @var string $active site|ai|summary|security|profile
  */
 
 $link = static function (string $href, string $label, bool $current): string {
@@ -23,6 +23,7 @@ $content = '<nav aria-label="Вкладки настроек"><ul class="flex fl
     . $link('/admin/settings', 'Сайт', $active === 'site')
     . $link('/admin/settings?tab=ai', 'ИИ', $active === 'ai')
     . $link('/admin/security', 'Безопасность', $active === 'security')
+    . $link('/admin/profile', 'Профиль', $active === 'profile')
     . '</ul></nav>';
 
 /* @safe html */ echo $content;
