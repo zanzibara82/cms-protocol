@@ -51,11 +51,15 @@ $stepLabels = [
 ];
 
 $stepper = '';
+$lessonUrl = '/lesson/' . rawurlencode($lesson['slug']);
 foreach ($steps as $name) {
+    // Шаги — ссылки, а не подписи: с «Введения» иначе нельзя попасть ни в слова, ни в
+    // грамматику, ни к упражнениям, когда урок открыт в первый раз.
     $class = $name === $step
-        ? 'rounded bg-ink px-2 py-1 text-xs font-medium text-cream'
-        : 'rounded bg-ink/10 px-2 py-1 text-xs';
-    $stepper .= '<span class="' . $class . '">' . e($stepLabels[$name] ?? $name) . '</span>';
+        ? 'inline-flex min-h-[44px] items-center rounded bg-ink px-2 py-1 text-xs font-medium text-cream'
+        : 'inline-flex min-h-[44px] items-center rounded bg-ink/10 px-2 py-1 text-xs';
+    $stepper .= '<a class="' . $class . '" href="' . e($lessonUrl . '?step=' . $name) . '">'
+        . e($stepLabels[$name] ?? $name) . '</a>';
 }
 
 $body = '';
@@ -323,6 +327,20 @@ if ($step === 'intro') {
                 . ' href="' . e('/lesson/' . rawurlencode($next['slug'])) . '">Следующий урок</a>'
             : '')
         . '</div>';
+}
+
+// С содержательных шагов ведём вперёд по тому же списку: вкладки сверху — ссылки, но
+// человек, открывший урок в первый раз, часто ищет именно кнопку «Дальше».
+if (in_array($step, ['intro', 'vocab', 'grammar'], true)) {
+    $position = (int) array_search($step, $steps, true);
+    $nextStep = $steps[$position + 1] ?? null;
+
+    if ($nextStep !== null) {
+        $body .= '<div class="mt-4 flex flex-wrap gap-2">'
+            . '<a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:bg-ink/90"'
+            . ' href="' . e($lessonUrl . '?step=' . $nextStep) . '">Дальше</a>'
+            . '</div>';
+    }
 }
 
 $content = '<section class="space-y-6">'

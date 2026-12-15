@@ -257,6 +257,26 @@ final class LearnStudentTest extends TestCase
         self::assertStringContainsString('I am Anna.', $grammar['body']);
     }
 
+    public function testШагиУрокаЯвляютсяСсылкамиИЕстьКнопкаДальше(): void
+    {
+        $this->login();
+
+        $intro = Kernel::get('/lesson/hello?step=intro');
+
+        // Вкладки были обычными span: с «Введения» нельзя было попасть ни к словам, ни к
+        // грамматике, ни к упражнениям, пока урок открыт в первый раз.
+        self::assertStringContainsString('href="/lesson/hello?step=vocab"', $intro['body']);
+        self::assertStringContainsString('href="/lesson/hello?step=grammar"', $intro['body']);
+        self::assertStringContainsString('href="/lesson/hello?step=exercises"', $intro['body']);
+        self::assertStringContainsString('href="/lesson/hello?step=vocab">Дальше</a>', $intro['body']);
+
+        $vocab = Kernel::get('/lesson/hello?step=vocab');
+        self::assertStringContainsString('href="/lesson/hello?step=grammar">Дальше</a>', $vocab['body']);
+
+        $grammar = Kernel::get('/lesson/hello?step=grammar');
+        self::assertStringContainsString('href="/lesson/hello?step=exercises">Дальше</a>', $grammar['body']);
+    }
+
     public function testШагУпражненийПечатаетФормыПоТипу(): void
     {
         $this->login();
