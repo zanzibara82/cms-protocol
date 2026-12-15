@@ -31,9 +31,9 @@ $showCopyright = in_array('copyright', $elements, true);
 <footer class="mt-12 border-t border-ink/10 bg-cream">
     <div class="mx-auto w-full max-w-5xl px-4 py-8 text-sm sm:px-6">
         <?php // Бренд стоит слева от колонок меню: на широком экране — отдельной колонкой, на узком — над меню.?>
-        <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
             <?php if ($showBrand): ?>
-                <div class="flex shrink-0 flex-col items-start gap-2 sm:w-48">
+                <div class="flex shrink-0 flex-col items-start gap-2">
                     <?php if ($footerLogo !== ''): ?>
                         <img class="h-8 w-auto" src="<?= e($footerLogo) ?>" alt="">
                     <?php endif; ?>
