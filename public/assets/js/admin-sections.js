@@ -14,6 +14,9 @@
     // а состояние хранится по идентификатору секции, поэтому перестановка блоков его не сбивает.
     var collapsedKey = 'cms-sections-collapsed:' + window.location.pathname;
     var collapsed = {};
+    // Удаление строки меняет состав формы, но не значения её полей: снимок isDirty() такое
+    // изменение не увидит. Формы, где удалили карточку, помечаем отдельно.
+    var structuralDirty = new Set();
 
     try {
         var saved = JSON.parse(window.localStorage.getItem(collapsedKey) || '{}');
@@ -75,6 +78,43 @@
         return value.replace(new RegExp('items\\[' + from + '\\]', 'g'), 'items[' + to + ']');
     }
 
+    // id поля картинки строки — item-image-<id блока>-<номер>[-text]: в нём нет `items[N]`,
+    // поэтому одного renameIndex мало, и клон плюса оставался связан со старой подписью.
+    function renameIdIndex(value, from, to) {
+        return value.replace(new RegExp('-' + from + '(-text)?$'), '-' + to + '$1');
+    }
+
+    function renameField(value, from, to) {
+        return renameIdIndex(renameIndex(value, from, to), from, to);
+    }
+
+    // После удаления строки индексы items[N] и хвосты id должны снова идти плотно, иначе
+    // сервер получит дыру в массиве, а новая строка возьмёт номер удалённой.
+    function renumberRows(rowsBox) {
+        Array.prototype.forEach.call(rowsBox.querySelectorAll('[data-item-row]'), function (row, index) {
+            var previous = parseInt(row.getAttribute('data-item-row') || '0', 10);
+
+            row.setAttribute('data-item-row', String(index));
+
+            Array.prototype.forEach.call(row.querySelectorAll('input, select, textarea'), function (control) {
+                var name = control.getAttribute('name');
+                var controlId = control.getAttribute('id');
+
+                if (name) {
+                    control.setAttribute('name', renameField(name, previous, index));
+                }
+
+                if (controlId) {
+                    control.setAttribute('id', renameField(controlId, previous, index));
+                }
+            });
+
+            Array.prototype.forEach.call(row.querySelectorAll('label[for]'), function (label) {
+                label.setAttribute('for', renameField(label.getAttribute('for') || '', previous, index));
+            });
+        });
+    }
+
     Array.prototype.forEach.call(document.querySelectorAll('[data-items-add]'), function (addButton) {
         addButton.hidden = false;
 
@@ -114,21 +154,27 @@
                 var controlId = control.getAttribute('id');
 
                 if (name) {
-                    control.setAttribute('name', renameIndex(name, previousIndex, nextIndex));
+                    control.setAttribute('name', renameField(name, previousIndex, nextIndex));
                 }
 
                 if (controlId) {
-                    control.setAttribute('id', renameIndex(controlId, previousIndex, nextIndex));
+                    control.setAttribute('id', renameField(controlId, previousIndex, nextIndex));
                 }
 
                 clearControl(control);
             });
 
             Array.prototype.forEach.call(row.querySelectorAll('label[for]'), function (label) {
-                label.setAttribute('for', renameIndex(label.getAttribute('for') || '', previousIndex, nextIndex));
+                label.setAttribute('for', renameField(label.getAttribute('for') || '', previousIndex, nextIndex));
+            });
+
+            // Превью скопированной строки показывало прежнюю картинку при пустом пути.
+            Array.prototype.forEach.call(row.querySelectorAll('[data-admin-image-preview]'), function (preview) {
+                preview.parentNode.removeChild(preview);
             });
 
             rows.appendChild(row);
+            renumberRows(rows);
 
             var first = row.querySelector('input, select, textarea');
             if (first) {
@@ -136,6 +182,62 @@
             }
 
             row.scrollIntoView({block: 'nearest'});
+        });
+    });
+
+    // Корзина удаляет свою строку. Слушатель висит на контейнере: строки, добавленные плюсом,
+    // появляются уже после загрузки страницы, и у них свои кнопки.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-items-editor]'), function (editor) {
+        var rowsBox = editor.querySelector('[data-items-rows]');
+
+        if (!rowsBox) {
+            return;
+        }
+
+        Array.prototype.forEach.call(rowsBox.querySelectorAll('[data-items-remove]'), function (removeButton) {
+            removeButton.hidden = false;
+        });
+
+        rowsBox.addEventListener('click', function (event) {
+            var node = event.target;
+            var removeButton = null;
+
+            while (node && node !== rowsBox) {
+                if (node.getAttribute && node.getAttribute('data-items-remove') !== null) {
+                    removeButton = node;
+                    break;
+                }
+
+                node = node.parentNode;
+            }
+
+            if (!removeButton) {
+                return;
+            }
+
+            var row = removeButton.parentNode;
+
+            while (row && row !== rowsBox && !row.hasAttribute('data-item-row')) {
+                row = row.parentNode;
+            }
+
+            // Последнюю строку не трогаем: в ней остаётся место для новой карточки.
+            if (!row || !row.hasAttribute('data-item-row') || rowsBox.querySelectorAll('[data-item-row]').length <= 1) {
+                return;
+            }
+
+            var form = removeButton.form;
+
+            if (form) {
+                structuralDirty.add(form);
+            }
+
+            row.parentNode.removeChild(row);
+            renumberRows(rowsBox);
+
+            if (button) {
+                refresh();
+            }
         });
     });
 
@@ -190,6 +292,11 @@
     });
 
     function isDirty(form) {
+        // Удалённая строка не меняет значения полей, но состав формы уже другой — сохранять надо.
+        if (structuralDirty.has(form)) {
+            return true;
+        }
+
         var dirty = false;
         var known = initial.get(form) || new Map();
 

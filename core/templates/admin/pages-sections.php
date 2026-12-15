@@ -130,6 +130,11 @@ $buttonsRows = static function (array $rows) use ($input): string {
  * «Заголовок» и «Текст» вниз, и поля строки выглядели разъехавшимися. По верху все подписи
  * стоят на одной линии, а подсказка свисает ниже, не сдвигая соседей.
  *
+ * У каждой строки есть красная корзина — удалить карточку целиком, не открывая её и не стирая
+ * поля руками. Как и плюс, без JavaScript она скрыта: сервер печатает одну пустую строку, а
+ * включение и обработку делает admin-sections.js. Последнюю строку скрипт не даёт удалить —
+ * в ней остаётся место для новой карточки.
+ *
  * Поле картинки строки получает тот же выбор файла, что и общая картинка блока
  * (partials/file-picker): без него путь вписывали руками. Имена файлов повторяются с индексом
  * строки (`items[0][image_file]`), поэтому PHP собирает их вложенным массивом, а сервер читает
@@ -150,6 +155,13 @@ $itemsRows = static function (array $rows, array $fields, string $sectionId) use
         // Каждая строка — отдельная карточка: граница и фон отделяют картинку и поля одного
         // элемента от соседнего. Колонки сетки одинаковой ширины, поля выровнены по верху.
         $rowsHtml .= '<div class="rounded-lg border border-ink/10 bg-cream/40 p-3" data-item-row="' . e((string) $index) . '">'
+            . '<div class="mb-2 flex justify-end">'
+            . '<button class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-bad/30 bg-white text-bad hover:bg-bad/10" type="button"'
+            . ' data-items-remove aria-label="Удалить карточку" title="Удалить карточку" hidden>'
+            . '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+            . '<path d="M4 7h16M9 7V5h6v2m-9 0 1 13h10l1-13M10 11v6M14 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+            . '</svg>'
+            . '</button></div>'
             . '<div class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">';
 
         // Картинка слева, заголовок с подписью в середине, текст с адресом ссылки справа.

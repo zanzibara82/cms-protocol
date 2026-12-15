@@ -571,6 +571,52 @@ final class PagesAdminTest extends TestCase
         );
     }
 
+    public function testКарточкуМожноУдалитьКраснойКорзиной(): void
+    {
+        $page = createPage([
+            'title' => 'Карточки с корзиной',
+            'slug' => 'kartochki-s-korzinoy',
+            'description' => '',
+            'status' => 'PUBLISHED',
+            'noindex' => '0',
+        ], nowUtc());
+
+        createSection((string) $page['id'], [
+            'kind' => 'cards',
+            'anchor' => '',
+            'badge' => '',
+            'title' => 'Карточки',
+            'lead_text' => '',
+            'note' => '',
+            'image' => '',
+            'image_alt' => '',
+            'buttons' => [],
+            'items' => [
+                ['title' => 'Первая'],
+                ['title' => 'Вторая'],
+            ],
+            'settings' => [],
+            'visible' => true,
+        ], nowUtc());
+
+        $this->login();
+        $body = Kernel::get('/admin/pages/' . (string) $page['id'])['body'];
+
+        // Две заполненные карточки и одна пустая для новой — корзина есть у каждой строки.
+        self::assertSame(3, substr_count($body, 'data-items-remove'), 'корзина у каждой карточки');
+        self::assertStringContainsString(
+            'data-items-remove aria-label="Удалить карточку" title="Удалить карточку" hidden',
+            $body,
+            'без JavaScript корзина скрыта, как и плюс добавления'
+        );
+        self::assertStringContainsString('text-bad hover:bg-bad/10', $body, 'корзина красная');
+        self::assertStringContainsString(
+            'M4 7h16M9 7V5h6v2m-9 0 1 13h10l1-13M10 11v6M14 11v6',
+            $body,
+            'иконка ведра нарисована прямо в разметке'
+        );
+    }
+
     public function testКаждыйВидБлокаПоказываетТолькоСвоиПоля(): void
     {
         // Ожидания записаны здесь явно, а не выведены из PAGES_KIND_FIELDS: тест обязан
@@ -727,8 +773,12 @@ final class PagesAdminTest extends TestCase
         self::assertStringContainsString("addEventListener('toggle'", $script['body'], 'скрипт слушает сворачивание блока');
         self::assertStringContainsString('cms-sections-collapsed:', $script['body'], 'ключ хранилища привязан к странице');
         self::assertStringContainsString('data-items-add', $script['body'], 'скрипт включает плюс добавления строк');
+        self::assertStringContainsString('data-items-remove', $script['body'], 'скрипт включает корзину удаления строк');
         self::assertStringContainsString('data-item-row', $script['body'], 'скрипт перенумеровывает добавленную строку');
         self::assertStringContainsString('renameIndex', $script['body'], 'имена items[N][…] получают следующий индекс');
+        self::assertStringContainsString('renameIdIndex', $script['body'], 'id поля картинки клона получает новый номер');
+        self::assertStringContainsString('renumberRows', $script['body'], 'после удаления индексы строк идут плотно');
+        self::assertStringContainsString('structuralDirty', $script['body'], 'удаление строки включает кнопку сохранения');
     }
 
     public function testКартинкуБлокаМожноЗагрузитьСКомпьютера(): void
