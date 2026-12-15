@@ -155,6 +155,11 @@ final class MenuPublicTest extends TestCase
             self::assertGreaterThan(0, $logo, 'логотип подвала напечатан');
             self::assertGreaterThan(0, $menu, 'пункт меню подвала напечатан');
             self::assertLessThan($menu, $logo, 'логотип стоит слева от колонок меню, а не под ними');
+            self::assertStringContainsString(
+                'flex shrink-0 flex-col items-start gap-2 sm:w-48',
+                $body,
+                'колонка бренда не растягивает картинку по ширине — логотип остаётся круглым'
+            );
         } finally {
             deleteOption('footer_logo');
         }

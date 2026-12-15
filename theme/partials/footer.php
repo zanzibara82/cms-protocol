@@ -33,7 +33,7 @@ $showCopyright = in_array('copyright', $elements, true);
         <?php // Бренд стоит слева от колонок меню: на широком экране — отдельной колонкой, на узком — над меню.?>
         <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
             <?php if ($showBrand): ?>
-                <div class="flex shrink-0 flex-col gap-2 sm:w-48">
+                <div class="flex shrink-0 flex-col items-start gap-2 sm:w-48">
                     <?php if ($footerLogo !== ''): ?>
                         <img class="h-8 w-auto" src="<?= e($footerLogo) ?>" alt="">
                     <?php endif; ?>
