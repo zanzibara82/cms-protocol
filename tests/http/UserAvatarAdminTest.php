@@ -96,4 +96,94 @@ final class UserAvatarAdminTest extends TestCase
             run('UPDATE ' . t('user') . " SET avatar = '' WHERE email = ?", [self::EMAIL]);
         }
     }
+
+    public function testПрофильПоказываетИСохраняетФИОИПочту(): void
+    {
+        $this->login();
+        $before = one('SELECT name, email FROM ' . t('user') . ' WHERE email = ? LIMIT 1', [self::EMAIL]);
+        self::assertIsArray($before);
+
+        $screen = Kernel::get('/admin/profile');
+
+        self::assertSame(200, $screen['status']);
+        self::assertStringContainsString('name="name"', $screen['body'], 'ФИО редактируется');
+        self::assertStringContainsString('name="email"', $screen['body'], 'почта редактируется');
+        self::assertStringContainsString('name="current_password"', $screen['body'], 'есть смена пароля');
+        self::assertStringContainsString('name="password_again"', $screen['body']);
+        self::assertStringContainsString('name="op" value="avatar"', $screen['body']);
+        self::assertStringContainsString('h-12 w-12', $screen['body'], 'превью аватара уменьшено');
+        self::assertStringContainsString('flex items-start gap-3', $screen['body'], 'поле загрузки стоит справа от превью');
+
+        try {
+            $saved = Kernel::post('/admin/profile', [
+                '_token' => Kernel::tokenFrom($screen['body']),
+                'op' => 'save',
+                'name' => 'Новое Имя',
+                'email' => 'avatar-new@school.dev',
+            ]);
+
+            self::assertSame(302, $saved['status']);
+            self::assertStringContainsString('notice=profile_saved', (string) ($saved['headers']['location'] ?? ''));
+            $row = one('SELECT name, email FROM ' . t('user') . ' WHERE email = ? LIMIT 1', ['avatar-new@school.dev']);
+            self::assertIsArray($row);
+            self::assertSame('Новое Имя', (string) $row['name']);
+            self::assertSame('avatar-new@school.dev', (string) $row['email']);
+        } finally {
+            run(
+                'UPDATE ' . t('user') . ' SET name = ?, email = ? WHERE email = ?',
+                [(string) $before['name'], (string) $before['email'], 'avatar-new@school.dev']
+            );
+        }
+    }
+
+    public function testСменаПароляПроверяетТекущийИОбрываетСессии(): void
+    {
+        $this->login();
+        $before = one('SELECT id, session_version, password_hash FROM ' . t('user') . ' WHERE email = ? LIMIT 1', [self::EMAIL]);
+        self::assertIsArray($before);
+
+        $screen = Kernel::get('/admin/profile');
+        $token = Kernel::tokenFrom($screen['body']);
+        $newPassword = 'новый-пароль-2026';
+
+        $wrong = Kernel::post('/admin/profile', [
+            '_token' => $token,
+            'op' => 'password',
+            'current_password' => 'не тот пароль',
+            'password' => $newPassword,
+            'password_again' => $newPassword,
+        ]);
+
+        self::assertSame(302, $wrong['status']);
+        $row = one('SELECT password_hash FROM ' . t('user') . ' WHERE id = ? LIMIT 1', [$before['id']]);
+        self::assertSame((string) $before['password_hash'], (string) $row['password_hash'], 'при неверном текущем пароле хеш не меняется');
+
+        $changed = Kernel::post('/admin/profile', [
+            '_token' => $token,
+            'op' => 'password',
+            'current_password' => self::PASSWORD,
+            'password' => $newPassword,
+            'password_again' => $newPassword,
+        ]);
+
+        self::assertSame(302, $changed['status']);
+        self::assertStringContainsString('/login?notice=password-reset-done', (string) ($changed['headers']['location'] ?? ''));
+
+        $row = one('SELECT password_hash, session_version FROM ' . t('user') . ' WHERE id = ? LIMIT 1', [$before['id']]);
+        self::assertSame((int) $before['session_version'] + 1, (int) $row['session_version'], 'все сессии оборваны');
+        self::assertTrue(verifyPassword($newPassword, (string) $row['password_hash']));
+
+        Kernel::freshCookies();
+        self::assertSame(302, Kernel::get('/admin/profile')['status'], 'старая сессия больше не подходит');
+
+        $login = Kernel::get('/login');
+        Kernel::post('/login', [
+            '_token' => Kernel::tokenFrom($login['body']),
+            'email' => self::EMAIL,
+            'password' => $newPassword,
+        ]);
+        self::assertSame(200, Kernel::get('/admin/profile')['status'], 'вход с новым паролем работает');
+
+        run('UPDATE ' . t('user') . ' SET password_hash = ? WHERE id = ?', [(string) $before['password_hash'], $before['id']]);
+    }
 }

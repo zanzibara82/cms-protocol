@@ -1381,7 +1381,81 @@ function coreAdminProfileAction(array $params = []): void
 
     $user = currentUser();
     if (!is_array($user)) {
-        finishAppAction(['ok' => false, 'error' => 'Войдите заново, чтобы сменить аватар.'], '/admin/profile', '');
+        finishAppAction(['ok' => false, 'error' => 'Войдите заново, чтобы изменить профиль.'], '/admin/profile', '');
+
+        return;
+    }
+
+    $id = (string) $user['id'];
+    $op = postString('op');
+
+    if ($op === 'save') {
+        $name = trim(postString('name'));
+        $email = mb_strtolower(trim(postString('email')));
+
+        if ($name === '' || mb_strlen($name) > 120) {
+            finishAppAction(['ok' => false, 'error' => 'Укажите имя не длиннее 120 символов.'], '/admin/profile', '');
+
+            return;
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > LOGIN_EMAIL_MAX) {
+            finishAppAction(['ok' => false, 'error' => 'Укажите корректный адрес почты.'], '/admin/profile', '');
+
+            return;
+        }
+
+        $taken = one('SELECT id FROM ' . t('user') . ' WHERE email = ? AND id <> ? LIMIT 1', [$email, $id]);
+        if ($taken !== null) {
+            finishAppAction(['ok' => false, 'error' => 'Этот адрес уже занят другим аккаунтом.'], '/admin/profile', '');
+
+            return;
+        }
+
+        run('UPDATE ' . t('user') . ' SET name = ?, email = ? WHERE id = ? LIMIT 1', [$name, $email, $id]);
+        auditLog('profile.update', 'user', $id, ['keys' => 'name,email'], 'Данные профиля сохранены');
+        finishAppAction(['ok' => true, 'error' => ''], '/admin/profile', 'profile_saved');
+
+        return;
+    }
+
+    if ($op === 'password') {
+        $current = postString('current_password');
+        $password = postString('password');
+        $confirm = postString('password_again');
+        $row = one('SELECT password_hash FROM ' . t('user') . ' WHERE id = ? LIMIT 1', [$id]);
+
+        if ($row === null || !verifyPassword($current, (string) $row['password_hash'])) {
+            finishAppAction(['ok' => false, 'error' => 'Текущий пароль не подошёл.'], '/admin/profile', '');
+
+            return;
+        }
+
+        if (mb_strlen($password) < PASSWORD_RESET_MIN || mb_strlen($password) > PASSWORD_RESET_MAX) {
+            finishAppAction(
+                ['ok' => false, 'error' => 'Новый пароль — не короче ' . PASSWORD_RESET_MIN . ' и не длиннее ' . PASSWORD_RESET_MAX . ' символов.'],
+                '/admin/profile',
+                ''
+            );
+
+            return;
+        }
+
+        if ($password !== $confirm) {
+            finishAppAction(['ok' => false, 'error' => 'Новые пароли не совпадают.'], '/admin/profile', '');
+
+            return;
+        }
+
+        run('UPDATE ' . t('user') . ' SET password_hash = ? WHERE id = ? LIMIT 1', [hashPassword($password), $id]);
+        revokeSessions($id);
+        auditLog('profile.password_changed', 'user', $id, [], 'Пароль изменён в профиле');
+        logInfo('profile.password_changed', ['userId' => $id]);
+        redirectWithNotice('/login', 'password-reset-done');
+    }
+
+    if ($op !== '' && $op !== 'avatar' && $op !== 'save-avatar') {
+        finishAppAction(['ok' => false, 'error' => 'Неизвестное действие с профилем.'], '/admin/profile', '');
 
         return;
     }
