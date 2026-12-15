@@ -97,13 +97,13 @@ final class NoIndexNoStoreSweepTest extends TestCase
     // несуществующим идентификатором уводят в список, а промах по карточке — помеченный 404.
     // Библиотека паттернов добавляет один помеченный экран /admin/patterns с правом конструктора:
     // всего 183 варианта, помеченных 151 (включая ключи API, регистрацию, пользователей и профиль).
-    private const VARIANTS_TOTAL = 183;
-    private const MARKED_TOTAL = 151;
+    private const VARIANTS_TOTAL = 184;
+    private const MARKED_TOTAL = 152;
 
     // Помеченных на неустановленной схеме — на один меньше объёма: канал 503 подменяет собой каждый
     // экран маршрутизатора, но адрес установщика обслуживается файлом и от признака установки не
     // зависит, поэтому шаг 2 остаётся перенаправлением и на этой схеме (183 − 1).
-    private const MARKED_ON_NOT_INSTALLED = 182;
+    private const MARKED_ON_NOT_INSTALLED = 183;
 
     // Канал «сайт не установлен» отвечает одним экраном на любой адрес маршрутизатора, поэтому его
     // ожидаемый исход — один на весь список: помеченный экран со статусом 503. Исключение названо
@@ -841,6 +841,10 @@ final class NoIndexNoStoreSweepTest extends TestCase
             'GET /admin/users' => [
                 ['path' => '/admin/users', 'outcome' => self::MARKED, 'status' => 403],
             ],
+            // Профиль конкретного аккаунта: под редактором закрыт, как и список пользователей.
+            'GET /admin/users/{id}' => [
+                ['path' => '/admin/users/{userid}', 'outcome' => self::MARKED, 'status' => 403],
+            ],
             'GET /admin/profile' => [
                 ['path' => '/admin/profile', 'outcome' => self::MARKED, 'status' => 200],
             ],
@@ -1551,6 +1555,7 @@ final class NoIndexNoStoreSweepTest extends TestCase
             'pagedraft' => (string) $pageDraft['slug'],
             // Курсы: экран модуля и экран урока.
             'learnmodule' => (string) $learnModule['id'],
+            'userid' => (string) $previewUser['id'],
             'learnlesson' => (string) $learnLesson['slug'],
             // RELEASE 2.1: действительные ссылки предпросмотра и сброса пароля.
             'preview' => $preview['token'],

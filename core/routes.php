@@ -42,6 +42,9 @@ function registerCoreRoutes(): void
     addRoute('POST', '/admin/security', 'coreAdminSecurityAction', ['private' => true, 'permission' => 'manage']);
     // Пользователи: список зарегистрированных аккаунтов и их данных — только администратору.
     addRoute('GET', '/admin/users', 'coreAdminUsers', ['private' => true, 'permission' => 'manage']);
+    // Профиль конкретного аккаунта: правка данных и блокировка. Свой аккаунт правится на /admin/profile.
+    addRoute('GET', '/admin/users/{id}', 'coreAdminUser', ['private' => true, 'permission' => 'manage']);
+    addRoute('POST', '/admin/users/{id}', 'coreAdminUserAction', ['private' => true, 'permission' => 'manage']);
     // Общий сброс кеша: кнопки есть в настройках и в разделах тем.
     addRoute('POST', '/admin/cache/clear', 'coreCacheClear', ['private' => true, 'permission' => 'manage']);
     // Генерация текста — private POST с CSRF: ключ модели остаётся на сервере, браузер получает только текст.
@@ -1512,6 +1515,16 @@ function coreAdminSettingsAction(array $params = []): void
     finishAppAction(['ok' => true, 'error' => ''], '/admin/settings', 'settings_saved');
 }
 
+function usersAdminRoleLabel(string $role): string
+{
+    return match ($role) {
+        ROLES['admin'] => 'Администратор',
+        ROLES['editor'] => 'Редактор',
+        REGISTRATION_ROLE => 'Посетитель',
+        default => $role,
+    };
+}
+
 /**
  * Список аккаунтов: зарегистрированные посетители и сотрудники. Пароль и токены сессии из базы
  * не читаются вовсе — на экран уходят только данные, которые можно показывать администратору.
@@ -1532,12 +1545,7 @@ function usersAdminList(): array
             'name' => (string) $row['name'],
             'email' => (string) $row['email'],
             'role' => $role,
-            'roleLabel' => match ($role) {
-                ROLES['admin'] => 'Администратор',
-                ROLES['editor'] => 'Редактор',
-                REGISTRATION_ROLE => 'Посетитель',
-                default => $role,
-            },
+            'roleLabel' => usersAdminRoleLabel($role),
             'created' => formatRuDateTime(fromDb((string) $row['created_at'])),
             'status' => $row['blocked_at'] !== null ? 'Заблокирован' : 'Активен',
             'version' => (int) $row['session_version'],
@@ -1558,6 +1566,173 @@ function coreAdminUsers(array $params = []): void
         'alertReason' => $alertReason,
         'rows' => usersAdminList(),
     ], ['title' => 'Пользователи — админка', 'noindex' => true]);
+}
+
+/**
+ * Один аккаунт для экрана профиля. Пароль и хеш отсюда не попадают ни в данные шаблона.
+ *
+ * @return array{id: string, name: string, email: string, role: string, roleLabel: string, created: string, status: string, version: int, blocked: bool, self: bool}|null
+ */
+function usersAdminFind(string $id): ?array
+{
+    if ($id === '') {
+        return null;
+    }
+
+    $row = one(
+        'SELECT id, email, name, role, created_at, blocked_at, session_version FROM ' . t('user')
+            . ' WHERE id = ? LIMIT 1',
+        [$id]
+    );
+    if ($row === null) {
+        return null;
+    }
+
+    $role = (string) $row['role'];
+    $current = currentUser();
+
+    return [
+        'id' => (string) $row['id'],
+        'name' => (string) $row['name'],
+        'email' => (string) $row['email'],
+        'role' => $role,
+        'roleLabel' => usersAdminRoleLabel($role),
+        'created' => formatRuDateTime(fromDb((string) $row['created_at'])),
+        'status' => $row['blocked_at'] !== null ? 'Заблокирован' : 'Активен',
+        'version' => (int) $row['session_version'],
+        'blocked' => $row['blocked_at'] !== null,
+        'self' => is_array($current) && (string) $current['id'] === (string) $row['id'],
+    ];
+}
+
+/**
+ * Допустимые роли: три штатных значения плюс роль аккаунта, если она своя (перенос со старого
+ * портала). Иначе правка профиля молча переписала бы неизвестную роль на «Посетителя».
+ *
+ * @return list<array{value: string, label: string}>
+ */
+function usersAdminRoleOptions(string $current): array
+{
+    $options = [
+        ['value' => ROLES['admin'], 'label' => 'Администратор'],
+        ['value' => ROLES['editor'], 'label' => 'Редактор'],
+        ['value' => REGISTRATION_ROLE, 'label' => 'Посетитель'],
+    ];
+
+    if (!in_array($current, array_column($options, 'value'), true)) {
+        $options[] = ['value' => $current, 'label' => usersAdminRoleLabel($current)];
+    }
+
+    return $options;
+}
+
+/** @param array<string, string> $params */
+function coreAdminUser(array $params = []): void
+{
+    $alertReason = takeAdminFlashReason();
+    $target = usersAdminFind(trim((string) ($params['id'] ?? '')));
+
+    if ($target === null) {
+        notFound();
+    }
+
+    render('admin/user', [
+        'notice' => noticeForAdminScreen(CORE_NOTICE_TEXT),
+        'alertTitle' => adminFailureTitle($alertReason),
+        'alertReason' => $alertReason,
+        'user' => $target,
+        'roles' => usersAdminRoleOptions($target['role']),
+    ], ['title' => 'Профиль пользователя — админка', 'noindex' => true]);
+}
+
+/** @param array<string, string> $params */
+function coreAdminUserAction(array $params = []): void
+{
+    csrfCheck();
+
+    $id = trim((string) ($params['id'] ?? ''));
+    $target = usersAdminFind($id);
+
+    if ($target === null) {
+        notFound();
+    }
+
+    $to = '/admin/users/' . rawurlencode($id);
+
+    // Свою роль и блокировку администратор не трогает: иначе можно закрыть себе вход.
+    if ($target['self']) {
+        finishAppAction(
+            ['ok' => false, 'error' => 'Свою роль и блокировку менять нельзя — используйте «Профиль» в меню.'],
+            $to,
+            ''
+        );
+
+        return;
+    }
+
+    $op = postString('op');
+
+    if ($op === 'block' || $op === 'unblock') {
+        $stamp = $op === 'block' ? utcStamp(nowUtc()) : null;
+        // Одна и та же операция меняет и флаг, и номер сессии: живые куки перестают подходить сразу.
+        run(
+            'UPDATE ' . t('user') . ' SET blocked_at = ?, session_version = session_version + 1 WHERE id = ? LIMIT 1',
+            [$stamp, $id]
+        );
+        auditLog(
+            $op === 'block' ? 'user.block' : 'user.unblock',
+            'user',
+            $id,
+            [],
+            $op === 'block' ? 'Пользователь заблокирован' : 'Пользователь разблокирован'
+        );
+        finishAppAction(['ok' => true, 'error' => ''], $to, $op === 'block' ? 'user_blocked' : 'user_unblocked');
+
+        return;
+    }
+
+    if ($op !== 'save') {
+        finishAppAction(['ok' => false, 'error' => 'Неизвестное действие с пользователем.'], $to, '');
+
+        return;
+    }
+
+    $name = trim(postString('name'));
+    $email = mb_strtolower(trim(postString('email')));
+    $role = postString('role');
+    $allowed = array_column(usersAdminRoleOptions($target['role']), 'value');
+
+    if (!in_array($role, $allowed, true)) {
+        finishAppAction(['ok' => false, 'error' => 'Неизвестная роль пользователя.'], $to, '');
+
+        return;
+    }
+
+    if ($name === '' || mb_strlen($name) > 120) {
+        finishAppAction(['ok' => false, 'error' => 'Укажите имя не длиннее 120 символов.'], $to, '');
+
+        return;
+    }
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > LOGIN_EMAIL_MAX) {
+        finishAppAction(['ok' => false, 'error' => 'Укажите корректный адрес почты.'], $to, '');
+
+        return;
+    }
+
+    $taken = one('SELECT id FROM ' . t('user') . ' WHERE email = ? AND id <> ? LIMIT 1', [$email, $id]);
+    if ($taken !== null) {
+        finishAppAction(['ok' => false, 'error' => 'Этот адрес уже занят другим аккаунтом.'], $to, '');
+
+        return;
+    }
+
+    run(
+        'UPDATE ' . t('user') . ' SET name = ?, email = ?, role = ? WHERE id = ? LIMIT 1',
+        [$name, $email, $role, $id]
+    );
+    auditLog('user.update', 'user', $id, ['keys' => 'name,email,role'], 'Профиль пользователя изменён');
+    finishAppAction(['ok' => true, 'error' => ''], $to, 'user_saved');
 }
 
 /**
