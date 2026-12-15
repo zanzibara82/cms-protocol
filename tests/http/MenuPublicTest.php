@@ -142,6 +142,24 @@ final class MenuPublicTest extends TestCase
         self::assertStringNotContainsString('href="/sitemap.xml"', $body, 'статическая ссылка на карту сайта из подвала убрана');
     }
 
+    public function testЛоготипПодвалаСтоитЛевееКолонокМеню(): void
+    {
+        setOption('footer_logo', '/uploads/images/footer-logo-test.png');
+        createMenuItem('FOOTER', ['label' => 'Абонемент', 'href' => '/abonement', 'section' => 'Обучение'], nowUtc());
+
+        try {
+            $body = Kernel::get('/')['body'];
+            $logo = (int) mb_strpos($body, 'src="/uploads/images/footer-logo-test.png"');
+            $menu = (int) mb_strpos($body, '>Абонемент</a>');
+
+            self::assertGreaterThan(0, $logo, 'логотип подвала напечатан');
+            self::assertGreaterThan(0, $menu, 'пункт меню подвала напечатан');
+            self::assertLessThan($menu, $logo, 'логотип стоит слева от колонок меню, а не под ними');
+        } finally {
+            deleteOption('footer_logo');
+        }
+    }
+
     /** Раздел «Новости» нужен тестам независимости меню от приложений; ставим один раз. */
     private function ensureNewsInstalled(): void
     {

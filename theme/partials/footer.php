@@ -30,30 +30,39 @@ $showCopyright = in_array('copyright', $elements, true);
 ?>
 <footer class="mt-12 border-t border-ink/10 bg-cream">
     <div class="mx-auto w-full max-w-5xl px-4 py-8 text-sm sm:px-6">
-        <?php if ($showMenu): ?>
-            <div class="flex flex-wrap gap-x-4 gap-y-2">
-                <?php foreach ($columns as $section): ?>
-                    <div class="space-y-2">
-                        <h3 class="font-semibold"><?= e((string) $section['title']) ?></h3>
-                        <nav class="flex flex-col">
-                            <?php foreach ($section['links'] as $link): ?>
-                                <a class="inline-flex min-h-[44px] items-center hover:underline" href="<?= e((string) $link['href']) ?>"<?php if ((bool) $link['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e((string) $link['label']) ?></a>
-                            <?php endforeach; ?>
-                        </nav>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
-        <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <?php foreach ($elements as $element): ?>
-                <?php if ($element === 'brand' && $showBrand): ?>
+        <?php // Бренд стоит слева от колонок меню: на широком экране — отдельной колонкой, на узком — над меню.?>
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
+            <?php if ($showBrand): ?>
+                <div class="flex shrink-0 flex-col gap-2 sm:w-48">
                     <?php if ($footerLogo !== ''): ?>
                         <img class="h-8 w-auto" src="<?= e($footerLogo) ?>" alt="">
                     <?php endif; ?>
                     <?php if ($footerText !== ''): ?>
                         <p><?= e($footerText) ?></p>
                     <?php endif; ?>
-                <?php elseif ($element === 'links'): ?>
+                </div>
+            <?php endif; ?>
+            <?php if ($showMenu): ?>
+                <div class="flex flex-1 flex-wrap gap-x-4 gap-y-2">
+                    <?php foreach ($columns as $section): ?>
+                        <div class="space-y-2">
+                            <h3 class="font-semibold"><?= e((string) $section['title']) ?></h3>
+                            <nav class="flex flex-col">
+                                <?php foreach ($section['links'] as $link): ?>
+                                    <a class="inline-flex min-h-[44px] items-center hover:underline" href="<?= e((string) $link['href']) ?>"<?php if ((bool) $link['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e((string) $link['label']) ?></a>
+                                <?php endforeach; ?>
+                            </nav>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+        <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <?php foreach ($elements as $element): ?>
+                <?php if ($element === 'brand') {
+                    continue;
+                } ?>
+                <?php if ($element === 'links'): ?>
                     <?= partial('partials/bar-links', ['classes' => '']) /* @safe html */ ?>
                 <?php elseif ($element === 'languages'): ?>
                     <?= partial('partials/bar-languages', ['classes' => '']) /* @safe html */ ?>
