@@ -28,6 +28,20 @@ if ($course === null) {
         . '</section>';
 } else {
     $levelCode = $tree['level'] === null ? '' : (string) $tree['level']['code'];
+    // Замки сквозные: первая незакрытая открытая строка и есть место, где остановился ученик.
+    // Кнопка ведёт туда же, куда ведёт клик по названию урока, но без поиска по списку.
+    $nextLesson = null;
+    $hasCompleted = false;
+    foreach ($tree['modules'] as $module) {
+        foreach ($module['lessons'] as $lesson) {
+            if ($lesson['completed']) {
+                $hasCompleted = true;
+            } elseif ($lesson['unlocked'] && $nextLesson === null) {
+                $nextLesson = $lesson;
+            }
+        }
+    }
+    $startLabel = $hasCompleted ? 'Продолжить обучение' : 'Начать обучение';
     $items = '';
 
     foreach ($tree['modules'] as $module) {
@@ -60,6 +74,10 @@ if ($course === null) {
             ? '<p class="text-sm text-ink/60">' . e($course['description']) . '</p>'
             : '')
         . '</header>'
+        . ($nextLesson === null
+            ? ''
+            : '<div><a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-2 text-sm text-cream hover:opacity-90"'
+                . ' href="/lesson/' . rawurlencode((string) $nextLesson['slug']) . '">' . e($startLabel) . '</a></div>')
         . ($items === ''
             ? '<p class="rounded-xl border border-ink/10 bg-cream p-6 text-sm text-ink/70">'
                 . 'В курсе пока нет опубликованных модулей.</p>'

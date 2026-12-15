@@ -167,6 +167,23 @@ final class LearnStudentTest extends TestCase
         self::assertStringContainsString('/learn/module/' . self::$moduleBId, $page['body']);
     }
 
+    public function testКнопкаОбученияВедётВПервыйНепройденныйУрок(): void
+    {
+        $this->login();
+
+        $page = Kernel::get('/learn');
+
+        self::assertSame(200, $page['status']);
+        self::assertStringContainsString('href="/lesson/hello">Начать обучение</a>', $page['body']);
+
+        $this->markCompleted([self::$lessonOneId, self::$lessonTwoId]);
+
+        $page = Kernel::get('/learn');
+
+        self::assertStringContainsString('href="/lesson/family">Продолжить обучение</a>', $page['body']);
+        self::assertStringNotContainsString('Начать обучение', $page['body']);
+    }
+
     public function testСтраницыОбученияПечатаютВыровненныеКрошки(): void
     {
         $this->login();
