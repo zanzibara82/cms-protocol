@@ -86,6 +86,14 @@ final class PageSeoAdminTest extends TestCase
         self::assertStringContainsString('name="seo_schema"', $screen['body']);
         self::assertStringContainsString('Предпросмотр Title', $screen['body']);
 
+        // Подсказки обязаны показывать реальные настройки сайта, а не пример «Далее».
+        $site = rtrim((string) configValue('SITE_URL', ''), '/');
+        $name = trim((string) configValue('SITE_NAME', 'Сайт'));
+        self::assertStringContainsString('placeholder="' . $site . '/"', $screen['body'], 'пример канонического адреса — домен сайта');
+        self::assertStringContainsString('Название сайта: «' . $name . '»', $screen['body'], 'подсказка показывает имя сайта');
+        self::assertStringNotContainsString('далее.ру', $screen['body']);
+        self::assertStringNotContainsString('| Далее', $screen['body'], 'суффикс не добавляется движком — предпросмотр не врёт');
+
         $home = Kernel::get('/admin/pages/home?tab=seo');
         self::assertStringContainsString('name="op" value="save-page-seo"', $home['body']);
 

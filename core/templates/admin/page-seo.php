@@ -14,6 +14,10 @@ declare(strict_types=1);
  */
 
 $input = 'mt-1.5 w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm';
+// Подсказки и примеры берутся из настроек сайта: захардкоженный «Далее» и адрес
+// «далее.ру» сбивал с толку — название и адрес правятся в настройках сайта.
+$siteName = trim((string) configValue('SITE_NAME', 'Сайт'));
+$siteUrl = rtrim((string) configValue('SITE_URL', ''), '/');
 $previewTitle = trim((string) ($seo['seo_title'] ?? '')) !== '' ? (string) $seo['seo_title'] : $pageTitle;
 $previewDescription = trim((string) ($seo['seo_description'] ?? '')) !== '' ? (string) $seo['seo_description'] : $pageDescription;
 $robots = (string) ($seo['robots'] ?? '');
@@ -41,7 +45,8 @@ $content = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . ' maxlength="' . e((string) PAGE_SEO_MAX['seo_title']) . '" value="' . e((string) ($seo['seo_title'] ?? '')) . '">'
     . partial('partials/ai-button', ['field' => 'seo_title', 'prompt' => 'Напишите SEO-заголовок страницы до 60 символов, с ключевой фразой в начале. Верните только заголовок.'])
     . '</div>'
-    . '<span class="mt-1.5 block text-ink/60">Суффикс «| Далее» добавляется автоматически, если его нет.</span></label>'
+    . '<span class="mt-1.5 block text-ink/60">Название сайта: «' . e($siteName)
+    . '». Заголовок печатается как есть — добавьте название вручную, если оно нужно.</span></label>'
     . '<label class="block text-sm"><span class="block font-medium">H1</span>'
     . '<div class="flex items-start gap-2">'
     . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="seo_h1"'
@@ -60,7 +65,7 @@ $content = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<label class="block text-sm"><span class="block font-medium">Canonical URL</span>'
     . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="seo_canonical"'
     . ' maxlength="' . e((string) PAGE_SEO_MAX['canonical']) . '" value="' . e((string) ($seo['canonical'] ?? '')) . '"'
-    . ' placeholder="https://далее.ру/example">'
+    . ' placeholder="' . e($siteUrl . '/') . '">'
     . '<span class="mt-1.5 block text-ink/60">Оставьте пустым, чтобы использовать постоянный URL страницы. Только адрес на домене сайта.</span></label>'
     . '<div class="grid gap-3 sm:grid-cols-2">'
     . adminCheckbox('seo_index', 'Разрешить индексацию', '1', $indexAllowed)
@@ -97,7 +102,7 @@ $content = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '</div>'
     . '<div class="rounded-lg border border-ink/10 bg-cream p-3">'
     . '<p class="text-xs font-medium uppercase tracking-wide text-ink/50">Предпросмотр Title</p>'
-    . '<p class="mt-1 text-sm font-medium">' . e($previewTitle) . ' | Далее</p>'
+    . '<p class="mt-1 text-sm font-medium">' . e($previewTitle) . '</p>'
     . '<p class="mt-1 text-sm text-ink/70">' . e($previewDescription) . '</p>'
     . '</div>'
     . '<label class="block text-sm"><span class="block font-medium">Schema.org</span>'
