@@ -223,6 +223,128 @@ final class LandingThemeTest extends TestCase
         self::assertStringContainsString('mx-auto', $custom);
     }
 
+    public function testПерекрытыеСекцииТемыЛендингаДержатЕдиныйРитм(): void
+    {
+        $page = $this->page('landing', 'tema-perekrytiya');
+        $pageId = (string) $page['id'];
+        $full = ['width' => 'full'];
+
+        $this->section($pageId, 'hero', $full + [
+            'anchor' => 'verh',
+            'title' => 'Первый экран',
+            'note' => 'Подпись первого экрана',
+        ]);
+        $this->section($pageId, 'page_nav', $full + ['anchor' => 'menu']);
+        $this->section($pageId, 'band', $full + [
+            'anchor' => 'polosa',
+            'badge' => 'О системе',
+            'title' => 'Полоса',
+            'note' => 'Короткий факт',
+        ]);
+        $this->section($pageId, 'cards', $full + [
+            'anchor' => 'kartochki',
+            'title' => 'Карточки',
+            'items' => [
+                ['title' => 'Первая', 'text' => 'Текст первой', 'note' => 'Шаг'],
+                ['title' => 'Вторая', 'text' => 'Текст второй', 'note' => 'Шаг'],
+            ],
+        ]);
+        $this->section($pageId, 'split', $full + [
+            'anchor' => 'tekst-kartinka',
+            'title' => 'Текст и картинка',
+            'image' => '/assets/cms/admin.png',
+            'image_alt' => 'Админка',
+            'items' => [['title' => 'Пункт', 'text' => 'Пояснение']],
+            'buttons' => [['label' => 'Кнопка', 'href' => '#dal-she', 'blank' => '']],
+        ]);
+        $this->section($pageId, 'gallery', $full + [
+            'anchor' => 'galereya',
+            'title' => 'Галерея',
+            'items' => [
+                ['image' => '/assets/cms/admin.png', 'title' => 'Кадр 1'],
+                ['image' => '/assets/cms/admin-news.png', 'title' => 'Кадр 2'],
+                ['image' => '/assets/cms/admin-commerce.png', 'title' => 'Кадр 3'],
+                ['image' => '/assets/cms/admin-classifieds.png', 'title' => 'Кадр 4'],
+            ],
+        ]);
+        $this->section($pageId, 'steps', $full + [
+            'anchor' => 'shagi',
+            'title' => 'Шаги',
+            'items' => [
+                ['title' => 'Шаг 1', 'text' => 'Первый'],
+                ['title' => 'Шаг 2', 'text' => 'Второй'],
+                ['title' => 'Шаг 3', 'text' => 'Третий'],
+                ['title' => 'Шаг 4', 'text' => 'Четвёртый'],
+            ],
+        ]);
+        $this->section($pageId, 'table', $full + [
+            'anchor' => 'tablica',
+            'title' => 'Ведомость',
+            'items' => [['title' => 'Строка', 'text' => 'Значение', 'note' => 'Примечание']],
+        ]);
+        $this->section($pageId, 'faq', $full + [
+            'anchor' => 'voprosy',
+            'title' => 'Вопросы',
+            'items' => [['title' => 'Вопрос?', 'text' => 'Ответ.']],
+        ]);
+        $this->section($pageId, 'cta', $full + [
+            'anchor' => 'dal-she',
+            'title' => 'Дальше',
+            'buttons' => [
+                ['label' => 'Первая', 'href' => '/', 'blank' => ''],
+                ['label' => 'Вторая', 'href' => '/login', 'blank' => ''],
+            ],
+        ]);
+
+        $response = Kernel::get('/tema-perekrytiya');
+        self::assertSame(200, $response['status']);
+        $body = $response['body'];
+
+        $nav = $this->sectionHtml($body, 'menu');
+        self::assertStringContainsString('sticky top-0', $nav);
+        self::assertStringContainsString('href="#polosa"', $nav);
+        self::assertStringContainsString('О системе', $nav, 'В меню идёт короткая подпись из badge');
+        self::assertStringContainsString('min-h-[44px]', $nav);
+
+        $band = $this->sectionHtml($body, 'polosa');
+        self::assertStringContainsString('w-full px-4 sm:px-6 lg:px-10', $band);
+        self::assertStringContainsString('bg-cream', $band);
+        self::assertStringContainsString('Короткий факт', $band);
+
+        $cards = $this->sectionHtml($body, 'kartochki');
+        self::assertStringContainsString('sm:grid-cols-2 lg:grid-cols-3', $cards);
+        self::assertStringContainsString('bg-cream', $cards);
+
+        $split = $this->sectionHtml($body, 'tekst-kartinka');
+        self::assertStringContainsString('lg:grid-cols-2', $split);
+        self::assertStringContainsString('src="/assets/cms/admin.png"', $split);
+        self::assertStringContainsString('min-h-[44px]', $split);
+
+        $gallery = $this->sectionHtml($body, 'galereya');
+        self::assertStringContainsString('sm:grid-cols-2', $gallery);
+        self::assertStringNotContainsString('lg:grid-cols-3', $gallery, 'Большая галерея идёт в две колонки');
+        self::assertSame(4, substr_count($gallery, '<figure'));
+
+        $steps = $this->sectionHtml($body, 'shagi');
+        self::assertStringContainsString('lg:grid-cols-4', $steps);
+        self::assertStringContainsString('bg-ink text-base', $steps);
+
+        $table = $this->sectionHtml($body, 'tablica');
+        self::assertStringContainsString('<table', $table);
+        self::assertStringContainsString('overflow-x-auto', $table);
+        self::assertStringContainsString('Примечание', $table);
+
+        $faq = $this->sectionHtml($body, 'voprosy');
+        self::assertStringContainsString('<details', $faq);
+        self::assertStringContainsString('faq-summary', $faq);
+        self::assertStringContainsString('bg-cream', $faq);
+
+        $cta = $this->sectionHtml($body, 'dal-she');
+        self::assertStringContainsString('bg-ink', $cta);
+        self::assertStringContainsString('bg-cream', $cta);
+        self::assertSame(2, substr_count($cta, 'min-h-[44px]'));
+    }
+
     /** @return array<string, mixed> */
     private function page(string $layout, string $slug): array
     {

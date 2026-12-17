@@ -34,12 +34,19 @@ $hasContent = $badge !== '' || $title !== '' || $paragraphs !== [] || $cards !==
     || $buttons !== [] || $image !== '';
 $primaryButton = 'inline-flex min-h-[44px] items-center justify-center rounded-lg bg-cream px-5 py-2.5 font-semibold text-ink hover:bg-cream/90';
 $secondaryButton = 'inline-flex min-h-[44px] items-center justify-center rounded-lg border border-cream/40 bg-ink/20 px-5 py-2.5 font-semibold text-cream hover:bg-cream/10';
+// Четыре карточки — это полоса показателей: на широком экране они встают в один ряд.
+$cardsClass = count($cards) === 4
+    ? 'mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4'
+    : 'mt-8 grid gap-4 sm:grid-cols-2';
 ?>
 <?php if ($hasContent): ?>
     <section class="relative w-full overflow-hidden bg-ink py-20 text-cream sm:py-28"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
         <?php if ($image !== ''): ?>
             <img class="absolute inset-0 size-full object-cover" src="<?= e($image) ?>" alt="<?= e((string) $section['image_alt']) ?>">
             <div class="absolute inset-0 bg-linear-to-r from-ink/95 via-ink/80 to-ink/50"></div>
+        <?php else: ?>
+            <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-cream/10 blur-3xl" aria-hidden="true"></div>
         <?php endif; ?>
         <div class="relative w-full">
             <?= partial('partials/section-open', ['section' => $section]) ?>
@@ -53,7 +60,7 @@ $secondaryButton = 'inline-flex min-h-[44px] items-center justify-center rounded
                     <p class="mt-4 max-w-3xl text-lg text-cream/85"><?= e($paragraph) ?></p>
                 <?php endforeach; ?>
                 <?php if ($cards !== []): ?>
-                    <div class="mt-8 grid gap-4 sm:grid-cols-2">
+                    <div class="<?= e($cardsClass) ?>">
                         <?php foreach ($cards as $index => $card): ?>
                             <?php
                             // Класс плашки собирается в переменную: PHP-блок внутри class читается

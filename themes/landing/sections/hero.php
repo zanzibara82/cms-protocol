@@ -24,6 +24,9 @@ $secondaryButton = 'inline-flex min-h-[44px] items-center justify-center rounded
         <?php if ($image !== ''): ?>
             <img class="absolute inset-0 size-full object-cover" src="<?= e($image) ?>" alt="<?= e((string) $section['image_alt']) ?>">
             <div class="absolute inset-0 bg-linear-to-r from-ink/90 via-ink/75 to-ink/40"></div>
+        <?php else: ?>
+            <div class="pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-accent/25 blur-3xl" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-cream/10 blur-3xl" aria-hidden="true"></div>
         <?php endif; ?>
         <div class="relative w-full">
             <?= partial('partials/section-open', ['section' => $section]) ?>

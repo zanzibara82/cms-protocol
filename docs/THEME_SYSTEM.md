@@ -194,13 +194,25 @@ CSP разрешает `style-src 'unsafe-inline'`; `script-src 'self'` не м�
   полями, `standard`/`wide` — центрированные контейнеры, `custom` — `max-width` из настроек.
   Подложки full-bleed секций печатаются на самом `<section>` и доходят до краёв экрана.
 - **Первый экран** (`sections/hero.php`): `min-h-screen`, абсолютная картинка на всю ширину,
-  тёмный градиент и светлый текст; кнопки с зоной нажатия 44 px.
+  тёмный градиент и светлый текст; без картинки фон остаётся тёмным с мягкими акцентами.
+  Кнопки с зоной нажатия 44 px.
 - **Баннер** (`sections/banner.php`): картинка или тёмный фон на всю секцию, светлый текст,
-  карточки «до/после» на светлых плашках; пустые карточки отсекаются, как в ядре.
+  карточки «до/после» на светлых плашках; четыре карточки-показателя встают в один ряд на
+  широком экране, пустые карточки отсекаются, как в ядре.
 - **Видео** (`sections/video.php`): плеер и постер во всю ширину без скруглений и боковых
   полей; локальный файл проверяется `pagesVideoFile()`, чужие URL и не-видео отсекаются.
+- **Остальные секции** (`sections/head.php`, `band.php`, `cards.php`, `split.php`, `gallery.php`,
+  `steps.php`, `table.php`, `faq.php`, `cta.php`, `page_nav.php`): тема перекрывает шаблоны
+  ядра через `partial()` и держит единый ритм `py-16 sm:py-24`, чередование подложек
+  `bg-cream`/`bg-paper`, тёмные `cta` и `banner`, крупные скругления и зону нажатия 44 px.
+  Галерея из четырёх и более кадров раскладывается в две колонки, чтобы скриншоты читались;
+  `page_nav` печатает залипающую полосу ссылок по якорям страницы.
 - Тема объявляет в манифесте `layouts: ["landing", "blank"]` и `supports: ["preview",
   "custom-layouts"]`; скриншот для каталога — `preview.jpg`.
+- **Проверочная страница** о NovaCMS: `scripts/seed-landing-cms.php --write` собирает
+  `/test-novacms` из одиннадцати секций (`hero`, `page_nav`, `band`, `cards`, `split`, `banner`,
+  `gallery`, `steps`, `table`, `faq`, `cta`); скриншоты для неё — копии
+  `docs/screenshots/` в `public/assets/cms/`.
 
 ---
 
@@ -240,7 +252,9 @@ CSP разрешает `style-src 'unsafe-inline'`; `script-src 'self'` не м�
 | `core/routes.php` | маршруты `GET/POST /admin/themes` и `/admin/design` |
 | `core/notice.php` | ключи `theme_*`, `design_saved` |
 | `themes/school/` | первая тема: школа английского |
-| `themes/landing/` | тема лендинга: полная ширина, бесшовные секции, hero/banner/video |
+| `themes/landing/` | тема лендинга: полная ширина, бесшовные секции, перекрытия секций |
+| `themes/landing/sections/` | hero, banner, video, head, band, cards, split, gallery, steps, table, faq, cta, page_nav |
+| `scripts/seed-landing-cms.php` | проверочная страница `/test-novacms` о возможностях NovaCMS |
 | `tests/http/LandingThemeTest.php` | каркас и секции темы «Лендинг» |
 | `tests/unit/ThemeRegistryTest.php` | манифест и реестр |
 | `tests/unit/DesignSystemTest.php` | правила палитры и типографики |

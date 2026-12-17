@@ -260,7 +260,9 @@ docker compose -f docker-compose.dev.yml up -d
 (31 ядро и 4 вклада приложений) со всеми полями проверяет `scripts/check-all-blocks.php --write` —
 он собирает страницу `/test-vse-bloki` и печатает маркеры для проверки публичной отдачи.
 Лендинг-пример по структуре themashina.ru создаёт `scripts/seed-landing-themashina.php --write` —
-страница `/test-themashina`.
+страница `/test-themashina`. Страницу о NovaCMS на теме `landing` создаёт
+`scripts/seed-landing-cms.php --write` — `/test-novacms`; её скриншоты лежат в `public/assets/cms/`
+(копии из `docs/screenshots/`).
 
 Стенд: PHP 8.3.36, MySQL и Mailpit в контейнерах; все порты открыты только на loopback.
 Синтаксис кода совместим с PHP 8.1, но установщик не пропускает 8.1 и версии ниже исправленной

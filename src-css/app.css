@@ -88,6 +88,17 @@ details[open] .section-chevron {
   transform: rotate(180deg);
 }
 
+/* Вопросы на лендинге: маркер браузера скрыт, плюс при раскрытии становится крестиком. */
+.faq-summary {
+  list-style: none;
+}
+.faq-summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .faq-chevron {
+  transform: rotate(45deg);
+}
+
 /* Плавающая кнопка сохранения: без изменений неактивна, с изменениями — зелёная. */
 .admin-save-button[data-dirty="1"] {
   background-color: var(--color-good);
