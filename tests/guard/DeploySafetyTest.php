@@ -363,6 +363,8 @@ final class DeploySafetyTest extends TestCase
         foreach ([
             '/themes/school/theme.json',
             '/themes/school/layout.php',
+            '/themes/landing/theme.json',
+            '/themes/landing/layout.php',
             '/bin/cron.php',
             '/backup/',
             '/dump/',

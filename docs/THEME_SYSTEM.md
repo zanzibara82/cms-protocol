@@ -17,6 +17,14 @@ themes/
     page.php        ← (необязательно) перекрывает встроенный шаблон страницы
     partials/       ← (необязательно) перекрывает партиалы
     sections/       ← (необязательно) перекрывает виды секций
+  landing/          ← полноширинная тема лендинга (см. §5.3)
+    theme.json
+    layout.php
+    layout-landing.php
+    home.php
+    page.php
+    partials/section-open.php
+    sections/hero.php, banner.php, video.php
 ```
 
 Тема перекрывает **только те файлы, которые положила**. Нет `page.php` — берётся встроенный.
@@ -170,6 +178,32 @@ CSP разрешает `style-src 'unsafe-inline'`; `script-src 'self'` не м�
 
 ---
 
+## 5.3. Тема «Лендинг» (`themes/landing`)
+
+Тема для страниц-лендингов: секции идут во всю ширину экрана, без внешнего контейнера и
+боковых полей у каркаса, а соседние блоки стыкуются без зазоров.
+
+- **Каркас** (`layout.php`): `main` всегда `w-full` без `max-w-*` и `px-*`/`py-*`, поэтому
+  полноширинными остаются и главная, и обычные страницы. Шапка и подвал включаются флагами
+  `pageLayoutPlan()`; макеты `landing` и `blank` снимают обвязку. `layout-landing.php`
+  подключает тот же каркас с маркером `data-theme-layout="landing"` на `<body>`.
+- **Главная и страница** (`home.php`, `page.php`): секции собираются `pagesSectionsHtml()`;
+  на макетах `landing`/`blank` хлебные крошки не печатаются, на остальных остаются компактной
+  полосой в ограниченном контейнере.
+- **Ширина секций** (`partials/section-open.php`): `full` — `w-full` с читаемыми внутренними
+  полями, `standard`/`wide` — центрированные контейнеры, `custom` — `max-width` из настроек.
+  Подложки full-bleed секций печатаются на самом `<section>` и доходят до краёв экрана.
+- **Первый экран** (`sections/hero.php`): `min-h-screen`, абсолютная картинка на всю ширину,
+  тёмный градиент и светлый текст; кнопки с зоной нажатия 44 px.
+- **Баннер** (`sections/banner.php`): картинка или тёмный фон на всю секцию, светлый текст,
+  карточки «до/после» на светлых плашках; пустые карточки отсекаются, как в ядре.
+- **Видео** (`sections/video.php`): плеер и постер во всю ширину без скруглений и боковых
+  полей; локальный файл проверяется `pagesVideoFile()`, чужие URL и не-видео отсекаются.
+- Тема объявляет в манифесте `layouts: ["landing", "blank"]` и `supports: ["preview",
+  "custom-layouts"]`; скриншот для каталога — `preview.jpg`.
+
+---
+
 ## 6. Ограничения (честно)
 
 | Что | Статус |
@@ -205,7 +239,9 @@ CSP разрешает `style-src 'unsafe-inline'`; `script-src 'self'` не м�
 | `core/templates/admin/design.php` | экран оформления |
 | `core/routes.php` | маршруты `GET/POST /admin/themes` и `/admin/design` |
 | `core/notice.php` | ключи `theme_*`, `design_saved` |
-| `themes/school/` | первая тема |
+| `themes/school/` | первая тема: школа английского |
+| `themes/landing/` | тема лендинга: полная ширина, бесшовные секции, hero/banner/video |
+| `tests/http/LandingThemeTest.php` | каркас и секции темы «Лендинг» |
 | `tests/unit/ThemeRegistryTest.php` | манифест и реестр |
 | `tests/unit/DesignSystemTest.php` | правила палитры и типографики |
 | `tests/unit/ThemeTransferTest.php` | выгрузка и защита ввоза |

@@ -147,6 +147,7 @@ esac
 # dump/ — дампы с персональными данными, bin/cron.php — служебный запуск.
 for path in /core/bootstrap.php /config.php /config.sample.php /sql/0001_core_baseline.sql \
   /apps/news/manifest.php /admin/layout.php /themes/school/theme.json /themes/school/layout.php \
+  /themes/landing/theme.json /themes/landing/layout.php \
   /bin/cron.php /backup/ /dump/ /composer.json /docs/deploy-checklist.md; do
   code="$(status_of "$path")"
   if [[ "$code" == '200' ]]; then

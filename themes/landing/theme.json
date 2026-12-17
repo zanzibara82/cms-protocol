@@ -1,0 +1,17 @@
+{
+  "slug": "landing",
+  "name": "Лендинг",
+  "version": "1.0.0",
+  "description": "Тема лендинга: секции во всю ширину экрана, бесшовные блоки, крупный первый экран с картинкой или видео.",
+  "author": "NovaCMS",
+  "license": "proprietary",
+  "cms": ">=2.3.0",
+  "preview": "preview.jpg",
+  "colors": {
+    "paper": "#fdf6ec",
+    "ink": "#2b2118",
+    "accent": "#d97706"
+  },
+  "layouts": ["landing", "blank"],
+  "supports": ["preview", "custom-layouts"]
+}
