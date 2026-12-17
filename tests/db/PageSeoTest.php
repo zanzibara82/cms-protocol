@@ -177,4 +177,17 @@ final class PageSeoTest extends TestCase
         self::assertStringNotContainsString('<greater>', $head);
         self::assertStringNotContainsString('</script><script>', $head);
     }
+
+    public function testПолныйКаноникалСвоегоСайтаНеЗадваиваетДомен(): void
+    {
+        $site = rtrim((string) configValue('SITE_URL', ''), '/');
+        $seo = pageSeoByPageId('');
+        $seo['canonical'] = $site . '/about';
+
+        $head = pageSeoHeadTags($seo, 'Заголовок', 'Описание', '/about');
+
+        self::assertStringContainsString('<link rel="canonical" href="' . $site . '/about">', $head);
+        self::assertStringNotContainsString($site . '/' . $site, $head);
+        self::assertStringContainsString('property="og:url" content="' . $site . '/about"', $head);
+    }
 }

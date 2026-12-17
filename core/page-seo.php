@@ -225,7 +225,11 @@ function pageSeoRobots(array $seo, bool $noindex): string
 function pageSeoHeadTags(array $seo, string $title, string $description, string $path): string
 {
     $canonical = trim((string) ($seo['canonical'] ?? ''));
-    $url = absoluteUrl($canonical !== '' ? $canonical : $path);
+    // Вкладка принимает и путь, и полный адрес своего сайта; absoluteUrl() умеет только путь,
+    // поэтому готовый полный адрес не трогаем — иначе домен приклеится второй раз.
+    $url = $canonical !== '' && preg_match('#^https?://#i', $canonical) === 1
+        ? $canonical
+        : absoluteUrl($canonical !== '' ? $canonical : $path);
     $html = '<link rel="canonical" href="' . e($url) . '">';
 
     $ogTitle = trim((string) ($seo['og_title'] ?? '')) !== '' ? (string) $seo['og_title'] : $title;
