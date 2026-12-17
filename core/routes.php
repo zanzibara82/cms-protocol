@@ -1760,7 +1760,11 @@ function coreAdminUserAction(array $params = []): void
             [],
             $op === 'block' ? 'Пользователь заблокирован' : 'Пользователь разблокирован'
         );
-        finishAppAction(['ok' => true, 'error' => ''], $to, $op === 'block' ? 'user_blocked' : 'user_unblocked');
+        $notice = match ($op) {
+            'block' => 'user_blocked',
+            default => 'user_unblocked',
+        };
+        finishAppAction(['ok' => true, 'error' => ''], $to, $notice);
 
         return;
     }
