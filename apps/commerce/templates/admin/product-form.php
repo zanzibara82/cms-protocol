@@ -108,7 +108,7 @@ $textField = static function (string $id, string $label, string $name, string $m
     $message = (string) ($errors[$id] ?? '');
 
     return '<label class="block" for="' . e($id) . '">'
-        . '<span class="text-sm text-ink/60">' . e($label) . '</span>'
+        . '<span class="text-sm text-ink/70">' . e($label) . '</span>'
         . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . ($message !== '' ? ' border-red-400' : ' border-ink/20')
         . ' px-3 py-2" id="' . e($id) . '" name="' . e($name) . '"'
         . ($max !== '' ? ' maxlength="' . e($max) . '"' : '')
@@ -134,7 +134,7 @@ $formHead = '<form class="space-y-6 rounded-xl border border-ink/10 bg-white p-6
 $formPrices = '<div class="grid gap-4 sm:grid-cols-3">';
 foreach (['price_retail' => 'Цена', 'price_promo' => 'Промо-цена (ниже обычной)', 'price_cost' => 'Себестоимость служебная'] as $name => $label) {
     $formPrices .= '<label class="block" for="' . e($name) . '">'
-        . '<span class="text-sm text-ink/60">' . e($label) . '</span>'
+        . '<span class="text-sm text-ink/70">' . e($label) . '</span>'
         . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError($name)
         . ' px-3 py-2" id="' . e($name) . '" name="' . e($name) . '" inputmode="decimal"'
         . ' value="' . e($priceValue($name)) . '">'
@@ -143,7 +143,7 @@ foreach (['price_retail' => 'Цена', 'price_promo' => 'Промо-цена (�
 }
 
 $formPrices .= '<label class="block" for="currency">'
-    . '<span class="text-sm text-ink/60">Валюта</span>'
+    . '<span class="text-sm text-ink/70">Валюта</span>'
     . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('currency')
     . ' px-3 py-2" id="currency" name="currency">';
 foreach (COMMERCE_CURRENCIES as $code) {
@@ -153,7 +153,7 @@ foreach (COMMERCE_CURRENCIES as $code) {
 $formPrices .= '</select>' . $fieldError('currency') . '</label>';
 
 $formPrices .= '<label class="block" for="stock">'
-    . '<span class="text-sm text-ink/60">Остаток</span>'
+    . '<span class="text-sm text-ink/70">Остаток</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('stock')
     . ' px-3 py-2" id="stock" name="stock" type="number" min="0" max="'
     . e((string) COMMERCE_QTY_MAX) . '" value="'
@@ -162,7 +162,7 @@ $formPrices .= '<label class="block" for="stock">'
     . '</label>';
 
 $formPrices .= '<label class="block" for="status">'
-    . '<span class="text-sm text-ink/60">Состояние</span>'
+    . '<span class="text-sm text-ink/70">Состояние</span>'
     . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('status')
     . ' px-3 py-2" id="status" name="status">';
 foreach (COMMERCE_PRODUCT_STATUSES as $key) {
@@ -174,7 +174,7 @@ $formPrices .= '</select>' . $fieldError('status') . '</label>';
 $formPrices .= '</div>';
 
 $fieldset = '<fieldset class="space-y-2 mt-6">'
-    . '<legend class="text-sm text-ink/60">Рубрики товара</legend>';
+    . '<legend class="text-sm text-ink/70">Рубрики товара</legend>';
 foreach ($categories as $row) {
     $fieldset .= '<label class="inline-flex min-h-[44px] items-center gap-2 text-sm">'
         . '<input class="min-h-[44px] h-5 w-5 shrink-0 rounded border border-ink/20 bg-white" type="checkbox" name="categories[]" value="'
@@ -187,7 +187,7 @@ foreach ($categories as $row) {
 $fieldset .= '</fieldset>';
 
 $indexBlock = '<fieldset class="space-y-2 mt-6">'
-    . '<legend class="text-sm text-ink/60">Индексация</legend>'
+    . '<legend class="text-sm text-ink/70">Индексация</legend>'
     . '<label class="inline-flex min-h-[44px] items-center gap-2 text-sm">'
     . '<input class="min-h-[44px] h-5 w-5 shrink-0 rounded border border-ink/20 bg-white" type="checkbox" name="noindex"'
     . ($value('noindex') === '1' ? ' checked' : '') . '>'
@@ -200,7 +200,7 @@ $indexBlock = '<fieldset class="space-y-2 mt-6">'
 $attributesBlock = '';
 if ($attributes !== []) {
     $attributesBlock .= '<fieldset class="space-y-3 mt-6">'
-        . '<legend class="text-sm text-ink/60">Характеристики рубрик</legend>';
+        . '<legend class="text-sm text-ink/70">Характеристики рубрик</legend>';
 
     foreach ($attributes as $attribute) {
         $attrId = (string) $attribute['id'];
@@ -223,7 +223,7 @@ if ($attributes !== []) {
             }
 
             $attributesBlock .= '<label class="block" for="attr_' . $attrId . '">'
-                . '<span class="text-sm text-ink/60">' . e((string) $attribute['label']) . '</span>'
+                . '<span class="text-sm text-ink/70">' . e((string) $attribute['label']) . '</span>'
                 . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2"'
                 . ' id="attr_' . $attrId . '" name="' . e($name) . '">'
                 . $options
@@ -233,7 +233,7 @@ if ($attributes !== []) {
                 ? ' (' . e((string) $attribute['unit']) . ')' : '';
 
             $attributesBlock .= '<label class="block" for="attr_' . $attrId . '">'
-                . '<span class="text-sm text-ink/60">' . e((string) $attribute['label']) . $unitSuffix . '</span>'
+                . '<span class="text-sm text-ink/70">' . e((string) $attribute['label']) . $unitSuffix . '</span>'
                 . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2"'
                 . ' id="attr_' . $attrId . '" name="' . e($name) . '" inputmode="decimal"'
                 . ' value="' . e($current) . '">'
@@ -245,14 +245,14 @@ if ($attributes !== []) {
 }
 
 $seoBlock = '<fieldset class="space-y-2 mt-6">'
-    . '<legend class="text-sm text-ink/60">SEO (необязательно)</legend>'
+    . '<legend class="text-sm text-ink/70">SEO (необязательно)</legend>'
     . '<div class="grid gap-4 sm:grid-cols-2">'
     . $textField('seo_title', 'SEO-заголовок', 'seo_title', '120')
     . $textField('seo_description', 'SEO-описание', 'seo_description', '300')
     . '</div></fieldset>';
 
 $bodyBlock = '<fieldset class="space-y-3 mt-6">'
-    . '<legend class="text-sm text-ink/60">Описание (абзацы; **выделение** читается)</legend>';
+    . '<legend class="text-sm text-ink/70">Описание (абзацы; **выделение** читается)</legend>';
 
 $paragraphCount = max(3, count($paragraphs) + 1);
 for ($i = 0; $i < $paragraphCount; $i++) {
@@ -273,7 +273,6 @@ if ($bodyMessage !== '') {
 $bodyBlock .= '</fieldset>';
 
 $content = $nav
-    . '<h1 class="text-2xl font-bold">' . e($heading) . '</h1>'
     . ($isEdit
         ? '<a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 py-2 text-sm hover:bg-ink/5" href="'
         . e($action . '/variants') . '">Варианты товара</a>'

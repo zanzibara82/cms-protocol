@@ -32,7 +32,7 @@ $hasHead = trim((string) $section['badge']) !== ''
             <?php if ($hasHead): ?>
                 <?= partial('sections/head', ['section' => $section, 'tag' => 'h2']) ?>
             <?php endif; ?>
-            <nav class="no-scrollbar flex items-center gap-1 overflow-x-auto py-2" aria-label="Навигация по странице">
+            <nav class="relative no-scrollbar flex items-center gap-1 overflow-x-auto py-2" aria-label="Навигация по странице">
                 <?php foreach ($links as $link): ?>
                     <a class="inline-flex min-h-[44px] flex-none items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold text-ink/70 hover:bg-ink/5 hover:text-ink" href="#<?= e($link['anchor']) ?>"><?= e($link['title']) ?></a>
                 <?php endforeach; ?>

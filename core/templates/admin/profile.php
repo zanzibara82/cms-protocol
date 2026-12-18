@@ -16,7 +16,7 @@ $person = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidd
     . '</svg>';
 
 // Превью small: рядом с ним справа стоит поле выбора файла (layout 'side' у частила).
-$preview = '<span class="inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ink/20 bg-cream text-ink/60">'
+$preview = '<span class="inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ink/20 bg-cream text-ink/70">'
     . ($avatar !== ''
         ? '<img class="h-full w-full object-cover" src="' . e($avatar) . '" alt="Аватар" loading="lazy">'
         : $person)

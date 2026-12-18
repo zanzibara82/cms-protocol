@@ -44,7 +44,7 @@ $note = trim((string) ($section['note'] ?? ''));
                                         <p class="mt-1 text-ink/80"><?= e($region['text']) ?></p>
                                     <?php endif; ?>
                                     <?php if ($region['note'] !== ''): ?>
-                                        <p class="mt-2 text-sm text-ink/50"><?= e($region['note']) ?></p>
+                                        <p class="mt-2 text-sm text-ink/70"><?= e($region['note']) ?></p>
                                     <?php endif; ?>
                                 </li>
                             <?php endforeach; ?>
@@ -60,7 +60,7 @@ $note = trim((string) ($section['note'] ?? ''));
                 </div>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

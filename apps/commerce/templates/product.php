@@ -41,7 +41,7 @@ $breadcrumbs[] = ['label' => (string) $product['title'], 'href' => ''];
         <?php endif; ?>
         <p class="flex flex-wrap items-baseline gap-3">
             <?php if ($product['price_promo'] !== null && !$priceFrom): ?>
-                <s class="text-lg text-ink/50"><?= e(commerceFormatMoney(commerceCents((float) $product['price_retail']), (string) $product['currency'])) ?></s>
+                <s class="text-lg text-ink/70"><?= e(commerceFormatMoney(commerceCents((float) $product['price_retail']), (string) $product['currency'])) ?></s>
             <?php endif; ?>
             <span class="text-2xl font-bold"><?= e($priceFrom ? 'от ' . $priceHtml : $priceHtml) ?></span>
         </p>
@@ -61,7 +61,7 @@ $breadcrumbs[] = ['label' => (string) $product['title'], 'href' => ''];
             <input type="hidden" name="id" value="<?= e((string) $product['id']) ?>">
             <input type="hidden" name="back" value="<?= e('/shop/' . rawurlencode((string) $product['slug'])) ?>">
             <label for="qty">
-                <span class="block text-sm text-ink/60">Количество</span>
+                <span class="block text-sm text-ink/70">Количество</span>
                 <input class="mt-1.5 min-h-[44px] w-24 rounded-lg border border-ink/20 bg-white px-3 py-2" id="qty" name="qty" type="number" min="1" max="<?= e((string) min((int) $product['stock'], COMMERCE_CART_MAX_QTY)) ?>" value="1">
             </label>
             <button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:bg-ink/90" type="submit">В корзину</button>
@@ -83,7 +83,7 @@ $breadcrumbs[] = ['label' => (string) $product['title'], 'href' => ''];
                         <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/10 bg-white p-4">
                             <div class="min-w-0">
                                 <p class="font-medium"><?= e((string) $variant['title']) ?></p>
-                                <p class="text-xs text-ink/50">
+                                <p class="text-xs text-ink/70">
                                     <?= e((string) $variant['sku']) ?>
                                     <span class="tabular-nums">· остаток: <?= e((string) $variant['stock']) ?></span>
                                 </p>
@@ -91,7 +91,7 @@ $breadcrumbs[] = ['label' => (string) $product['title'], 'href' => ''];
                             <div class="flex flex-wrap items-center gap-3">
                                 <span class="font-bold">
                                     <?php if ($variant['price_retail_cents'] > 0): ?>
-                                        <s class="mr-2 font-normal text-ink/50"><?= e(commerceFormatMoney((int) $variant['price_retail_cents'], (string) $variant['currency'])) ?></s>
+                                        <s class="mr-2 font-normal text-ink/70"><?= e(commerceFormatMoney((int) $variant['price_retail_cents'], (string) $variant['currency'])) ?></s>
                                     <?php endif; ?>
                                     <?= e(commerceFormatMoney((int) $variant['price_cents'], (string) $variant['currency'])) ?>
                                 </span>
@@ -108,7 +108,7 @@ $breadcrumbs[] = ['label' => (string) $product['title'], 'href' => ''];
                         <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/10 bg-cream p-4">
                             <div class="min-w-0">
                                 <p class="font-medium"><?= e((string) $variant['title']) ?></p>
-                                <p class="text-xs text-ink/50"><?= e((string) $variant['sku']) ?></p>
+                                <p class="text-xs text-ink/70"><?= e((string) $variant['sku']) ?></p>
                             </div>
                             <span class="text-sm text-ink/70">Нет в наличии</span>
                         </li>
@@ -119,18 +119,18 @@ $breadcrumbs[] = ['label' => (string) $product['title'], 'href' => ''];
     <?php endif; ?>
 
     <dl class="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-        <dt class="font-medium text-ink/60">Артикул</dt>
+        <dt class="font-medium text-ink/70">Артикул</dt>
         <dd class="tabular-nums"><?= e((string) $product['sku']) ?></dd>
         <?php if ((string) ($product['barcode'] ?? '') !== ''): ?>
-            <dt class="font-medium text-ink/60">Штрихкод</dt>
+            <dt class="font-medium text-ink/70">Штрихкод</dt>
             <dd class="tabular-nums"><?= e((string) $product['barcode']) ?></dd>
         <?php endif; ?>
         <?php if ($variants === []): ?>
-            <dt class="font-medium text-ink/60">Наличие</dt>
+            <dt class="font-medium text-ink/70">Наличие</dt>
             <dd><?= e($inStock ? 'В наличии: ' . (string) $product['stock'] : 'Нет в наличии') ?></dd>
         <?php endif; ?>
         <?php foreach ($specs as $spec): ?>
-            <dt class="font-medium text-ink/60"><?= e((string) $spec['label']) ?></dt>
+            <dt class="font-medium text-ink/70"><?= e((string) $spec['label']) ?></dt>
             <dd class="tabular-nums"><?= e((string) $spec['value']) ?><?= e($spec['unit'] !== null && (string) $spec['unit'] !== '' ? ' ' . (string) $spec['unit'] : '') ?></dd>
         <?php endforeach; ?>
     </dl>

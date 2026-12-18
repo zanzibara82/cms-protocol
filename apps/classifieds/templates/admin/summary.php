@@ -15,7 +15,7 @@ $panel = static function (string $title, string $href, array $lines): string {
     $rows = '';
     foreach ($lines as $label => $value) {
         $rows .= '<div class="flex items-baseline justify-between gap-2 border-b border-ink/10 py-1">'
-            . '<dt class="text-sm text-ink/60">' . e($label) . '</dt>'
+            . '<dt class="text-sm text-ink/70">' . e($label) . '</dt>'
             . '<dd class="font-medium tabular-nums">' . e((string) $value) . '</dd></div>';
     }
 
@@ -25,7 +25,6 @@ $panel = static function (string $title, string $href, array $lines): string {
 };
 
 $content = $nav
-    . '<h1 class="text-2xl font-bold">Доска объявлений</h1>'
     . '<div class="grid gap-3 sm:grid-cols-2">'
     . $panel('Категории', '/classifieds/admin/categories', [
         'всего' => $counts['categories'],
@@ -42,7 +41,7 @@ $content = $nav
         'новых' => $counts['reports'],
     ])
     . '</div>'
-    . '<p class="mt-4 text-sm text-ink/60">Продавцов на доске: ' . e((string) $counts['sellers']) . '.</p>';
+    . '<p class="mt-4 text-sm text-ink/70">Продавцов на доске: ' . e((string) $counts['sellers']) . '.</p>';
 
 $notice = $notice === '' ? null : $notice;
-/* @safe html */ echo partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]) . adminShell('Доска', $content, $notice);
+/* @safe html */ echo partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]) . adminShell('Доска объявлений', $content, $notice);

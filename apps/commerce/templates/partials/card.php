@@ -12,7 +12,7 @@ $priceCents = $promo ? commerceCents((float) $product['price_promo']) : commerce
 $stock = (int) $product['stock'];
 // Тон подписи об остатке: класс собран в переменную до разметки, чтобы страж стилей
 // не видел в атрибуте ни литералов, ни арифметики.
-$stockTone = $stock > 5 ? 'text-ink/60' : 'text-red-700';
+$stockTone = $stock > 5 ? 'text-ink/70' : 'text-red-700';
 
 ?>
 <article class="flex flex-col gap-3 rounded-xl border border-ink/10 bg-white p-4">
@@ -25,12 +25,12 @@ $stockTone = $stock > 5 ? 'text-ink/60' : 'text-red-700';
     </h3>
 
     <?php if ((string) ($product['brand'] ?? '') !== ''): ?>
-        <p class="text-sm text-ink/60"><?= e((string) $product['brand']) ?></p>
+        <p class="text-sm text-ink/70"><?= e((string) $product['brand']) ?></p>
     <?php endif; ?>
 
     <p class="text-xl font-bold">
         <?php if ($promo): ?>
-            <s class="mr-2 text-base font-normal text-ink/50"><?= e(commerceFormatMoney(commerceCents((float) $product['price_retail']), (string) $product['currency'])) ?></s>
+            <s class="mr-2 text-base font-normal text-ink/70"><?= e(commerceFormatMoney(commerceCents((float) $product['price_retail']), (string) $product['currency'])) ?></s>
         <?php endif; ?>
         <?= e(commerceFormatMoney($priceCents, (string) $product['currency'])) ?>
     </p>

@@ -63,19 +63,19 @@ const SEO_NOTICE_TEXT = [
  */
 function seoAdminNav(string $currentPath): string
 {
-    $render = static function (array $paths, string $label) use ($currentPath): string {
-        // Активной считается самая длинная подходящая вкладка: адрес «/seo/admin/stats» подходит
-        // и «Метаданным» (общий префикс), и «Обзору» — и открыт именно «Обзор».
-        $activeHref = '';
+    // Активной считается самая длинная подходящая вкладка по обоим блокам сразу: иначе
+    // корневой адрес «/seo/admin» перехватывал бы вложенные страницы статистики.
+    $activeHref = '';
 
-        foreach (array_keys($paths) as $href) {
-            $matches = $currentPath === $href || str_starts_with($currentPath, $href . '/');
+    foreach (array_keys(SEO_NAV_PATHS + SEO_STATS_NAV_PATHS) as $href) {
+        $matches = $currentPath === $href || str_starts_with($currentPath, $href . '/');
 
-            if ($matches && strlen($href) > strlen($activeHref)) {
-                $activeHref = $href;
-            }
+        if ($matches && strlen($href) > strlen($activeHref)) {
+            $activeHref = $href;
         }
+    }
 
+    $render = static function (array $paths, string $label) use ($activeHref): string {
         $items = '';
         foreach ($paths as $href => $tabLabel) {
             $active = $href === $activeHref;

@@ -27,7 +27,7 @@ foreach ($rows as $row) {
             . '<input type="hidden" name="id" value="' . e((string) $row['id']) . '">'
             . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:bg-ink/90" name="op" value="resolve">Закрыть жалобу</button>'
             . '</form>'
-        : '<p class="text-sm text-ink/60">Закрыта' . ($resolved !== '' ? ' ' . e($resolved) : '')
+        : '<p class="text-sm text-ink/70">Закрыта' . ($resolved !== '' ? ' ' . e($resolved) : '')
             . ((string) ($row['resolver_name'] ?? '') !== '' ? ' · ' . e((string) $row['resolver_name']) : '') . '</p>';
 
     $items .= '<li class="space-y-2 rounded-xl border border-ink/10 bg-white p-4">'
@@ -36,9 +36,9 @@ foreach ($rows as $row) {
         . '<p class="font-medium"><a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-accent" href="'
         . e('/classifieds/' . rawurlencode((string) $row['listing_slug'])) . '">'
         . e((string) $row['listing_title']) . '</a></p>'
-        . '<p class="text-sm text-ink/60">' . e($reason) . ($created !== '' ? ' · ' . e($created) : '')
+        . '<p class="text-sm text-ink/70">' . e($reason) . ($created !== '' ? ' · ' . e($created) : '')
         . ($new ? '' : ' · <span class="rounded bg-ink/10 px-2 py-0.5 text-xs">закрыта</span>') . '</p>'
-        . '<p class="text-sm text-ink/60">Заявитель: ' . e((string) $row['reporter_name']) . ' · ' . e((string) $row['reporter_email']) . '</p>'
+        . '<p class="text-sm text-ink/70">Заявитель: ' . e((string) $row['reporter_name']) . ' · ' . e((string) $row['reporter_email']) . '</p>'
         . ($comment !== '' ? '<p class="text-sm text-ink/80">' . e($comment) . '</p>' : '')
         . '</div>'
         . $resolve
@@ -46,7 +46,6 @@ foreach ($rows as $row) {
 }
 
 $content = $nav
-    . '<h1 class="text-2xl font-bold">Жалобы</h1>'
     . ($items === ''
         ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Жалоб пока нет.</p>'
         : '<ul class="space-y-3">' . $items . '</ul>');

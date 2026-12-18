@@ -24,7 +24,7 @@ foreach ($notifications as $notification) {
         : '';
 
     $rows .= '<li class="rounded-xl border border-ink/10 bg-white p-4">'
-        . '<p class="flex flex-wrap items-center gap-2 text-sm text-ink/60">' . e($kind) . $unreadMark
+        . '<p class="flex flex-wrap items-center gap-2 text-sm text-ink/70">' . e($kind) . $unreadMark
         . ($date !== '' ? ' · ' . e($date) : '') . '</p>'
         . '<p class="mt-1 text-ink/80">' . e((string) $notification['body']) . '</p>'
         . $link

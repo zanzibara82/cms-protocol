@@ -8,6 +8,6 @@ declare(strict_types=1);
  * ленты печатает исходный шаблон приложения — тема добавляет обвязку, а не заменяет логику.
  */
 ?>
-<p class="mb-4 text-xs text-ink/50" data-theme-template="news/feed">Лента оформлена темой «Школа».</p>
+<p class="mb-4 text-xs text-ink/70" data-theme-template="news/feed">Лента оформлена темой «Школа».</p>
 <?php
 require dirname(__DIR__, 4) . '/apps/news/templates/feed.php';

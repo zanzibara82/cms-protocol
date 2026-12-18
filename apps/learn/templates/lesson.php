@@ -76,7 +76,7 @@ if ($step === 'intro') {
     $body = '<div class="space-y-3">'
         . '<h2 class="text-xl font-semibold">Цели урока</h2>'
         . ($objectives === ''
-            ? '<p class="text-sm text-ink/60">Цели урока пока не заполнены.</p>'
+            ? '<p class="text-sm text-ink/70">Цели урока пока не заполнены.</p>'
             : '<ul class="space-y-2">' . $objectives . '</ul>')
         . '</div>';
 } elseif ($step === 'vocab') {
@@ -85,12 +85,12 @@ if ($step === 'intro') {
         $rows .= '<tr class="border-b border-ink/10 align-top">'
             . '<td class="px-2 py-3">'
             . '<span class="font-medium">' . e($word['word']) . '</span>'
-            . '<br><span class="text-sm text-ink/60">' . e($word['ipa']) . '</span>'
+            . '<br><span class="text-sm text-ink/70">' . e($word['ipa']) . '</span>'
             . '</td>'
             . '<td class="px-2 py-3">' . e($word['translation']) . '</td>'
             . '<td class="px-2 py-3 text-sm">'
             . '<span>' . e($word['example_en']) . '</span>'
-            . '<br><span class="text-ink/60">' . e($word['example_ru']) . '</span>'
+            . '<br><span class="text-ink/70">' . e($word['example_ru']) . '</span>'
             . '</td>'
             . '</tr>';
     }
@@ -98,10 +98,10 @@ if ($step === 'intro') {
     $body = '<div class="space-y-3">'
         . '<h2 class="text-xl font-semibold">Слова урока</h2>'
         . ($rows === ''
-            ? '<p class="text-sm text-ink/60">Слова к этому уроку пока не добавлены.</p>'
-            : '<div class="overflow-x-auto rounded-xl border border-ink/10 bg-white">'
+            ? '<p class="text-sm text-ink/70">Слова к этому уроку пока не добавлены.</p>'
+            : '<div class="relative overflow-x-auto rounded-xl border border-ink/10 bg-white">'
                 . '<table class="w-full text-left text-sm">'
-                . '<thead class="border-b border-ink/10 text-xs uppercase tracking-wide text-ink/50">'
+                . '<thead class="border-b border-ink/10 text-xs uppercase tracking-wide text-ink/70">'
                 . '<tr><th class="px-2 py-2">Слово</th><th class="px-2 py-2">Перевод</th><th class="px-2 py-2">Пример</th></tr>'
                 . '</thead><tbody>' . $rows . '</tbody></table></div>')
         . '</div>';
@@ -126,20 +126,20 @@ if ($step === 'intro') {
     $body = '<div class="space-y-3">'
         . '<h2 class="text-xl font-semibold">Грамматика</h2>'
         . ($cards === ''
-            ? '<p class="text-sm text-ink/60">Правил к этому уроку пока нет.</p>'
+            ? '<p class="text-sm text-ink/70">Правил к этому уроку пока нет.</p>'
             : '<div class="space-y-3">' . $cards . '</div>')
         . '</div>';
 } elseif ($step === 'exercises') {
     if ($exercise === null) {
         $body = '<div class="space-y-3">'
             . '<h2 class="text-xl font-semibold">Упражнения</h2>'
-            . '<p class="text-sm text-ink/60">К этому уроку пока нет упражнений.</p>'
+            . '<p class="text-sm text-ink/70">К этому уроку пока нет упражнений.</p>'
             . '</div>';
     } else {
         $position = 'Упражнение ' . (string) $exerciseIndex . ' из ' . (string) $exerciseTotal;
         $locked = ($exercise['done'] ?? false) === true || (($attempt['correct'] ?? false) === true);
         $body = '<div class="space-y-4">'
-            . '<p class="text-sm tabular-nums text-ink/60">' . e($position) . '</p>'
+            . '<p class="text-sm tabular-nums text-ink/70">' . e($position) . '</p>'
             . learnRenderExercise($exercise, $attempt ?? [])
             . '<div class="flex flex-wrap gap-2">'
             . '<a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-2 text-sm hover:bg-ink/5"'
@@ -157,7 +157,7 @@ if ($step === 'intro') {
     if ($test === null) {
         $body = '<div class="space-y-3">'
             . '<h2 class="text-xl font-semibold">Мини-тест урока</h2>'
-            . '<p class="text-sm text-ink/60">У этого урока нет мини-теста.</p>'
+            . '<p class="text-sm text-ink/70">У этого урока нет мини-теста.</p>'
             . '</div>';
     } elseif ($testResult !== null) {
         $score = (int) ($testResult['score'] ?? 0);
@@ -200,7 +200,7 @@ if ($step === 'intro') {
                     . (!$isCorrect && $correctText !== ''
                         ? '<p class="text-sm">Правильный ответ: ' . e($correctText) . '</p>'
                         : '')
-                    . ($explanation !== '' ? '<p class="text-sm text-ink/60">' . e($explanation) . '</p>' : '')
+                    . ($explanation !== '' ? '<p class="text-sm text-ink/70">' . e($explanation) . '</p>' : '')
                     . '</article>';
             }
         }
@@ -211,11 +211,11 @@ if ($step === 'intro') {
             . '<p class="text-3xl font-bold tabular-nums">' . e((string) $score) . '%</p>'
             . '<p class="font-medium ' . ($passed ? 'text-emerald-700' : 'text-red-700') . '">'
             . ($passed ? 'Тест сдан' : 'Тест не сдан') . '</p>'
-            . '<p class="text-sm text-ink/60">Порог: ' . e((string) $passScore) . '%.</p>'
+            . '<p class="text-sm text-ink/70">Порог: ' . e((string) $passScore) . '%.</p>'
             . ($xp > 0 ? '<p>Начислено: +' . e((string) $xp) . ' XP</p>' : '')
             . ($moduleXp > 0 ? '<p>Бонус модуля: +' . e((string) $moduleXp) . ' XP</p>' : '')
             . ($alreadyCompleted
-                ? '<p class="text-sm text-ink/60">Повторная сдача урока опыт не начисляет.</p>'
+                ? '<p class="text-sm text-ink/70">Повторная сдача урока опыт не начисляет.</p>'
                 : '')
             . '<div class="flex flex-wrap gap-2">'
             . '<a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:bg-ink/90"'
@@ -270,7 +270,7 @@ if ($step === 'intro') {
         $trophyTone = match ($trophy) {
             'gold' => 'text-amber-700',
             'silver' => 'text-ink/70',
-            default => 'text-ink/60',
+            default => 'text-ink/70',
         };
 
         $wins = '';
@@ -284,14 +284,14 @@ if ($step === 'intro') {
             }
         }
 
-        $focusHtml = '<p class="text-sm text-ink/60">Слабого места не видно: все навыки урока закрыты верно.</p>';
+        $focusHtml = '<p class="text-sm text-ink/70">Слабого места не видно: все навыки урока закрыты верно.</p>';
         $focus = $award['focus'] ?? null;
         if (is_array($focus)) {
             $focusHtml = '<div class="space-y-1 rounded-lg border border-ink/10 bg-cream p-3">'
                 . '<p class="font-medium">На что обратить внимание: ' . e((string) ($focus['label'] ?? '')) . '</p>'
                 . '<p class="text-sm">Верно ' . e((string) (int) ($focus['right'] ?? 0)) . ' из '
                 . e((string) (int) ($focus['total'] ?? 0)) . '.</p>'
-                . '<p class="text-sm text-ink/60">' . e((string) ($focus['hint'] ?? '')) . '</p>'
+                . '<p class="text-sm text-ink/70">' . e((string) ($focus['hint'] ?? '')) . '</p>'
                 . '</div>';
         }
 
@@ -319,7 +319,7 @@ if ($step === 'intro') {
         . '<p>Пройдено упражнений: ' . e((string) $meta['done_count']) . ' из ' . e((string) $meta['total_exercises']) . '.</p>'
         . ($meta['completed']
             ? '<p class="font-medium">Урок засчитан.</p>'
-            : '<p class="text-sm text-ink/60">Засчитайте урок, завершив упражнения и мини-тест.</p>')
+            : '<p class="text-sm text-ink/70">Засчитайте урок, завершив упражнения и мини-тест.</p>')
         . ($meta['module_completed'] ? '<p class="font-medium">Модуль закрыт целиком.</p>' : '')
         . $awardHtml
         . ($next !== null
@@ -351,7 +351,7 @@ $content = '<section class="space-y-6">'
         ['label' => 'Урок ' . (string) $lesson['sort'] . '. ' . (string) $lesson['title'], 'href' => ''],
     ]])
     . '<header class="space-y-2">'
-    . '<p class="text-sm text-ink/60">' . e($meta['level_code']) . ' · Модуль ' . e((string) $module['sort']) . ': ' . e($module['title']) . '</p>'
+    . '<p class="text-sm text-ink/70">' . e($meta['level_code']) . ' · Модуль ' . e((string) $module['sort']) . ': ' . e($module['title']) . '</p>'
     . '<h1 class="text-3xl font-bold">Урок ' . e((string) $lesson['sort']) . '. ' . e($lesson['title']) . '</h1>'
     . ($lesson['description'] !== '' ? '<p class="text-ink/70">' . e($lesson['description']) . '</p>' : '')
     . '<div class="flex flex-wrap gap-1">' . $stepper . '</div>'

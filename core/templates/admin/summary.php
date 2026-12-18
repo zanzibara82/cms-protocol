@@ -16,11 +16,11 @@ $rows = '';
 foreach ($apps as $app) {
     $rows .= '<li class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 py-2">'
         . '<a class="inline-flex min-h-[44px] items-center font-medium hover:underline" href="' . e($app['href']) . '">' . e($app['title']) . '</a>'
-        . '<span class="text-sm text-ink/60">' . e($app['state']) . '</span></li>';
+        . '<span class="text-sm text-ink/70">' . e($app['state']) . '</span></li>';
 }
 
 if ($rows === '') {
-    $rows = '<li class="py-2 text-sm text-ink/60">Разделов пока нет — установите их на странице «Приложения».</li>';
+    $rows = '<li class="py-2 text-sm text-ink/70">Разделов пока нет — установите их на странице «Приложения».</li>';
 }
 
 $cards = '';
@@ -31,7 +31,7 @@ foreach ([
     ['label' => 'PHP', 'value' => $phpVersion],
 ] as $card) {
     $cards .= '<div class="rounded-lg border border-ink/10 bg-white p-4">'
-        . '<dt class="text-sm text-ink/60">' . e($card['label']) . '</dt>'
+        . '<dt class="text-sm text-ink/70">' . e($card['label']) . '</dt>'
         . '<dd class="mt-1 font-medium">' . e($card['value']) . '</dd></div>';
 }
 

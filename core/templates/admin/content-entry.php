@@ -55,7 +55,7 @@ if ($termOptions !== []) {
     <p><a class="inline-flex min-h-[44px] items-center text-sm hover:underline" href="/<?= e((string) $type['slug']) ?>/<?= e((string) $entry['slug']) ?>" target="_blank" rel="noopener noreferrer">Открыть публичную страницу</a></p>
 <?php endif; ?>
 <?php if (!$isNew && (string) $entry['status'] !== CONTENT_STATUS_PUBLISHED && roleGrantsManage(currentUser())): ?>
-    <p class="text-sm text-ink/60">Черновик виден только сотрудникам редакции по прямому адресу.</p>
+    <p class="text-sm text-ink/70">Черновик виден только сотрудникам редакции по прямому адресу.</p>
 <?php endif; ?>
 
 <form class="space-y-4" method="post" action="<?= e($target) ?>" enctype="multipart/form-data">
@@ -72,7 +72,7 @@ if ($termOptions !== []) {
                 <input class="min-h-[44px] <?= e($input) ?>" type="text" name="title" value="<?= e((string) $values['title']) ?>" required></label>
             <label class="block min-w-0 text-sm"><span class="block font-medium">Адрес записи</span>
                 <input class="min-h-[44px] <?= e($input) ?> font-mono" type="text" name="slug" value="<?= e((string) $values['slug']) ?>">
-                <span class="mt-1.5 block text-ink/60">Без ввода соберётся из заголовка. Прежний адрес после смены продолжит работать.</span></label>
+                <span class="mt-1.5 block text-ink/70">Без ввода соберётся из заголовка. Прежний адрес после смены продолжит работать.</span></label>
         </div>
         <div class="mt-3 grid gap-3 sm:grid-cols-2">
             <label class="block min-w-0 text-sm"><span class="block font-medium">SEO-заголовок</span>
@@ -112,7 +112,7 @@ if ($termOptions !== []) {
                             <option value="<?= e($child['id']) ?>"<?php if ($selected): ?> selected<?php endif; ?>><?= e($child['title']) ?> (<?= e($child['slug']) ?>)</option>
                         <?php endforeach; ?>
                     </select>
-                    <span class="mt-1.5 block text-ink/60">Выберите записи из дочернего типа — они пойдут списком на карточке.</span>
+                    <span class="mt-1.5 block text-ink/70">Выберите записи из дочернего типа — они пойдут списком на карточке.</span>
                 </label>
             </section>
         <?php endif; ?>
@@ -122,7 +122,7 @@ if ($termOptions !== []) {
 
 <?php if (!$isNew): ?>
     <?php if (!$canEdit): ?>
-        <p class="text-sm text-ink/60">Правка полей доступна редактору; вы видите запись в режиме чтения.</p>
+        <p class="text-sm text-ink/70">Правка полей доступна редактору; вы видите запись в режиме чтения.</p>
     <?php endif; ?>
     <?php if ($schedules !== []): ?>
         <section class="rounded-lg border border-ink/10 bg-white p-4">
@@ -140,7 +140,7 @@ if ($termOptions !== []) {
                     </li>
                 <?php endforeach; ?>
             </ul>
-            <p class="mt-2 text-sm text-ink/60">Пока есть расписание, статус записи меняется только после его отмены.</p>
+            <p class="mt-2 text-sm text-ink/70">Пока есть расписание, статус записи меняется только после его отмены.</p>
         </section>
     <?php endif; ?>
     <section class="rounded-lg border border-ink/10 bg-white p-4">
@@ -158,7 +158,7 @@ if ($termOptions !== []) {
                 </select></label>
             <button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 bg-white px-3 py-1.5 text-sm hover:bg-ink/5" type="submit"<?= e($canPublish ? '' : ' disabled') ?>>Изменить статус</button>
         </form>
-        <p class="mt-1.5 text-sm text-ink/60">Публикация и архив требуют права «публикация». Отложенный вывод настраивается отдельной формой ниже.</p>
+        <p class="mt-1.5 text-sm text-ink/70">Публикация и архив требуют права «публикация». Отложенный вывод настраивается отдельной формой ниже.</p>
         <p class="mt-1.5"><a class="inline-flex min-h-[44px] items-center text-sm hover:underline" href="/admin/editorial?<?= e(http_build_query(['type' => 'entry', 'id' => $entryId])) ?>">История, сравнение и комментарии</a></p>
     </section>
     <?php if ($canSchedule && (string) $entry['status'] !== CONTENT_STATUS_ARCHIVED): ?>

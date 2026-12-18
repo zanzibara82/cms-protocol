@@ -44,35 +44,35 @@ $stateText = match ($state) {
 $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6" method="post" action="/seo/admin/search/source">'
     . csrfField()
     . '<label class="block" for="search_provider">'
-    . '<span class="text-sm text-ink/60">Источник</span>'
+    . '<span class="text-sm text-ink/70">Источник</span>'
     . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 bg-white px-3 py-2" id="search_provider" name="provider">'
     . $providerOptions . '</select>'
     . '</label>'
     . '<label class="block" for="search_site">'
-    . '<span class="text-sm text-ink/60">' . ($isYandex ? 'Сайт в Метрике' : 'Сайт в поисковике') . '</span>'
+    . '<span class="text-sm text-ink/70">' . ($isYandex ? 'Сайт в Метрике' : 'Сайт в поисковике') . '</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" type="text" id="search_site" name="site"'
     . ' value="' . e($site) . '" placeholder="' . ($isYandex ? 'https://example.com/' : 'https://example.com/ или sc-domain:example.com') . '">'
-    . '<span class="mt-1.5 block text-sm text-ink/60">Так адрес выглядит в панели поисковика. Другие формы источник не принимает.</span>'
+    . '<span class="mt-1.5 block text-sm text-ink/70">Так адрес выглядит в панели поисковика. Другие формы источник не принимает.</span>'
     . '</label>'
     . '<label class="block" for="search_client_id">'
-    . '<span class="text-sm text-ink/60">' . ($isYandex ? 'Номер счётчика' : 'Идентификатор клиента') . '</span>'
+    . '<span class="text-sm text-ink/70">' . ($isYandex ? 'Номер счётчика' : 'Идентификатор клиента') . '</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" type="text" id="search_client_id" name="client_id"'
     . ' value="' . e($clientId) . '">'
-    . '<span class="mt-1.5 block text-sm text-ink/60">У тестового источника клиента нет: он ничего не выдаёт и никуда не ходит.</span>'
+    . '<span class="mt-1.5 block text-sm text-ink/70">У тестового источника клиента нет: он ничего не выдаёт и никуда не ходит.</span>'
     . '</label>'
     . '<label class="block" for="search_client_secret">'
-    . '<span class="text-sm text-ink/60">' . ($isYandex ? 'OAuth-токен Метрики' : 'Клиентский секрет') . '</span>'
+    . '<span class="text-sm text-ink/70">' . ($isYandex ? 'OAuth-токен Метрики' : 'Клиентский секрет') . '</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" type="password" id="search_client_secret" name="client_secret"'
     . ' value="" autocomplete="new-password">'
-    . '<span class="mt-1.5 block text-sm text-ink/60">'
+    . '<span class="mt-1.5 block text-sm text-ink/70">'
     . ($secretSet ? 'Секрет задан и на экран обратно не выводится.' : 'Секрет не задан.')
     . ' Оставьте поле пустым, чтобы прежний секрет сохранился: показать его второй раз мы не можем.</span>'
     . '</label>'
     . '<label class="block" for="search_redirect">'
-    . '<span class="text-sm text-ink/60">Адрес возврата</span>'
+    . '<span class="text-sm text-ink/70">Адрес возврата</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 bg-white px-3 py-2" type="text" id="search_redirect" name="redirect"'
     . ' value="' . e($redirectUri) . '" readonly>'
-    . '<span class="mt-1.5 block text-sm text-ink/60">Этот адрес нужно указать в панели источника — в списке разрешённых '
+    . '<span class="mt-1.5 block text-sm text-ink/70">Этот адрес нужно указать в панели источника — в списке разрешённых '
     . 'адресов возврата. Он приходит сюда, а не из строки запроса: иначе код ушёл бы туда, куда указал бы кто-то другой.</span>'
     . '</label>'
     . ($errorHtml === '' ? '' : '<div>' . $errorHtml . '</div>')
@@ -98,7 +98,6 @@ $disconnectHtml = '<form class="space-y-3 rounded-xl border border-ink/10 bg-whi
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">Источник поиска</h1>'
     . '<p class="text-sm text-ink/70">Здесь подключается официальный источник данных: Google Search Console или Яндекс Метрика отдаёт '
     . 'запросы, показы, клики, CTR и позиции по нашему сайту. Без подключения этих данных нет, и подставлять '
     . 'свою статистику вместо данных поисковика мы не будем.</p>'
@@ -106,7 +105,7 @@ $content = $nav
     . '<p class="rounded-lg border border-ink/10 bg-cream p-4 text-sm text-ink/70">Состояние: ' . $stateText . '</p>'
     . $formHtml
     . $disconnectHtml
-    . '<p class="text-xs text-ink/60">Клиентский секрет и токены хранятся в базе сайта и на экран не выводятся. '
+    . '<p class="text-xs text-ink/70">Клиентский секрет и токены хранятся в базе сайта и на экран не выводятся. '
     . 'Доступ к базе — доступ к интеграции: тот, кто может читать таблицы, может и пользоваться токеном. '
     . 'Токен выдаётся источником только на чтение и только для нашего сайта.</p>';
 

@@ -22,15 +22,15 @@ $content = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p
     . '<label class="block text-sm"><span class="block font-medium">Модель</span>'
     . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="ai_model"'
     . ' maxlength="' . AI_AGENT_MODEL_MAX . '" value="' . e($aiSettings['model']) . '">'
-    . '<span class="mt-1.5 block text-ink/60">Например, gpt-4o-mini. Пустое поле отключает генерацию.</span></label>'
+    . '<span class="mt-1.5 block text-ink/70">Например, gpt-4o-mini. Пустое поле отключает генерацию.</span></label>'
     . '<label class="block text-sm"><span class="block font-medium">Базовый адрес API</span>'
     . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="ai_base_url"'
     . ' maxlength="' . AI_AGENT_BASE_MAX . '" value="' . e($aiSettings['base_url']) . '">'
-    . '<span class="mt-1.5 block text-ink/60">Только https и публичный адрес; внутренние сети недоступны.</span></label>'
+    . '<span class="mt-1.5 block text-ink/70">Только https и публичный адрес; внутренние сети недоступны.</span></label>'
     . '<label class="block text-sm"><span class="block font-medium">Ключ API</span>'
     . '<input class="min-h-[44px] ' . e($input) . '" type="password" name="ai_api_key"'
     . ' maxlength="' . AI_AGENT_KEY_MAX . '" value="" autocomplete="off">'
-    . '<span class="mt-1.5 block text-ink/60">' . e($keyHint) . '</span></label>'
+    . '<span class="mt-1.5 block text-ink/70">' . e($keyHint) . '</span></label>'
     . adminCheckbox('ai_clear_key', 'Удалить сохранённый ключ', '1', false)
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 text-sm font-medium text-cream hover:opacity-90" type="submit">Сохранить настройки ИИ</button>'
     . '</section>';

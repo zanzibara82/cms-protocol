@@ -37,7 +37,7 @@ $gridClass = count($items) === 4
             </ol>
         <?php endif; ?>
         <?php if ($note !== ''): ?>
-            <p class="mt-6 text-sm text-ink/55"><?= e($note) ?></p>
+            <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
         <?php endif; ?>
     </div>
 </section>

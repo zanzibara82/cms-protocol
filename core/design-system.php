@@ -23,8 +23,8 @@ const DESIGN_COLOR_DEFAULTS = [
     'paper' => '#fdf6ec',
     'cream' => '#fff9ef',
     'ink' => '#2b2118',
-    'accent' => '#d97706',
-    'good' => '#16a34a',
+    'accent' => '#a84a0a',
+    'good' => '#166534',
     'bad' => '#dc2626',
 ];
 

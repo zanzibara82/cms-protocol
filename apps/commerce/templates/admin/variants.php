@@ -99,38 +99,38 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . '<input type="hidden" name="op" value="' . e($op) . '">'
     . '<div class="grid gap-4 sm:grid-cols-2">'
     . '<label class="block" for="variant_title">'
-    . '<span class="text-sm text-ink/60">Название варианта</span>'
+    . '<span class="text-sm text-ink/70">Название варианта</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('title') . ' px-3 py-2" id="variant_title"'
     . ' name="title" maxlength="' . e((string) COMMERCE_TITLE_MAX) . '" value="' . e($value('title')) . '">'
     . $fieldError('title')
     . '</label>'
     . '<label class="block" for="variant_sku">'
-    . '<span class="text-sm text-ink/60">Артикул (SKU) варианта</span>'
+    . '<span class="text-sm text-ink/70">Артикул (SKU) варианта</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('sku') . ' px-3 py-2" id="variant_sku"'
     . ' name="sku" maxlength="' . e((string) COMMERCE_SKU_MAX) . '" value="' . e($value('sku')) . '">'
     . $fieldError('sku')
     . '</label>'
     . '<label class="block" for="variant_price">'
-    . '<span class="text-sm text-ink/60">Цена</span>'
+    . '<span class="text-sm text-ink/70">Цена</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('price_retail') . ' px-3 py-2"'
     . ' id="variant_price" name="price_retail" inputmode="decimal" value="' . e($value('price_retail')) . '">'
     . $fieldError('price_retail')
     . '</label>'
     . '<label class="block" for="variant_promo">'
-    . '<span class="text-sm text-ink/60">Промо-цена (ниже обычной)</span>'
+    . '<span class="text-sm text-ink/70">Промо-цена (ниже обычной)</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('price_promo') . ' px-3 py-2"'
     . ' id="variant_promo" name="price_promo" inputmode="decimal" value="' . e($value('price_promo')) . '">'
     . $fieldError('price_promo')
     . '</label>'
     . '<label class="block" for="variant_stock">'
-    . '<span class="text-sm text-ink/60">Остаток</span>'
+    . '<span class="text-sm text-ink/70">Остаток</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('stock') . ' px-3 py-2"'
     . ' id="variant_stock" name="stock" type="number" min="0" max="' . e((string) COMMERCE_QTY_MAX) . '"'
     . ' value="' . e($value('stock')) . '">'
     . $fieldError('stock')
     . '</label>'
     . '<label class="block" for="variant_supplier">'
-    . '<span class="text-sm text-ink/60">Поставщик</span>'
+    . '<span class="text-sm text-ink/70">Поставщик</span>'
     . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('supplier') . ' px-3 py-2"'
     . ' id="variant_supplier" name="supplier">' . $options . '</select>'
     . $fieldError('supplier')
@@ -168,12 +168,12 @@ foreach ($variants as $row) {
         . ' href="' . e($variantsPath . '/' . rawurlencode((string) $row['id'])) . '">'
         . e((string) $row['title']) . '</a>'
         . ($isEdit && $variant !== null && (string) $variant['id'] === (string) $row['id']
-            ? ' <span class="text-xs text-ink/50">в форме ниже</span>' : '')
+            ? ' <span class="text-xs text-ink/70">в форме ниже</span>' : '')
         . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3">' . e((string) $row['sku']) . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums">'
         . ($promo
-            ? '<s class="mr-2 text-sm font-normal text-ink/50">' . e(commerceFormatMoney(commerceCents((float) $row['price_retail']), $currency)) . '</s>'
+            ? '<s class="mr-2 text-sm font-normal text-ink/70">' . e(commerceFormatMoney(commerceCents((float) $row['price_retail']), $currency)) . '</s>'
             : '')
         . e(commerceFormatMoney(commerceCents($price), $currency))
         . '</td>'
@@ -199,8 +199,7 @@ $table = $rows === ''
         . '<tbody>' . $rows . '</tbody></table>';
 
 $content = $nav
-    . '<header class="flex flex-wrap items-center justify-between gap-3">'
-    . '<h1 class="text-2xl font-bold">Варианты: ' . e((string) $product['title']) . '</h1>'
+    . '<header class="flex flex-wrap items-center justify-end gap-3">'
     . '<a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 py-2 text-sm hover:bg-ink/5" href="' . e($productPath) . '">Правка товара</a>'
     . '</header>'
     . ($isEdit ? '' : '<p class="text-sm text-ink/70">Вариант — отдельный SKU с собственной ценой и остатком: цвет, размер или комплектация.</p>')
@@ -208,4 +207,4 @@ $content = $nav
     . $table;
 
 $notice = $notice === '' ? null : $notice;
-/* @safe html */ echo partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]) . adminShell('Варианты товара', $content, $notice);
+/* @safe html */ echo partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]) . adminShell('Варианты: ' . (string) $product['title'], $content, $notice);

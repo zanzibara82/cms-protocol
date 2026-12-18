@@ -37,7 +37,7 @@ foreach ($rows as $row) {
     if ($details !== []) {
         $encoded = json_encode($details, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $detailsHtml = '<details class="mt-1"><summary class="inline-flex min-h-[44px] cursor-pointer list-none items-center text-xs text-accent underline-offset-4 hover:underline">Подробности</summary>'
-            . '<pre class="mt-1 max-w-[28rem] overflow-x-auto rounded bg-cream p-2 text-xs whitespace-pre-wrap">' . e(is_string($encoded) ? $encoded : '') . '</pre></details>';
+            . '<pre class="relative mt-1 max-w-[28rem] overflow-x-auto rounded bg-cream p-2 text-xs whitespace-pre-wrap">' . e(is_string($encoded) ? $encoded : '') . '</pre></details>';
     }
 
     $entity = trim((string) $row['entity']);
@@ -49,23 +49,23 @@ foreach ($rows as $row) {
         . '<td class="py-3 pr-3 pl-4 whitespace-nowrap text-sm text-ink/70">' . e(formatRuDateTime(fromDb((string) $row['created_at']))) . '</td>'
         . '<td class="py-3 pr-3 text-sm">' . e($email !== '' ? $email : 'система') . '</td>'
         . '<td class="py-3 pr-3"><p class="break-all font-mono text-xs">' . e((string) $row['action']) . '</p>'
-        . '<p class="break-all text-xs text-ink/50">' . e($entityLabel) . '</p></td>'
+        . '<p class="break-all text-xs text-ink/70">' . e($entityLabel) . '</p></td>'
         . '<td class="py-3 pr-3">' . ((string) $row['summary'] !== ''
             ? '<p class="max-w-[26rem] break-words text-sm">' . e((string) $row['summary']) . '</p>'
-            : '<p class="text-sm text-ink/40">Без описания</p>')
+            : '<p class="text-sm text-ink/70">Без описания</p>')
         . $detailsHtml . '</td>'
-        . '<td class="py-3 pr-4 whitespace-nowrap font-mono text-xs text-ink/50">' . e((string) $row['ip']) . '</td>'
+        . '<td class="py-3 pr-4 whitespace-nowrap font-mono text-xs text-ink/70">' . e((string) $row['ip']) . '</td>'
         . '</tr>';
 }
 
 $table = $rows === []
-    ? '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/60">'
+    ? '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/70">'
         . ($query !== ''
             ? 'Ни одна запись не подходит под запрос «' . e($query) . '».'
             : 'Журнал пока пуст: действия появятся здесь после первых правок.')
         . '</p>'
     : '<div class="max-h-[32rem] overflow-auto rounded-lg border border-ink/10 bg-white" data-log-window>'
-        . '<table class="w-full min-w-[56rem] text-sm"><thead class="sticky top-0 bg-white"><tr class="border-b border-ink/10 text-left text-ink/60">'
+        . '<table class="w-full min-w-[56rem] text-sm"><thead class="sticky top-0 bg-white"><tr class="border-b border-ink/10 text-left text-ink/70">'
         . '<th class="py-2 pr-3 pl-4 font-medium">Когда</th><th class="py-2 pr-3 font-medium">Кто</th>'
         . '<th class="py-2 pr-3 font-medium">Действие</th><th class="py-2 pr-3 font-medium">Что произошло</th>'
         . '<th class="py-2 pr-4 font-medium">IP</th></tr></thead><tbody>' . $rowsHtml . '</tbody></table></div>';
@@ -74,7 +74,7 @@ $pager = '';
 
 if ($pages > 1) {
     $pager = '<div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">'
-        . '<span class="text-ink/60">Страница ' . e((string) $page) . ' из ' . e((string) $pages)
+        . '<span class="text-ink/70">Страница ' . e((string) $page) . ' из ' . e((string) $pages)
         . ' · всего ' . e((string) $total) . '</span>'
         . '<div class="flex gap-2">';
 
@@ -90,7 +90,7 @@ if ($pages > 1) {
 }
 
 $header = '<p class="text-sm text-ink/70">Журнал хранит вход и выход, правки страниц и секций, действия с приложениями, меню, настройками и заявками. Записи не редактируются.</p>'
-    . '<p class="mt-1 text-sm text-ink/60">Окно показывает последние ' . e((string) AUDIT_PAGE_SIZE)
+    . '<p class="mt-1 text-sm text-ink/70">Окно показывает последние ' . e((string) AUDIT_PAGE_SIZE)
     . ' действий — прокрутите его вниз, чтобы увидеть более ранние строки этой страницы.</p>';
 
 /* @safe html */ echo adminShell('Журнал действий', $header . $search . $table . $pager, null);

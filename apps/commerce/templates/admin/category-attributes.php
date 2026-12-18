@@ -52,19 +52,19 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . '<input type="hidden" name="op" value="create">'
     . '<div class="grid gap-4 sm:grid-cols-2">'
     . '<label class="block" for="attribute_label">'
-    . '<span class="text-sm text-ink/60">Название характеристики</span>'
+    . '<span class="text-sm text-ink/70">Название характеристики</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('label') . ' px-3 py-2" id="attribute_label"'
     . ' name="label" maxlength="120" value="' . e($value('label')) . '" placeholder="Мощность">'
     . $fieldError('label')
     . '</label>'
     . '<label class="block" for="attribute_slug">'
-    . '<span class="text-sm text-ink/60">Ключ фильтра (пусто — соберётся из названия)</span>'
+    . '<span class="text-sm text-ink/70">Ключ фильтра (пусто — соберётся из названия)</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('slug') . ' px-3 py-2" id="attribute_slug"'
     . ' name="slug" maxlength="' . e((string) COMMERCE_SLUG_MAX) . '" value="' . e($value('slug')) . '" placeholder="moschnost">'
     . $fieldError('slug')
     . '</label>'
     . '<label class="block" for="attribute_type">'
-    . '<span class="text-sm text-ink/60">Тип</span>'
+    . '<span class="text-sm text-ink/70">Тип</span>'
     . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('type') . ' px-3 py-2" id="attribute_type"'
     . ' name="type">'
     . $typeOptions
@@ -72,7 +72,7 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . $fieldError('type')
     . '</label>'
     . '<label class="block" for="attribute_unit">'
-    . '<span class="text-sm text-ink/60">Единица измерения (необязательно)</span>'
+    . '<span class="text-sm text-ink/70">Единица измерения (необязательно)</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('unit') . ' px-3 py-2" id="attribute_unit"'
     . ' name="unit" maxlength="32" value="' . e($value('unit')) . '" placeholder="Вт">'
     . $fieldError('unit')
@@ -101,15 +101,15 @@ $rowButton = static function (string $attributeId) use ($categoriesPath, $catego
 $rows = '';
 foreach ($attributes as $row) {
     $choicesLine = $row['choices'] === []
-        ? '<span class="text-xs text-ink/50">значения появятся из товаров</span>'
+        ? '<span class="text-xs text-ink/70">значения появятся из товаров</span>'
         : e(implode(', ', $row['choices']));
 
     $rows .= '<tr>'
         . '<td class="border-b border-ink/10 px-2 py-3 font-medium">' . e($row['label'])
-        . '<br><span class="text-xs text-ink/50">attr_' . e($row['slug']) . '</span></td>'
+        . '<br><span class="text-xs text-ink/70">attr_' . e($row['slug']) . '</span></td>'
         . '<td class="border-b border-ink/10 px-2 py-3">'
         . e((string) COMMERCE_ATTRIBUTE_TYPE_LABELS[$row['type']])
-        . ($row['unit'] !== null ? '<br><span class="text-xs text-ink/50">ед.: ' . e((string) $row['unit']) . '</span>' : '')
+        . ($row['unit'] !== null ? '<br><span class="text-xs text-ink/70">ед.: ' . e((string) $row['unit']) . '</span>' : '')
         . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3">' . $choicesLine . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3">' . $rowButton((string) $row['id']) . '</td>'
@@ -128,8 +128,7 @@ $table = $rows === ''
         . '<tbody>' . $rows . '</tbody></table>';
 
 $content = $nav
-    . '<header class="flex flex-wrap items-center justify-between gap-3">'
-    . '<h1 class="text-2xl font-bold">Характеристики: ' . e((string) $category['title']) . '</h1>'
+    . '<header class="flex flex-wrap items-center justify-end gap-3">'
     . '<a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 py-2 text-sm hover:bg-ink/5" href="'
     . e('/shop/c/' . rawurlencode((string) $category['slug'])) . '">Открыть витрину</a>'
     . '</header>'
@@ -137,4 +136,4 @@ $content = $nav
     . $table;
 
 $notice = $notice === '' ? null : $notice;
-/* @safe html */ echo partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]) . adminShell('Характеристики рубрики', $content, $notice);
+/* @safe html */ echo partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]) . adminShell('Характеристики: ' . (string) $category['title'], $content, $notice);

@@ -10,7 +10,7 @@ $anchor = trim((string) ($head['anchor'] ?? ''));
 <section class="py-12"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
     <div class="mx-auto max-w-5xl px-4 sm:px-6">
         <?php if (($head['badge'] ?? '') !== ''): ?>
-            <p class="text-sm font-semibold uppercase tracking-wide text-ink/60"><?= e((string) $head['badge']) ?></p>
+            <p class="text-sm font-semibold uppercase tracking-wide text-ink/70"><?= e((string) $head['badge']) ?></p>
         <?php endif; ?>
         <?php if (($head['title'] ?? '') !== ''): ?>
             <h2 class="mt-2 text-2xl font-bold sm:text-3xl"><?= e((string) $head['title']) ?></h2>
@@ -34,7 +34,7 @@ $anchor = trim((string) ($head['anchor'] ?? ''));
             <?php endforeach; ?>
         </div>
         <?php if (($head['note'] ?? '') !== ''): ?>
-            <p class="mt-6 text-sm text-ink/50"><?= e((string) $head['note']) ?></p>
+            <p class="mt-6 text-sm text-ink/70"><?= e((string) $head['note']) ?></p>
         <?php endif; ?>
     </div>
 </section>

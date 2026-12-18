@@ -22,7 +22,7 @@ $create = '<form class="space-y-3 rounded-lg border border-ink/10 bg-white p-4" 
     . e(NEWS_ADMIN_CATEGORIES_PATH) . '">' . csrfField()
     . '<input type="hidden" name="op" value="create">'
     . '<h2 class="font-semibold">Новая рубрика</h2>'
-    . '<p class="text-sm text-ink/60">Адрес складывается из названия один раз и больше не меняется — '
+    . '<p class="text-sm text-ink/70">Адрес складывается из названия один раз и больше не меняется — '
     . 'ссылки, карточки и карта сайтов остаются целыми при любом переименовании.</p>'
     . '<label class="block text-sm">Название'
     . '<input class="min-h-[44px] ' . $input . '" type="text" name="title" required maxlength="' . e((string) $titleMax) . '">'
@@ -61,7 +61,7 @@ foreach ($rows as $row) {
     $rowsHtml .= '<li class="space-y-3 rounded-lg border border-ink/10 bg-white p-4">'
         . '<div class="flex flex-wrap items-baseline justify-between gap-2">'
         . '<h3 class="font-semibold">' . e((string) $row['title']) . '</h3>'
-        . '<p class="text-sm text-ink/60">адрес: <code class="rounded bg-ink/5 px-1.5 py-0.5">'
+        . '<p class="text-sm text-ink/70">адрес: <code class="rounded bg-ink/5 px-1.5 py-0.5">'
         . e((string) $row['slug']) . '</code></p></div>'
         . '<p class="text-sm">' . $state . ' · ' . e($counts) . '</p>'
         . '<p class="flex flex-wrap items-center gap-2">'
@@ -70,7 +70,7 @@ foreach ($rows as $row) {
         . ($visible
             ? '<a class="inline-flex min-h-[44px] items-center text-sm underline underline-offset-4 hover:text-accent" href="'
                 . e(newsHref(['category' => (string) $row['slug']])) . '">Открыть на сайте</a>'
-            : '<span class="text-sm text-ink/60">Страница закрыта</span>')
+            : '<span class="text-sm text-ink/70">Страница закрыта</span>')
         . '</p>'
         . '<form class="flex flex-wrap items-end gap-2" method="post" action="' . e(NEWS_ADMIN_CATEGORIES_PATH) . '">'
         . csrfField() . '<input type="hidden" name="op" value="rename">'
@@ -94,7 +94,7 @@ foreach ($rows as $row) {
 }
 
 $empty = $rows === []
-    ? '<p class="rounded-lg border border-ink/10 bg-white p-4 text-sm text-ink/60">'
+    ? '<p class="rounded-lg border border-ink/10 bg-white p-4 text-sm text-ink/70">'
         . 'Рубрик нет. Три стартовые создаются вместе с разделом — если их удалили, добавьте нужные выше.</p>'
     : '';
 

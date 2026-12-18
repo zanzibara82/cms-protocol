@@ -39,21 +39,21 @@ foreach (SEO_STATS_PERIODS as $days) {
 
 $sourceField = $filter['split'] === true
     ? '<label class="block" for="export_source">'
-        . '<span class="text-sm text-ink/60">Источник</span>'
+        . '<span class="text-sm text-ink/70">Источник</span>'
         . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" id="export_source" name="source">'
         . '<option value=""' . ($filter['source'] === '' ? ' selected' : '') . '>Все источники</option>'
         . $sourceOptions
         . '</select></label>'
-    : '<p class="text-sm text-ink/60">Этот отчёт не делится по источнику.</p>';
+    : '<p class="text-sm text-ink/70">Этот отчёт не делится по источнику.</p>';
 
 $filterForm = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6" method="get" action="' . e($filter['base']) . '">'
     . '<label class="block" for="export_kind">'
-    . '<span class="text-sm text-ink/60">Отчёт</span>'
+    . '<span class="text-sm text-ink/70">Отчёт</span>'
     . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" id="export_kind" name="kind">'
     . $kindOptions
     . '</select></label>'
     . '<label class="block" for="export_days">'
-    . '<span class="text-sm text-ink/60">Период, дней</span>'
+    . '<span class="text-sm text-ink/70">Период, дней</span>'
     . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" id="export_days" name="days">'
     . $periodOptions
     . '</select></label>'
@@ -82,7 +82,7 @@ if ($report !== null) {
         $body .= '</tr>';
     }
 
-    $table = '<p class="text-sm text-ink/60">Отчёт: ' . e($report['title'])
+    $table = '<p class="text-sm text-ink/70">Отчёт: ' . e($report['title'])
         . ' — ' . e((string) count($report['rows'])) . ' строк.</p>'
         . '<table class="w-full text-sm"><thead>' . $head . '</thead><tbody>' . $body . '</tbody></table>';
 }
@@ -96,7 +96,6 @@ $downloads = '<div class="flex flex-wrap gap-3">'
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">Экспорт отчётов</h1>'
     . '<p class="text-sm text-ink/70">Отчёты выгружаются в CSV и XLSX: разделитель CSV — точка с запятой, '
     . 'концы строк — Windows-стиль, файл открывается двойным щелчком. Заголовки колонок идут первой строкой, '
     . 'числа — целые счётчики за период.</p>'
@@ -109,8 +108,8 @@ $content = $nav
     . $table
     . '</div>'
     . '</section>'
-    . '<p class="text-xs text-ink/60">В файл уходит то же, что на экране: агрегаты и цели, без каталога адресов '
+    . '<p class="text-xs text-ink/70">В файл уходит то же, что на экране: агрегаты и цели, без каталога адресов '
     . 'посетителей и прочего личного — его и в базе не хранится.</p>';
 
 $notice = $notice === '' ? null : $notice;
-/* @safe html */ echo partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]) . adminShell('Экспорт', $content, $notice);
+/* @safe html */ echo partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]) . adminShell('Экспорт отчётов', $content, $notice);

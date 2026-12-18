@@ -48,18 +48,18 @@ foreach ($rows as $row) {
         . e((string) $lesson['slug']) . '">' . e((string) $lesson['title']) . '</a>'
         . '<span class="' . e($statusChip((string) $lesson['status'])) . '">' . e($statusLabel((string) $lesson['status'])) . '</span>'
         . '</div>'
-        . '<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink/60">'
+        . '<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink/70">'
         . '<span>Путь: ' . $path . '</span>'
         . '<span>Адрес: /lesson/' . e((string) $lesson['slug']) . '</span>'
         . '</div>'
         . '<div class="mt-2 flex flex-wrap gap-2">' . $buttons . '</div></li>';
 }
 
-$empty = '<div class="rounded-lg border border-ink/10 bg-white py-10 text-center text-ink/60">'
+$empty = '<div class="rounded-lg border border-ink/10 bg-white py-10 text-center text-ink/70">'
     . '<p class="text-sm">Уроков пока нет.</p>'
     . '<p class="mt-2"><a class="inline-flex min-h-[44px] items-center text-sm underline underline-offset-4 hover:text-ink" href="/learn/admin/lessons/new">Создать первый урок</a></p></div>';
 
-$content = '<p class="text-sm text-ink/60">Уроки — плоский список с путём по уровню, курсу и модулю. '
+$content = '<p class="text-sm text-ink/70">Уроки — плоский список с путём по уровню, курсу и модулю. '
     . 'Править можно в форме урока, удалить — кнопкой строки.</p>'
     . ($rowsHtml === '' ? $empty : '<ul class="space-y-2">' . $rowsHtml . '</ul>')
     . '<p class="mt-4"><a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:opacity-90" href="/learn/admin/lessons/new">Новый урок</a></p>';

@@ -55,7 +55,7 @@ $secondaryButton = 'inline-flex min-h-[44px] items-center justify-center rounded
                     </div>
                 <?php endif; ?>
                 <?php if ($note !== ''): ?>
-                    <p class="mt-6 text-sm text-ink/55"><?= e($note) ?></p>
+                    <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
                 <?php endif; ?>
             </div>
             <?php if ($image !== ''): ?>

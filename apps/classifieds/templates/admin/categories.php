@@ -31,11 +31,11 @@ $create = '<form class="rounded-xl border border-ink/10 bg-white p-4" method="po
     . csrfField()
     . '<input type="hidden" name="op" value="create">'
     . '<div class="flex flex-wrap items-end gap-3">'
-    . '<label class="block" for="title-new"><span class="block text-sm text-ink/60">Название</span>'
+    . '<label class="block" for="title-new"><span class="block text-sm text-ink/70">Название</span>'
     . '<input class="mt-1.5 min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" id="title-new" name="title" maxlength="120" value="" placeholder="Авто"></label>'
-    . '<label class="block" for="slug-new"><span class="block text-sm text-ink/60">Адрес (пусто — из названия)</span>'
+    . '<label class="block" for="slug-new"><span class="block text-sm text-ink/70">Адрес (пусто — из названия)</span>'
     . '<input class="mt-1.5 min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" id="slug-new" name="slug" maxlength="60" value=""></label>'
-    . '<label class="block" for="parent-new"><span class="block text-sm text-ink/60">Родитель</span>'
+    . '<label class="block" for="parent-new"><span class="block text-sm text-ink/70">Родитель</span>'
     . '<select class="mt-1.5 min-h-[44px] rounded-lg border border-ink/20 bg-white px-3 py-2" id="parent-new" name="parent">'
     . $parentOptions('')
     . '</select></label>'
@@ -82,7 +82,7 @@ $rowHtml = static function (array $row) use ($parentOptions): string {
         . '<div class="min-w-0">'
         . '<p class="font-medium">' . e((string) $row['title'])
         . ((bool) $row['visible'] ? '' : ' <span class="rounded bg-ink/10 px-2 py-0.5 text-xs">скрыта</span>') . '</p>'
-        . '<p class="text-xs text-ink/50">' . e((string) $row['slug']) . '</p>'
+        . '<p class="text-xs text-ink/70">' . e((string) $row['slug']) . '</p>'
         . '</div>'
         . '<div class="flex flex-wrap items-end gap-2">' . $save . $orderNav . $delete . '</div></li>';
 };
@@ -97,7 +97,6 @@ $tree = $rows === []
     : '<ul class="space-y-3">' . $listing . '</ul>';
 
 $content = $nav
-    . '<h1 class="text-2xl font-bold">Категории</h1>'
     . $create
     . $tree;
 

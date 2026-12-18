@@ -20,7 +20,7 @@ $primaryButton = 'inline-flex min-h-[44px] items-center justify-center rounded-l
 $secondaryButton = 'inline-flex min-h-[44px] items-center justify-center rounded-lg border border-cream/40 bg-ink/20 px-5 py-2.5 font-semibold text-cream hover:bg-cream/10';
 ?>
 <?php if ($hasContent || $image !== ''): ?>
-    <section class="relative flex min-h-screen w-full items-center overflow-hidden bg-ink py-20 text-cream sm:py-28"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
+    <section class="relative flex min-h-svh w-full items-center overflow-hidden bg-ink py-20 text-cream sm:py-28"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
         <?php if ($image !== ''): ?>
             <img class="absolute inset-0 size-full object-cover" src="<?= e($image) ?>" alt="<?= e((string) $section['image_alt']) ?>">
             <div class="absolute inset-0 bg-linear-to-r from-ink/90 via-ink/75 to-ink/40"></div>

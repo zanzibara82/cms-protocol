@@ -18,7 +18,7 @@ declare(strict_types=1);
 /** @var int $editorialVersion */
 
 // Блоки главной: секции живут с page_id = '' и рисуются на «/» без строки страницы.
-$sectionsCard = partial('admin/pages-sections', ['sections' => $sections, 'target' => '/admin/pages/home', 'kinds' => $kinds, 'version' => $editorialVersion]);
+$sectionsCard = '<h2 class="sr-only">Блоки страницы</h2>' . partial('admin/pages-sections', ['sections' => $sections, 'target' => '/admin/pages/home', 'kinds' => $kinds, 'version' => $editorialVersion]);
 
 $seoForm = partial('admin/page-seo', [
     'seo' => $pageSeo,

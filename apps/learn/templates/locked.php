@@ -22,7 +22,7 @@ $content = '<section class="space-y-4">'
         ['label' => $lessonTitle !== '' ? 'Урок: ' . $lessonTitle : 'Урок закрыт', 'href' => ''],
     ]])
     . '<header class="space-y-2">'
-    . '<p class="text-sm text-ink/60">Модуль ' . e((string) $module['sort']) . ': ' . e($module['title']) . '</p>'
+    . '<p class="text-sm text-ink/70">Модуль ' . e((string) $module['sort']) . ': ' . e($module['title']) . '</p>'
     . '<h1 class="text-3xl font-bold">Урок закрыт</h1>'
     . '</header>'
     . '<div class="space-y-3 rounded-xl border border-ink/10 bg-cream p-6">'

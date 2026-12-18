@@ -77,7 +77,7 @@ foreach ($fields as $field) {
 
         $content .= '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5"'
             . ' type="button" data-repeat-add>Добавить строку</button>'
-            . ($hint !== '' ? '<span class="mt-1.5 block text-ink/60">' . e($hint) . '</span>' : '')
+            . ($hint !== '' ? '<span class="mt-1.5 block text-ink/70">' . e($hint) . '</span>' : '')
             . '</div>';
     } elseif ($kind === CONTENT_FIELD_CHECKBOX) {
         $content .= adminCheckbox($name, $label . ($required ? ' *' : ''), '1', $value === '1');
@@ -134,13 +134,13 @@ foreach ($fields as $field) {
         }
 
         if ($hint !== '') {
-            $content .= '<span class="mt-1.5 block text-ink/60">' . e($hint) . '</span>';
+            $content .= '<span class="mt-1.5 block text-ink/70">' . e($hint) . '</span>';
         }
         $content .= '</label>';
     }
 
     if ($kind === CONTENT_FIELD_RICHTEXT) {
-        $content .= '<p class="mt-1.5 text-xs text-ink/60">Абзацы разделяйте пустой строкой, выделение — **звёздочками**.</p>';
+        $content .= '<p class="mt-1.5 text-xs text-ink/70">Абзацы разделяйте пустой строкой, выделение — **звёздочками**.</p>';
     }
 
     if ($error !== '') {

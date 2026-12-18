@@ -14,7 +14,7 @@ $person = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidd
     . '</svg>';
 $content = '<span class="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ink/20 bg-cream text-ink/70">'
     . ($avatar !== ''
-        ? '<img class="h-full w-full object-cover" src="' . e($avatar) . '" alt="' . e(loc('admin', 'Профиль')) . '" loading="lazy">'
+        ? '<img class="h-full w-full object-cover" src="' . e($avatar) . '" alt="' . e(loc('admin', 'Профиль')) . '" width="44" height="44">'
         : $person)
     . '</span>';
 ?>

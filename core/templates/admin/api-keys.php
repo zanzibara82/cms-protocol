@@ -16,8 +16,8 @@ foreach ($keys as $key) {
     $rows .= '<tr class="border-t border-ink/10">'
         . '<td class="py-2 pr-3 font-mono text-xs">' . e($key['prefix']) . '…</td>'
         . '<td class="py-2 pr-3">' . e($key['label']) . '</td>'
-        . '<td class="py-2 pr-3 text-xs text-ink/60">' . e($key['created_at']) . '</td>'
-        . '<td class="py-2 pr-3 text-xs text-ink/60">' . e($key['last_used_at'] !== '' ? $key['last_used_at'] : '—') . '</td>'
+        . '<td class="py-2 pr-3 text-xs text-ink/70">' . e($key['created_at']) . '</td>'
+        . '<td class="py-2 pr-3 text-xs text-ink/70">' . e($key['last_used_at'] !== '' ? $key['last_used_at'] : '—') . '</td>'
         . '<td class="py-2 pr-3 text-xs">' . $status . '</td>'
         . '<td class="py-2">' . (($key['revoked_at'] ?? '') === ''
             ? '<form class="inline" method="post" action="/admin/api-keys">' . csrfField()
@@ -50,11 +50,11 @@ $content = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 text-sm font-medium text-cream hover:opacity-90" type="submit">Создать ключ</button>'
     . '</form>'
     . ($rows !== ''
-        ? '<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="text-xs uppercase tracking-wide text-ink/40">'
+        ? '<div class="relative overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="text-xs uppercase tracking-wide text-ink/70">'
         . '<th class="py-2 pr-3">Ключ</th><th class="py-2 pr-3">Метка</th><th class="py-2 pr-3">Создан</th>'
         . '<th class="py-2 pr-3">Использован</th><th class="py-2 pr-3">Состояние</th><th class="py-2">Действие</th>'
         . '</tr></thead><tbody>' . $rows . '</tbody></table></div>'
-        : '<p class="text-sm text-ink/60">Ключей пока нет.</p>')
+        : '<p class="text-sm text-ink/70">Ключей пока нет.</p>')
     . '</section>';
 
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);

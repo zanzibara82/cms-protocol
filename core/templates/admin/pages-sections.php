@@ -77,7 +77,7 @@ $widthBlock = static function (array $section) use ($input): string {
     return '<div class="grid gap-3 sm:grid-cols-2">'
         . '<label class="block text-sm"><span class="block font-medium">Ширина блока</span>'
         . '<select class="min-h-[44px] ' . e($input) . '" name="width">' . $options . '</select>'
-        . '<span class="mt-1.5 block text-ink/60">«Во всю ширину» — блок на весь экран, без внутреннего ограничителя.</span></label>'
+        . '<span class="mt-1.5 block text-ink/70">«Во всю ширину» — блок на весь экран, без внутреннего ограничителя.</span></label>'
         . '<label class="block text-sm"><span class="block font-medium">Своя ширина, px</span>'
         . '<input class="min-h-[44px] ' . e($input) . '" type="number" name="width_custom" min="' . PAGE_CONTAINER_CUSTOM_MIN . '" max="' . PAGE_CONTAINER_CUSTOM_MAX . '" value="' . e((string) $custom) . '"></label>'
         . '</div>';
@@ -197,7 +197,7 @@ $itemsRows = static function (array $rows, array $fields, string $sectionId, str
                 if ($key === 'text' && $kind === 'tabs') {
                     $rowsHtml .= '<label class="block text-sm"><span class="block font-medium">' . $label . '</span>'
                         . '<textarea class="min-h-[44px] ' . e($input) . '" name="items[' . e((string) $index) . '][' . e($key) . ']" rows="4">' . e($value) . '</textarea>'
-                        . '<span class="mt-1.5 block text-ink/60">Абзацы разделяются пустой строкой.</span></label>';
+                        . '<span class="mt-1.5 block text-ink/70">Абзацы разделяются пустой строкой.</span></label>';
                 } else {
                     $rowsHtml .= '<label class="block text-sm"><span class="block font-medium">' . $label . '</span>'
                         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="items[' . e((string) $index) . '][' . e($key) . ']" value="' . e($value) . '"></label>';
@@ -258,14 +258,14 @@ $sectionForm = static function (array $section) use ($input, $target, $kindSelec
             if (($setting['type'] ?? '') === 'checkbox') {
                 $hasCheckbox = true;
                 $settingsRows .= adminCheckbox('settings[' . $key . ']', $label, '1', (string) ($settings[$key] ?? '') === '1')
-                    . ($hint !== '' ? '<span class="mt-1.5 block text-sm text-ink/60">' . e($hint) . '</span>' : '');
+                    . ($hint !== '' ? '<span class="mt-1.5 block text-sm text-ink/70">' . e($hint) . '</span>' : '');
 
                 continue;
             }
 
             $settingsRows .= '<label class="block text-sm"><span class="block font-medium">' . e($label) . '</span>'
                 . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="settings[' . e($key) . ']" value="' . e((string) ($settings[$key] ?? '')) . '">'
-                . ($hint !== '' ? '<span class="mt-1.5 block text-ink/60">' . e($hint) . '</span>' : '')
+                . ($hint !== '' ? '<span class="mt-1.5 block text-ink/70">' . e($hint) . '</span>' : '')
                 . '</label>';
         }
 
@@ -292,15 +292,15 @@ $sectionForm = static function (array $section) use ($input, $target, $kindSelec
             . '<label class="order-1 block text-sm sm:col-start-1 sm:row-start-2"><span class="block font-medium">Примечание</span>'
             . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="note" value="' . e($values('note')) . '"></label>'
             . $imagePreviewBlock
-            . '<div class="order-3 text-sm sm:col-start-2 sm:row-start-2"><span class="block font-medium">Картинка</span>'
+            . '<div class="order-3 text-sm sm:col-start-2 sm:row-start-2"><label class="block font-medium" for="' . e($imageFieldId . '-text') . '">Картинка</label>'
             . '<div class="mt-1.5 flex items-start gap-2">'
-            . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="image" value="' . e($values('image')) . '">'
+            . '<input class="min-h-[44px] ' . e($input) . '" id="' . e($imageFieldId . '-text') . '" type="text" name="image" value="' . e($values('image')) . '">'
             . '<input class="sr-only" id="' . e($imageFieldId) . '" type="file" name="image_file" accept="image/jpeg,image/png,image/webp">'
             . '<label class="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-ink/20 bg-white hover:bg-ink/5" for="' . e($imageFieldId) . '" title="Выбрать картинку с компьютера">'
             . '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
             . '<span class="sr-only">Выбрать картинку с компьютера</span></label>'
             . '</div>'
-            . '<span class="mt-1.5 block text-ink/60">Путь на сайте или файл: jpg, png, webp до 5 МБ.</span>'
+            . '<span class="mt-1.5 block text-ink/70">Путь на сайте или файл: jpg, png, webp до 5 МБ.</span>'
             . '</div>'
             . '<label class="order-4 block text-sm sm:col-start-3 sm:row-start-2"><span class="block font-medium">Описание картинки</span>'
             . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="image_alt" value="' . e($values('image_alt')) . '"></label>'
@@ -331,7 +331,7 @@ $sectionForm = static function (array $section) use ($input, $target, $kindSelec
         . '<label class="block text-sm"><span class="font-medium">Вид</span>' . $kindSelect($exists ? (string) $section['kind'] : '') . '</label>'
         . '<label class="block text-sm"><span class="block font-medium">Якорь</span>'
         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="anchor" value="' . e($values('anchor')) . '">'
-        . '<span class="mt-1.5 block text-ink/60">Ссылка на место секции: /страница#якорь. Пусто — ключ соберётся из заголовка.</span></label>'
+        . '<span class="mt-1.5 block text-ink/70">Ссылка на место секции: /страница#якорь. Пусто — ключ соберётся из заголовка.</span></label>'
         . '</div>'
         . '<div class="grid gap-3 sm:grid-cols-2">'
         . '<label class="block text-sm"><span class="block font-medium">Заголовок</span>'
@@ -341,7 +341,7 @@ $sectionForm = static function (array $section) use ($input, $target, $kindSelec
         . '</div>'
         . '<label class="block text-sm"><span class="block font-medium">Текст</span>'
         . '<textarea class="min-h-[44px] ' . e($input) . '" name="lead_text" rows="3">' . e($values('lead_text')) . '</textarea>'
-        . '<span class="mt-1.5 block text-ink/60">Абзацы разделяются пустой строкой.</span></label>'
+        . '<span class="mt-1.5 block text-ink/70">Абзацы разделяются пустой строкой.</span></label>'
         . $layoutBlock
         . $widthBlock($section)
         . $sectionMedia
@@ -356,7 +356,7 @@ $sectionForm = static function (array $section) use ($input, $target, $kindSelec
 $content = '';
 foreach ($sections as $section) {
     $kindName = $kindNames[(string) $section['kind']] ?? (string) $section['kind'];
-    $state = (int) $section['visible'] === 1 ? '' : '<span class="text-sm text-ink/50">— скрыта</span>';
+    $state = (int) $section['visible'] === 1 ? '' : '<span class="text-sm text-ink/70">— скрыта</span>';
 
     $actions = $actionForm('move-section', ['section' => (string) $section['id'], 'dir' => 'up'], 'Выше', 'border border-ink/20 hover:bg-ink/5')
         . ' ' . $actionForm('move-section', ['section' => (string) $section['id'], 'dir' => 'down'], 'Ниже', 'border border-ink/20 hover:bg-ink/5')
@@ -376,7 +376,7 @@ foreach ($sections as $section) {
         . '<button class="inline-flex min-h-[44px] min-w-[44px] cursor-grab items-center justify-center rounded-lg border border-ink/20 bg-white hover:bg-ink/5" type="button" draggable="true" data-drag-handle aria-label="Перетащить блок" title="Перетащить блок">⋮⋮</button>'
         . '<h3 class="font-semibold">' . e($kindName) . $state . '</h3>'
         . '</div>'
-        . '<svg class="section-chevron h-5 w-5 shrink-0 text-ink/60 transition-transform" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
+        . '<svg class="section-chevron h-5 w-5 shrink-0 text-ink/70 transition-transform" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
         . '<path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         . '</summary>'
         . '<div class="border-t border-ink/10 px-4 py-3">'
@@ -390,7 +390,7 @@ foreach ($sections as $section) {
 $content .= '<details class="rounded-lg border border-ink/10 bg-white" open>'
     . '<summary class="section-summary flex min-h-[44px] cursor-pointer items-center justify-between gap-3 px-4 py-3">'
     . '<h3 class="font-semibold">Новый блок</h3>'
-    . '<svg class="section-chevron h-5 w-5 shrink-0 text-ink/60 transition-transform" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
+    . '<svg class="section-chevron h-5 w-5 shrink-0 text-ink/70 transition-transform" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
     . '<path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     . '</summary>'
     . '<div class="border-t border-ink/10 px-4 py-3">'
@@ -400,10 +400,10 @@ $content .= '<details class="rounded-lg border border-ink/10 bg-white" open>'
 // Плавающая кнопка сохранения: одна на страницу, вне форм секций. Скрипт admin-sections.js
 // включает её, когда хотя бы в одной форме есть изменения; без скрипта каждая секция
 // сохраняется своей кнопкой. Обёртка не перехватывает нажатия мимо кнопки.
-$saveBar = '<div class="pointer-events-none fixed bottom-4 right-4 z-40 max-w-xs md:bottom-auto md:right-6 md:top-24">'
+$saveBar = '<div class="pointer-events-none fixed bottom-4 right-4 z-40 max-w-xs md:bottom-auto md:right-6 md:top-20">'
     . '<div class="pointer-events-auto flex flex-col items-end gap-2 rounded-lg border border-ink/10 bg-white p-3 shadow-lg">'
     . '<p class="rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad" data-save-error hidden></p>'
-    . '<button class="admin-save-button inline-flex min-h-[44px] items-center rounded-lg bg-ink/20 px-4 py-2 text-sm font-medium text-ink/50 shadow-lg transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:bg-ink/20 disabled:text-ink/50" type="button" data-save-button data-dirty="0" disabled>Сохранить</button>'
+    . '<button class="admin-save-button inline-flex min-h-[44px] items-center rounded-lg bg-ink/20 px-4 py-2 text-sm font-medium text-ink/70 shadow-lg transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:bg-ink/20 disabled:text-ink/70" type="button" data-save-button data-dirty="0" disabled>Сохранить</button>'
     . '<span class="sr-only" data-save-status aria-live="polite">Все изменения сохранены</span>'
     . '</div></div>';
 

@@ -90,9 +90,9 @@ foreach ($rows as $row) {
             . '<input type="hidden" name="lead" value="' . e($id) . '">'
             . '<input type="hidden" name="status" value="' . e($status) . '">'
             . '<input type="hidden" name="q" value="' . e($query) . '">'
-            . '<p class="text-xs text-ink/60">Письмо уйдёт на ' . e($contact) . '.</p>'
+            . '<p class="text-xs text-ink/70">Письмо уйдёт на ' . e($contact) . '.</p>'
             . '<textarea class="h-[160px] min-h-[44px] w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm" name="text" rows="6" maxlength="' . e((string) LEAD_REPLY_MAX) . '">' . e($draft) . '</textarea>'
-            . '<p class="text-xs text-ink/50">От ' . e((string) LEAD_REPLY_MIN) . ' до ' . e((string) LEAD_REPLY_MAX) . ' символов.</p>'
+            . '<p class="text-xs text-ink/70">От ' . e((string) LEAD_REPLY_MIN) . ' до ' . e((string) LEAD_REPLY_MAX) . ' символов.</p>'
             . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">Отправить письмо</button>'
             . '</form></div></details>';
     }
@@ -126,18 +126,18 @@ foreach ($rows as $row) {
 
     $messageCell = $message !== ''
         ? '<p class="max-w-[22rem] break-words text-sm whitespace-pre-line">' . e($message) . '</p>'
-        : '<p class="text-sm text-ink/40">Сообщения нет</p>';
+        : '<p class="text-sm text-ink/70">Сообщения нет</p>';
 
     $whenCell = '<span class="whitespace-nowrap text-ink/70">' . e($created) . '</span>';
 
     if ($done !== null) {
-        $whenCell .= '<p class="text-xs text-ink/50">ответили ' . e($done) . '</p>';
+        $whenCell .= '<p class="text-xs text-ink/70">ответили ' . e($done) . '</p>';
     }
 
     $rowHtml .= '<tr class="border-b border-ink/10 align-top">'
         . '<td class="py-3 pr-3 pl-4">' . $contactCell . '</td>'
         . '<td class="py-3 pr-3">' . $messageCell . '</td>'
-        . '<td class="py-3 pr-3 whitespace-nowrap font-mono text-xs text-ink/50">' . e($source !== '' ? $source : '—') . '</td>'
+        . '<td class="py-3 pr-3 whitespace-nowrap font-mono text-xs text-ink/70">' . e($source !== '' ? $source : '—') . '</td>'
         . '<td class="py-3 pr-3">' . $whenCell . '</td>'
         . '<td class="py-3 pr-4"><div class="space-y-2">'
         . '<span class="inline-flex items-center rounded-full border border-ink/10 px-2 py-0.5 text-xs">' . e(LEAD_STATUS_LABELS[(string) $row['status']] ?? (string) $row['status']) . '</span>'
@@ -151,21 +151,21 @@ $empty = $query !== ''
         ? 'Новых заявок нет. Обработанные — во вкладке «Обработанные».'
         : 'Заявок пока нет: форма появляется на странице из редактора блоков.');
 
-$table = '<div class="overflow-x-auto rounded-lg border border-ink/10 bg-white">'
-    . '<table class="w-full min-w-[48rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/60">'
+$table = '<div class="relative overflow-x-auto rounded-lg border border-ink/10 bg-white">'
+    . '<table class="w-full min-w-[48rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/70">'
     . '<th class="py-2 pr-3 pl-4 font-medium">Человек</th><th class="py-2 pr-3 font-medium">Сообщение</th>'
     . '<th class="py-2 pr-3 font-medium">Откуда</th><th class="py-2 pr-3 font-medium">Когда</th>'
     . '<th class="py-2 pr-4 font-medium">Что с заявкой</th></tr></thead><tbody>' . $rowHtml . '</tbody></table></div>';
 
 if ($rows === []) {
-    $table = '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/60">' . $empty . '</p>';
+    $table = '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/70">' . $empty . '</p>';
 }
 
 $pager = '';
 
 if ($pages > 1) {
     $pager = '<div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">'
-        . '<span class="text-ink/60">Страница ' . e((string) $page) . ' из ' . e((string) $pages)
+        . '<span class="text-ink/70">Страница ' . e((string) $page) . ' из ' . e((string) $pages)
         . ' · всего ' . e((string) $total) . ' · на странице ' . e((string) LEADS_PAGE_SIZE) . '</span>'
         . '<div class="flex gap-2">';
 

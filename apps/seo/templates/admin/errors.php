@@ -27,7 +27,7 @@ $code302 = (int) $form['code'] === 302;
 // только засорял бы её.
 $searchForm = '<form class="flex flex-wrap items-end gap-2" method="get" action="/seo/admin/errors">'
     . '<label class="block grow" for="seo_search">'
-    . '<span class="text-sm text-ink/60">Найти страницу назначения</span>'
+    . '<span class="text-sm text-ink/70">Найти страницу назначения</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 bg-white px-3 py-2"'
     . ' id="seo_search" name="q" maxlength="190" value="' . e($query) . '" placeholder="classifieds">'
     . '</label>'
@@ -45,7 +45,7 @@ if ($candidates !== []) {
             . '<a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-accent"'
             . ' href="/seo/admin/errors?to=' . rawurlencode((string) $candidate['path']) . '">'
             . e((string) $candidate['path']) . '</a>'
-            . '<span class="text-sm text-ink/60">' . e((string) $candidate['title']) . '</span>'
+            . '<span class="text-sm text-ink/70">' . e((string) $candidate['title']) . '</span>'
             . '</li>';
     }
 
@@ -66,19 +66,19 @@ $redirectForm = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white
     . csrfField()
     . '<input type="hidden" name="op" value="redirect_create">'
     . '<label class="block" for="seo_from">'
-    . '<span class="text-sm text-ink/60">С какого адреса переводить</span>'
+    . '<span class="text-sm text-ink/70">С какого адреса переводить</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2"'
     . ' id="seo_from" name="from" maxlength="255" placeholder="/staryy-adres"'
     . ' value="' . e((string) $form['from']) . '">'
     . '</label>'
     . '<label class="block" for="seo_to">'
-    . '<span class="text-sm text-ink/60">На какой адрес переводить</span>'
+    . '<span class="text-sm text-ink/70">На какой адрес переводить</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2"'
     . ' id="seo_to" name="to" maxlength="255" placeholder="/novyy-adres"'
     . ' value="' . e((string) $form['to']) . '">'
     . '</label>'
     . '<label class="block" for="seo_code">'
-    . '<span class="text-sm text-ink/60">Код ответа</span>'
+    . '<span class="text-sm text-ink/70">Код ответа</span>'
     . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 bg-white px-3 py-2" id="seo_code" name="code">'
     . '<option value="301"' . ($code301 ? ' selected' : '') . '>301 — переехали навсегда</option>'
     . '<option value="302"' . ($code302 ? ' selected' : '') . '>302 — временно</option>'
@@ -110,7 +110,7 @@ foreach ($misses as $miss) {
 
 $missTable = $missRows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Журнал пуст: несуществующих адресов не запрашивали.</p>'
-    : '<div class="overflow-x-auto"><table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Адрес</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Обращений</th>'
@@ -140,7 +140,7 @@ foreach ($redirects as $redirect) {
 
 $redirectTable = $redirectRows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Правил перехода пока нет.</p>'
-    : '<div class="overflow-x-auto"><table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">С адреса</th>'
         . '<th class="px-2 py-2 text-left font-semibold">На адрес</th>'
@@ -157,7 +157,6 @@ $clearForm = '<form method="post" action="/seo/admin/errors">'
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">404 и редиректы</h1>'
     . '<p class="text-sm text-ink/70">Журнал показывает, по каким несуществующим адресам приходят. '
     . 'Правило перехода отвечает на такой адрес сам: адрес с правилом больше не попадает в журнал, '
     . 'а прежние его обращения остаются видны — так видно, сколько трафика он приносил.</p>'
@@ -166,7 +165,7 @@ $content = $nav
     . '<h2 class="text-lg font-semibold">Журнал 404</h2>'
     . $missTable
     . '<div class="flex flex-wrap gap-2">' . $clearForm . '</div>'
-    . '<p class="text-xs text-ink/60">В журнале лежит адрес без строки запроса (иначе сюда уехали бы '
+    . '<p class="text-xs text-ink/70">В журнале лежит адрес без строки запроса (иначе сюда уехали бы '
     . 'чувствительные параметры) и хост страницы-источника без полного адреса. Адреса посетителей '
     . 'не пишутся никуда. Журнал хранит не больше 2000 адресов: самые старые строки срезаются.</p>'
     . '</section>'
@@ -175,7 +174,7 @@ $content = $nav
     . '<section class="space-y-2">'
     . '<h2 class="text-lg font-semibold">Правила перехода</h2>'
     . $redirectTable
-    . '<p class="text-xs text-ink/60">Правило не может вести сам на себя и не может замыкать цепочку: '
+    . '<p class="text-xs text-ink/70">Правило не может вести сам на себя и не может замыкать цепочку: '
     . 'цепочка длиннее пяти переходов — это ошибочная настройка, а не переезд. Цель перехода — '
     . 'адрес нашего сайта: путь от корня, чужой домен правилом не заводится.</p>'
     . '</section>';

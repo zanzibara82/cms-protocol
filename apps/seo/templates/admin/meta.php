@@ -43,7 +43,7 @@ $lengthHint = static function (string $value, int $recommended): string {
     }
 
     if ($length <= $recommended) {
-        return '<span class="mt-1.5 block text-sm text-ink/60">Сейчас ' . $length . ' знаков — укладывается в сниппет.</span>';
+        return '<span class="mt-1.5 block text-sm text-ink/70">Сейчас ' . $length . ' знаков — укладывается в сниппет.</span>';
     }
 
     return '<span class="mt-1.5 block text-sm text-amber-700">Сейчас ' . $length . ' знаков: поисковик обрежет до '
@@ -83,7 +83,7 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . csrfField()
     . '<input type="hidden" name="op" value="' . e($op) . '">'
     . '<label class="block" for="meta_path">'
-    . '<span class="text-sm text-ink/60">Адрес страницы</span>'
+    . '<span class="text-sm text-ink/70">Адрес страницы</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('path') . ' px-3 py-2"'
     . ' id="meta_path" name="path" maxlength="' . e((string) SEO_META_PATH_MAX) . '"'
     . ' placeholder="/classifieds/c/velosipedy"'
@@ -91,7 +91,7 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . $fieldError('path')
     . '</label>'
     . '<label class="block" for="meta_title">'
-    . '<span class="text-sm text-ink/60">Заголовок страницы (title)</span>'
+    . '<span class="text-sm text-ink/70">Заголовок страницы (title)</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('title') . ' px-3 py-2"'
     . ' id="meta_title" name="title" maxlength="' . e((string) SEO_META_TITLE_MAX) . '"'
     . ' value="' . e($title) . '">'
@@ -99,7 +99,7 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . $fieldError('title')
     . '</label>'
     . '<label class="block" for="meta_description">'
-    . '<span class="text-sm text-ink/60">Описание страницы (description)</span>'
+    . '<span class="text-sm text-ink/70">Описание страницы (description)</span>'
     . '<textarea class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('description') . ' px-3 py-2"'
     . ' id="meta_description" name="description" rows="3" maxlength="' . e((string) SEO_META_DESCRIPTION_MAX) . '">'
     . e($description) . '</textarea>'
@@ -107,7 +107,7 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . $fieldError('description')
     . '</label>'
     . '<label class="block" for="meta_canonical">'
-    . '<span class="text-sm text-ink/60">Канонический адрес (canonical) — путь от корня или полный адрес нашего домена</span>'
+    . '<span class="text-sm text-ink/70">Канонический адрес (canonical) — путь от корня или полный адрес нашего домена</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('canonical') . ' px-3 py-2"'
     . ' id="meta_canonical" name="canonical" maxlength="' . e((string) SEO_META_PATH_MAX) . '"'
     . ' placeholder="/classifieds/c/velosipedy"'
@@ -115,20 +115,20 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . $fieldError('canonical')
     . '</label>'
     . '<label class="block" for="meta_robots">'
-    . '<span class="text-sm text-ink/60">Директивы robots</span>'
+    . '<span class="text-sm text-ink/70">Директивы robots</span>'
     . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('robots') . ' bg-white px-3 py-2"'
     . ' id="meta_robots" name="robots">' . $robotsHtml . '</select>'
     . $fieldError('robots')
     . '</label>'
     . '<label class="block" for="meta_og_title">'
-    . '<span class="text-sm text-ink/60">Заголовок карточки соцсети (og:title) — пусто значит «как заголовок страницы»</span>'
+    . '<span class="text-sm text-ink/70">Заголовок карточки соцсети (og:title) — пусто значит «как заголовок страницы»</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('og_title') . ' px-3 py-2"'
     . ' id="meta_og_title" name="og_title" maxlength="' . e((string) SEO_META_TITLE_MAX) . '"'
     . ' value="' . e((string) $form['og_title']) . '">'
     . $fieldError('og_title')
     . '</label>'
     . '<label class="block" for="meta_og_description">'
-    . '<span class="text-sm text-ink/60">Описание карточки соцсети (og:description) — пусто значит «как описание страницы»</span>'
+    . '<span class="text-sm text-ink/70">Описание карточки соцсети (og:description) — пусто значит «как описание страницы»</span>'
     . '<textarea class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('og_description') . ' px-3 py-2"'
     . ' id="meta_og_description" name="og_description" rows="2" maxlength="' . e((string) SEO_META_DESCRIPTION_MAX) . '">'
     . e((string) $form['og_description']) . '</textarea>'
@@ -212,7 +212,6 @@ $table = $rowsHtml === ''
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">Метаданные</h1>'
     . '<p class="text-sm text-ink/70">Заголовок, описание, канонический адрес, директивы robots и карточка соцсети — '
     . 'по адресу страницы. Раздел может сделать страницу строже (закрыть от индексации, задать каноник), '
     . 'но никогда — мягче: закрытая ядром страница закрытой и останется.</p>'

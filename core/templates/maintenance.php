@@ -28,6 +28,7 @@ $picture = $image !== '' ? $image : '/assets/img/cats/cat-happy.png';
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fdf6ec">
     <meta name="robots" content="noindex, nofollow">
     <title>Сайт на техобслуживании</title>
     <link rel="stylesheet" href="/assets/app.css">
@@ -37,7 +38,7 @@ $picture = $image !== '' ? $image : '/assets/img/cats/cat-happy.png';
     <img class="cat-idle mx-auto h-auto w-[120px]" src="<?= e($picture) ?>" alt="Кот-талисман школы" width="120" height="120">
     <h1 class="mt-6 text-3xl font-bold">Сайт на техобслуживании</h1>
     <p class="mt-4 text-ink/70"><?= e($message) ?></p>
-    <p class="mt-6 text-sm text-ink/60">Если вы администратор, войдите в админку — она открыта.</p>
+    <p class="mt-6 text-sm text-ink/70">Если вы администратор, войдите в админку — она открыта.</p>
     <p class="mt-4"><a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 py-3 hover:bg-cream" href="/login">Войти</a></p>
 </main>
 </body>

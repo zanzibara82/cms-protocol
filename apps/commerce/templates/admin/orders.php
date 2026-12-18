@@ -60,7 +60,7 @@ $rowHtml = static function (array $row): string {
     return '<tr>'
         . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums">№' . e((string) $row['number']) . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3">' . e((string) $row['customer_name'])
-        . '<br><span class="text-xs text-ink/50">' . e((string) $row['customer_email']) . '</span></td>'
+        . '<br><span class="text-xs text-ink/70">' . e((string) $row['customer_email']) . '</span></td>'
         . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums">'
         . e(commerceFormatMoney(commerceCents((float) $row['total']), (string) $row['currency']))
         . '</td>'
@@ -92,7 +92,7 @@ if ((int) $listing['pages'] > 1) {
 
 $empty = $rows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Заказов по фильтру нет.</p>'
-    : '<table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Номер</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Покупатель</th>'
@@ -101,10 +101,9 @@ $empty = $rows === ''
         . '<th class="px-2 py-2 text-left font-semibold">Создан</th>'
         . '<th class="px-2 py-2"></th>'
         . '</tr></thead>'
-        . '<tbody>' . $rows . '</tbody></table>';
+        . '<tbody>' . $rows . '</tbody></table></div>';
 
 $content = $nav
-    . '<h1 class="text-2xl font-bold">Заказы</h1>'
     . '<nav aria-label="Заказы по состоянию" class="mt-4 flex flex-wrap gap-1">' . $tabs . '</nav>'
     . $empty
     . ($pager !== '' ? '<nav aria-label="Страницы списка" class="mt-4 flex flex-wrap gap-1">' . $pager . '</nav>' : '');

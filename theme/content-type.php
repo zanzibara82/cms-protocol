@@ -14,7 +14,7 @@ foreach ($cards as $card) {
         . '<h2 class="text-lg font-semibold"><a class="inline-flex min-h-[44px] items-center hover:underline" href="'
         . e((string) $card['href']) . '">' . e((string) $card['title']) . '</a></h2>';
     if ((string) $card['published_at'] !== '') {
-        $content .= '<p class="text-xs text-ink/50">' . e(formatRuDateTime(fromDb((string) $card['published_at']))) . '</p>';
+        $content .= '<p class="text-xs text-ink/70">' . e(formatRuDateTime(fromDb((string) $card['published_at']))) . '</p>';
     }
     if ((string) $card['excerpt'] !== '') {
         $content .= '<p class="mt-2 text-sm text-ink/70">' . e((string) $card['excerpt']) . '</p>';
@@ -47,6 +47,6 @@ foreach ($cards as $card) {
     <?php if ($content !== ''): ?>
         <div class="mt-6 grid gap-3 sm:grid-cols-2"><?= $content /* @safe html */ ?></div>
     <?php else: ?>
-        <p class="mt-6 text-ink/60">Здесь пока нет опубликованных записей.</p>
+        <p class="mt-6 text-ink/70">Здесь пока нет опубликованных записей.</p>
     <?php endif; ?>
 </div>

@@ -12,7 +12,7 @@ declare(strict_types=1);
 ?>
 <a class="flex min-h-[44px] items-center gap-2 text-lg font-bold" href="/" aria-label="На главную">
     <?php if ($logo !== ''): ?>
-        <img class="h-8 w-auto" src="<?= e($logo) ?>" alt="">
+        <img class="h-8 w-auto" src="<?= e($logo) ?>" alt="" width="32" height="32">
     <?php else: ?>
         <?= partial('partials/cat', ['mood' => 'happy', 'size' => 32]) /* @safe html */ ?>
     <?php endif; ?>

@@ -43,7 +43,7 @@ if ($canManage) {
         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="studio_title" value="' . e($pageTitle) . '" required maxlength="190"></label>'
         . '<label class="block text-sm"><span class="block font-medium">Адрес шаблона</span>'
         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="studio_slug" maxlength="80">'
-        . '<span class="mt-1.5 block text-ink/60">Пусто — собрать из названия.</span></label>'
+        . '<span class="mt-1.5 block text-ink/70">Пусто — собрать из названия.</span></label>'
         . '<label class="block text-sm"><span class="block font-medium">Описание</span>'
         . '<textarea class="min-h-[44px] ' . e($input) . '" name="studio_description" rows="2" maxlength="500">' . e($pageDescription) . '</textarea></label>'
         . '<label class="block text-sm"><span class="block font-medium">Макет (справочно)</span>'
@@ -72,7 +72,7 @@ $content = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<p class="mt-1 text-sm text-ink/70">Сохраните текущие блоки как шаблон или поставьте на эту страницу готовый набор. '
     . 'Порядок блоков в сохранённом шаблоне можно менять на экране шаблонов.</p>'
     . '<div class="mt-3 grid gap-3 lg:grid-cols-2">' . $saveForm . $applyForm . '</div>'
-    . ($canManage ? '' : '<p class="mt-3 text-sm text-ink/60">Сохранять шаблоны может только администратор.</p>')
+    . ($canManage ? '' : '<p class="mt-3 text-sm text-ink/70">Сохранять шаблоны может только администратор.</p>')
     . '<p class="mt-3"><a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" href="/admin/templates">Каталог шаблонов</a></p>'
     . '</section>';
 

@@ -37,7 +37,7 @@ $anchor = (string) $section['anchor'];
                 <?php foreach ($contacts as $contact): ?>
                     <li class="rounded-xl border border-ink/10 bg-cream p-5">
                         <?php if ($contact['title'] !== ''): ?>
-                            <span class="block text-xs font-semibold uppercase tracking-wide text-ink/60"><?= e($contact['title']) ?></span>
+                            <span class="block text-xs font-semibold uppercase tracking-wide text-ink/70"><?= e($contact['title']) ?></span>
                         <?php endif; ?>
                         <?php if ($contact['href'] !== ''): ?>
                             <a class="mt-1 inline-flex min-h-[44px] items-center break-words font-medium text-accent underline-offset-4 hover:underline" href="<?= e($contact['href']) ?>"><?= e($contact['text'] !== '' ? $contact['text'] : $contact['href']) ?></a>
@@ -45,13 +45,13 @@ $anchor = (string) $section['anchor'];
                             <span class="mt-1.5 block break-words font-medium"><?= e($contact['text']) ?></span>
                         <?php endif; ?>
                         <?php if ($contact['note'] !== ''): ?>
-                            <span class="mt-1.5 block text-sm text-ink/50"><?= e($contact['note']) ?></span>
+                            <span class="mt-1.5 block text-sm text-ink/70"><?= e($contact['note']) ?></span>
                         <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
             </ul>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

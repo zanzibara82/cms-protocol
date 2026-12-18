@@ -44,7 +44,7 @@ $noticeKey = queryString('notice');
                     </ul>
                 <?php endif; ?>
                 <?php if ($note !== ''): ?>
-                    <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+                    <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
                 <?php endif; ?>
             </div>
 
@@ -92,7 +92,7 @@ $noticeKey = queryString('notice');
                     </div>
 
                     <?= partial('partials/checkbox', ['name' => 'consent', 'label' => 'Согласие на обработку персональных данных', 'required' => true]) /* @safe html */ ?>
-                    <p class="text-xs text-ink/50">
+                    <p class="text-xs text-ink/70">
                         Данные нужны только чтобы ответить на заявку; подробности — в
                         <a class="inline-flex min-h-[44px] items-center text-accent underline-offset-4 hover:underline" href="/privacy">политике конфиденциальности</a>.
                     </p>

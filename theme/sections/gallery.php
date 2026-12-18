@@ -36,7 +36,7 @@ $note = (string) $section['note'];
                     <figure class="rounded-xl border border-ink/10 bg-cream p-6">
                         <img class="mb-4 h-40 w-full rounded-lg object-cover" src="<?= e($frame['image']) ?>" alt="<?= e($frame['title']) ?>">
                         <?php if ($frame['title'] !== '' || $frame['note'] !== ''): ?>
-                            <figcaption class="text-sm text-ink/50">
+                            <figcaption class="text-sm text-ink/70">
                                 <?php if ($frame['title'] !== ''): ?>
                                     <span class="font-semibold text-ink"><?= e($frame['title']) ?></span>
                                 <?php endif; ?>
@@ -49,7 +49,7 @@ $note = (string) $section['note'];
                 <?php endforeach; ?>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

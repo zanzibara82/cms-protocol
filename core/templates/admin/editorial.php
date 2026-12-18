@@ -77,10 +77,10 @@ if ($overview) {
     foreach ($queue as $row) {
         $queueRows .= '<tr class="border-b border-ink/10 align-top">'
             . '<td class="py-3 pr-3 pl-4"><a class="inline-flex min-h-[44px] items-center font-medium underline-offset-4 hover:underline" href="' . e((string) $row['editor_url']) . '">' . e((string) $row['title']) . '</a>'
-            . '<p class="text-xs text-ink/50">' . e((string) $row['type_label']) . ' · версия ' . e((string) $row['version']) . '</p></td>'
+            . '<p class="text-xs text-ink/70">' . e((string) $row['type_label']) . ' · версия ' . e((string) $row['version']) . '</p></td>'
             . '<td class="py-3 pr-3"><span class="inline-flex rounded-full border px-2 py-0.5 text-xs ' . e((string) $row['state_class']) . '">' . e((string) $row['state_label']) . '</span></td>'
             . '<td class="py-3 pr-3 text-sm text-ink/70">' . e((string) ($row['user_name'] ?? $row['user_email'] ?? 'система')) . '</td>'
-            . '<td class="py-3 pr-4 text-sm whitespace-nowrap text-ink/60">' . e($when($row['updated_at'])) . '</td>'
+            . '<td class="py-3 pr-4 text-sm whitespace-nowrap text-ink/70">' . e($when($row['updated_at'])) . '</td>'
             . '</tr>';
     }
 
@@ -89,10 +89,10 @@ if ($overview) {
     foreach ($history as $row) {
         $historyRows .= '<tr class="border-b border-ink/10 align-top">'
             . '<td class="py-3 pr-3 pl-4"><a class="inline-flex min-h-[44px] items-center font-medium underline-offset-4 hover:underline" href="' . e((string) $row['editor_url']) . '">' . e((string) $row['title']) . '</a>'
-            . '<p class="text-xs text-ink/50">' . e((string) $row['type_label']) . '</p></td>'
+            . '<p class="text-xs text-ink/70">' . e((string) $row['type_label']) . '</p></td>'
             . '<td class="py-3 pr-3 text-sm">' . e((string) $row['operation_label']) . ' · v' . e((string) $row['version']) . '</td>'
             . '<td class="py-3 pr-3 text-sm text-ink/70">' . e($person($row)) . '</td>'
-            . '<td class="py-3 pr-4 text-sm whitespace-nowrap text-ink/60">' . e($when($row['created_at'])) . '</td>'
+            . '<td class="py-3 pr-4 text-sm whitespace-nowrap text-ink/70">' . e($when($row['created_at'])) . '</td>'
             . '</tr>';
     }
 
@@ -103,7 +103,7 @@ if ($overview) {
         $lockRows .= '<li class="border-b border-ink/10 py-2 text-sm">'
             . '<span class="font-medium">' . e($lockTitle) . '</span> · '
             . e((string) ($row['user_name'] ?? $row['user_email'] ?? 'редактор'))
-            . ' <span class="text-ink/50">до ' . e($when($row['expires_at'])) . '</span></li>';
+            . ' <span class="text-ink/70">до ' . e($when($row['expires_at'])) . '</span></li>';
     }
 
     $upcomingRows = '';
@@ -112,7 +112,7 @@ if ($overview) {
         $upcomingRows .= '<li class="border-b border-ink/10 py-2 text-sm">'
             . '<span class="font-medium">' . e(editorialContentTitle((string) $row['content_type'], (string) $row['content_id'])) . '</span> · '
             . e((string) $row['action'] === 'publish' ? 'публикация' : 'снятие')
-            . ' <span class="text-ink/50">' . e($when($row['publish_at'])) . ' (' . e((string) $row['timezone']) . ')</span></li>';
+            . ' <span class="text-ink/70">' . e($when($row['publish_at'])) . ' (' . e((string) $row['timezone']) . ')</span></li>';
     }
 
     // min-w-0 у каждой ячейки, а не у сетки: у grid-элемента `min-width` по умолчанию `auto`,
@@ -122,19 +122,19 @@ if ($overview) {
     $overviewHtml = '<div class="grid min-w-0 gap-4 lg:grid-cols-2">'
         . '<section class="min-w-0 rounded-lg border border-ink/10 bg-white p-4"><h2 class="font-semibold">Очередь редакции</h2>'
         . ($queueRows === ''
-            ? '<p class="mt-2 text-sm text-ink/60">Очередь пуста: откройте материал в конструкторе и отправьте его на проверку.</p>'
-            : '<div class="mt-2 overflow-x-auto"><table class="w-full min-w-[34rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/60"><th class="py-2 pr-3 pl-4 font-medium">Материал</th><th class="py-2 pr-3 font-medium">Стадия</th><th class="py-2 pr-3 font-medium">Кто</th><th class="py-2 pr-4 font-medium">Когда</th></tr></thead><tbody>' . $queueRows . '</tbody></table></div>')
+            ? '<p class="mt-2 text-sm text-ink/70">Очередь пуста: откройте материал в конструкторе и отправьте его на проверку.</p>'
+            : '<div class="relative mt-2 overflow-x-auto"><table class="w-full min-w-[34rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/70"><th class="py-2 pr-3 pl-4 font-medium">Материал</th><th class="py-2 pr-3 font-medium">Стадия</th><th class="py-2 pr-3 font-medium">Кто</th><th class="py-2 pr-4 font-medium">Когда</th></tr></thead><tbody>' . $queueRows . '</tbody></table></div>')
         . '</section>'
         . '<section class="min-w-0 rounded-lg border border-ink/10 bg-white p-4"><h2 class="font-semibold">Последние ревизии</h2>'
         . ($historyRows === ''
-            ? '<p class="mt-2 text-sm text-ink/60">История пока пуста. Первая ревизия появится при сохранении материала.</p>'
-            : '<div class="mt-2 overflow-x-auto"><table class="w-full min-w-[34rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/60"><th class="py-2 pr-3 pl-4 font-medium">Материал</th><th class="py-2 pr-3 font-medium">Версия</th><th class="py-2 pr-3 font-medium">Автор</th><th class="py-2 pr-4 font-medium">Когда</th></tr></thead><tbody>' . $historyRows . '</tbody></table></div>')
+            ? '<p class="mt-2 text-sm text-ink/70">История пока пуста. Первая ревизия появится при сохранении материала.</p>'
+            : '<div class="relative mt-2 overflow-x-auto"><table class="w-full min-w-[34rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/70"><th class="py-2 pr-3 pl-4 font-medium">Материал</th><th class="py-2 pr-3 font-medium">Версия</th><th class="py-2 pr-3 font-medium">Автор</th><th class="py-2 pr-4 font-medium">Когда</th></tr></thead><tbody>' . $historyRows . '</tbody></table></div>')
         . '</section>'
         . '<section class="min-w-0 rounded-lg border border-ink/10 bg-white p-4"><h2 class="font-semibold">Кто сейчас редактирует</h2>'
-        . ($lockRows === '' ? '<p class="mt-2 text-sm text-ink/60">Активных блокировок нет.</p>' : '<ul class="mt-2">' . $lockRows . '</ul>')
+        . ($lockRows === '' ? '<p class="mt-2 text-sm text-ink/70">Активных блокировок нет.</p>' : '<ul class="mt-2">' . $lockRows . '</ul>')
         . '</section>'
         . '<section class="min-w-0 rounded-lg border border-ink/10 bg-white p-4"><h2 class="font-semibold">Ближайшие публикации</h2>'
-        . ($upcomingRows === '' ? '<p class="mt-2 text-sm text-ink/60">Расписание пусто.</p>' : '<ul class="mt-2">' . $upcomingRows . '</ul>')
+        . ($upcomingRows === '' ? '<p class="mt-2 text-sm text-ink/70">Расписание пусто.</p>' : '<ul class="mt-2">' . $upcomingRows . '</ul>')
         . '</section></div>';
 
     /* @safe html */ echo adminShell('Редакция', $alert . $overviewHtml . $settings, $notice);
@@ -158,13 +158,13 @@ foreach ($presence as $row) {
 
 $header = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<div class="flex flex-wrap items-start justify-between gap-3">'
-    . '<div><p class="text-sm text-ink/50">' . e(editorialTypeLabel($type)) . '</p>'
+    . '<div><p class="text-sm text-ink/70">' . e(editorialTypeLabel($type)) . '</p>'
     . '<h2 class="text-xl font-semibold">' . e($title) . '</h2>'
-    . '<p class="mt-1 text-sm text-ink/60">Версия ' . e((string) $version) . ' · ' . $lockHtml . '</p></div>'
+    . '<p class="mt-1 text-sm text-ink/70">Версия ' . e((string) $version) . ' · ' . $lockHtml . '</p></div>'
     . '<div class="flex flex-wrap items-center gap-2">' . $stateBadge
     . ($contentUrl !== '' ? '<a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" href="' . e($contentUrl) . '" target="_blank" rel="noopener noreferrer">Открыть на сайте</a>' : '')
     . '</div></div>'
-    . ($presenceHtml !== '' ? '<div class="mt-3"><p class="text-xs font-medium text-ink/50">Сейчас смотрят</p><ul>' . $presenceHtml . '</ul></div>' : '')
+    . ($presenceHtml !== '' ? '<div class="mt-3"><p class="text-xs font-medium text-ink/70">Сейчас смотрят</p><ul>' . $presenceHtml . '</ul></div>' : '')
     . '</section>';
 
 $tabs = '<nav class="flex flex-wrap gap-2" aria-label="Разделы редакции">';
@@ -262,7 +262,7 @@ if ($view === 'history') {
 
         $rowsHtml .= '<tr class="border-b border-ink/10 align-top">'
             . '<td class="py-3 pr-3 pl-4 whitespace-nowrap font-mono text-sm">v' . e((string) $row['version']) . ($isLatest ? ' <span class="rounded bg-good/10 px-1.5 py-0.5 text-xs text-good">актуальная</span>' : '') . '</td>'
-            . '<td class="py-3 pr-3 text-sm">' . e(contentRevisionOperationLabel((string) $row['operation'])) . '<p class="text-xs text-ink/50">' . e((string) $row['source']) . '</p></td>'
+            . '<td class="py-3 pr-3 text-sm">' . e(contentRevisionOperationLabel((string) $row['operation'])) . '<p class="text-xs text-ink/70">' . e((string) $row['source']) . '</p></td>'
             . '<td class="py-3 pr-3 text-sm text-ink/70">' . e($person($row)) . '</td>'
             . '<td class="py-3 pr-3 text-sm text-ink/70">' . e($when($row['created_at'])) . '</td>'
             . '<td class="py-3 pr-3 text-sm text-ink/70">' . e((string) $row['comment']) . '</td>'
@@ -271,13 +271,13 @@ if ($view === 'history') {
     }
 
     $table = $rowsHtml === ''
-        ? '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/60">Версий пока нет.</p>'
-        : '<div class="overflow-x-auto rounded-lg border border-ink/10 bg-white"><table class="w-full min-w-[64rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/60"><th class="py-2 pr-3 pl-4 font-medium">Версия</th><th class="py-2 pr-3 font-medium">Операция</th><th class="py-2 pr-3 font-medium">Автор</th><th class="py-2 pr-3 font-medium">Когда</th><th class="py-2 pr-3 font-medium">Комментарий</th><th class="py-2 pr-4 font-medium">Действия</th></tr></thead><tbody>' . $rowsHtml . '</tbody></table></div>';
+        ? '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/70">Версий пока нет.</p>'
+        : '<div class="relative overflow-x-auto rounded-lg border border-ink/10 bg-white"><table class="w-full min-w-[64rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/70"><th class="py-2 pr-3 pl-4 font-medium">Версия</th><th class="py-2 pr-3 font-medium">Операция</th><th class="py-2 pr-3 font-medium">Автор</th><th class="py-2 pr-3 font-medium">Когда</th><th class="py-2 pr-3 font-medium">Комментарий</th><th class="py-2 pr-4 font-medium">Действия</th></tr></thead><tbody>' . $rowsHtml . '</tbody></table></div>';
 
     $pager = '';
 
     if ($pages > 1) {
-        $pager = '<div class="flex flex-wrap items-center justify-between gap-3 text-sm"><span class="text-ink/60">Страница ' . e((string) $page) . ' из ' . e((string) $pages) . ' · всего ' . e((string) $total) . '</span><div class="flex gap-2">';
+        $pager = '<div class="flex flex-wrap items-center justify-between gap-3 text-sm"><span class="text-ink/70">Страница ' . e((string) $page) . ' из ' . e((string) $pages) . ' · всего ' . e((string) $total) . '</span><div class="flex gap-2">';
 
         if ($page > 1) {
             $pager .= '<a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-2.5 py-1 hover:bg-ink/5" href="' . e($viewUrl('history') . '&page=' . ($page - 1)) . '">← Назад</a>';
@@ -297,7 +297,7 @@ $diffHtml = '';
 
 if ($view === 'diff') {
     if (!is_array($revision)) {
-        $diffHtml = '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/60">Выберите версию в истории, чтобы увидеть сравнение.</p>';
+        $diffHtml = '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/70">Выберите версию в истории, чтобы увидеть сравнение.</p>';
     } else {
         $summary = is_array($diff['summary'] ?? null) ? $diff['summary'] : [];
         $summaryLine = 'Добавлено блоков: ' . (int) ($summary['added'] ?? 0)
@@ -308,19 +308,19 @@ if ($view === 'diff') {
 
         foreach ((array) ($diff['fields'] ?? []) as $field) {
             $fieldRows .= '<tr class="border-b border-ink/10 align-top"><td class="py-2 pr-3 font-medium">' . e((string) $field['label']) . '</td>'
-                . '<td class="py-2 pr-3 text-bad"><pre class="max-w-[28rem] overflow-x-auto whitespace-pre-wrap">' . e((string) $field['old']) . '</pre></td>'
-                . '<td class="py-2 pr-3 text-good"><pre class="max-w-[28rem] overflow-x-auto whitespace-pre-wrap">' . e((string) $field['new']) . '</pre></td></tr>';
+                . '<td class="py-2 pr-3 text-bad"><pre class="relative max-w-[28rem] overflow-x-auto whitespace-pre-wrap">' . e((string) $field['old']) . '</pre></td>'
+                . '<td class="py-2 pr-3 text-good"><pre class="relative max-w-[28rem] overflow-x-auto whitespace-pre-wrap">' . e((string) $field['new']) . '</pre></td></tr>';
         }
 
         foreach ((array) ($diff['seo'] ?? []) as $field) {
             $fieldRows .= '<tr class="border-b border-ink/10 align-top"><td class="py-2 pr-3 font-medium">' . e((string) $field['label']) . '</td>'
-                . '<td class="py-2 pr-3 text-bad"><pre class="max-w-[28rem] overflow-x-auto whitespace-pre-wrap">' . e((string) $field['old']) . '</pre></td>'
-                . '<td class="py-2 pr-3 text-good"><pre class="max-w-[28rem] overflow-x-auto whitespace-pre-wrap">' . e((string) $field['new']) . '</pre></td></tr>';
+                . '<td class="py-2 pr-3 text-bad"><pre class="relative max-w-[28rem] overflow-x-auto whitespace-pre-wrap">' . e((string) $field['old']) . '</pre></td>'
+                . '<td class="py-2 pr-3 text-good"><pre class="relative max-w-[28rem] overflow-x-auto whitespace-pre-wrap">' . e((string) $field['new']) . '</pre></td></tr>';
         }
 
         $fieldsTable = $fieldRows === ''
-            ? '<p class="text-sm text-ink/60">Поля и SEO не изменились.</p>'
-            : '<div class="overflow-x-auto rounded-lg border border-ink/10 bg-white"><table class="w-full min-w-[44rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/60"><th class="py-2 pr-3 pl-4 font-medium">Поле</th><th class="py-2 pr-3 font-medium">Было</th><th class="py-2 pr-3 font-medium">Стало</th></tr></thead><tbody>' . $fieldRows . '</tbody></table></div>';
+            ? '<p class="text-sm text-ink/70">Поля и SEO не изменились.</p>'
+            : '<div class="relative overflow-x-auto rounded-lg border border-ink/10 bg-white"><table class="w-full min-w-[44rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/70"><th class="py-2 pr-3 pl-4 font-medium">Поле</th><th class="py-2 pr-3 font-medium">Было</th><th class="py-2 pr-3 font-medium">Стало</th></tr></thead><tbody>' . $fieldRows . '</tbody></table></div>';
 
         $sectionHtml = '';
 
@@ -329,7 +329,7 @@ if ($view === 'diff') {
                 $sectionHtml .= '<li class="border-b border-ink/10 py-2 text-sm"><span class="font-medium">' . e($label) . ':</span> '
                     . e((string) ($section['name'] ?? $section['sec_key'] ?? 'блок'));
                 if (isset($section['old_position'], $section['new_position'])) {
-                    $sectionHtml .= ' <span class="text-ink/50">(' . e((string) $section['old_position']) . ' → ' . e((string) $section['new_position']) . ')</span>';
+                    $sectionHtml .= ' <span class="text-ink/70">(' . e((string) $section['old_position']) . ' → ' . e((string) $section['new_position']) . ')</span>';
                 }
                 $sectionHtml .= '</li>';
             }
@@ -346,7 +346,7 @@ if ($view === 'diff') {
 
         $diffHtml = '<section class="space-y-3">'
             . '<div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="font-semibold">Сравнение версий</h2>'
-            . '<p class="text-sm text-ink/60">v' . e((string) $revision['version']) . ' от ' . e($when($revision['created_at']))
+            . '<p class="text-sm text-ink/70">v' . e((string) $revision['version']) . ' от ' . e($when($revision['created_at']))
             . (is_array($compare) ? ' против v' . e((string) $compare['version']) : ' против пустой истории') . '</p></div>'
             . '<p class="text-sm text-ink/70">' . e($summaryLine) . '</p></div>'
             . $fieldsTable
@@ -366,7 +366,7 @@ if ($view === 'comments') {
         $commentItems .= '<li class="border-b border-ink/10 py-3">'
             . '<div class="flex flex-wrap items-center justify-between gap-2"><p class="text-sm font-medium">'
             . e((string) ($comment['author_name'] ?? $comment['author_email'] ?? 'редактор'))
-            . ' <span class="font-normal text-ink/50">' . e($when($comment['created_at'])) . '</span>'
+            . ' <span class="font-normal text-ink/70">' . e($when($comment['created_at'])) . '</span>'
             . ($resolved ? ' <span class="rounded bg-good/10 px-1.5 py-0.5 text-xs text-good">решён</span>' : '') . '</p>';
 
         if ($can('comment')) {
@@ -386,12 +386,12 @@ if ($view === 'comments') {
             . '<label class="block text-sm"><span class="block font-medium">Новый комментарий</span>'
             . '<textarea class="mt-1.5 min-h-[44px] w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm" name="body" rows="3" maxlength="' . e((string) EDITORIAL_COMMENT_MAX) . '" placeholder="Текст и @почта для упоминания"></textarea></label>'
             . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">Добавить комментарий</button></form>'
-        : '<p class="text-sm text-ink/60">Комментирование недоступно для вашей роли.</p>';
+        : '<p class="text-sm text-ink/70">Комментирование недоступно для вашей роли.</p>';
 
     $commentsHtml = '<section class="space-y-3"><h2 class="font-semibold">Внутренние комментарии</h2>'
-        . '<p class="text-sm text-ink/60">Комментарии видны только редакции и никогда не попадают на публичные страницы.</p>'
+        . '<p class="text-sm text-ink/70">Комментарии видны только редакции и никогда не попадают на публичные страницы.</p>'
         . '<div class="rounded-lg border border-ink/10 bg-white p-4">' . $commentForm . '</div>'
-        . ($commentItems === '' ? '<p class="text-sm text-ink/60">Комментариев пока нет.</p>' : '<ul class="rounded-lg border border-ink/10 bg-white p-4">' . $commentItems . '</ul>')
+        . ($commentItems === '' ? '<p class="text-sm text-ink/70">Комментариев пока нет.</p>' : '<ul class="rounded-lg border border-ink/10 bg-white p-4">' . $commentItems . '</ul>')
         . '</section>';
 }
 
@@ -403,7 +403,7 @@ if ($view === 'tasks') {
     foreach ($tasks as $task) {
         $taskItems .= '<li class="border-b border-ink/10 py-3">'
             . '<div class="flex flex-wrap items-center justify-between gap-2"><div><p class="text-sm font-medium">' . e((string) $task['title']) . '</p>'
-            . '<p class="text-xs text-ink/50">' . e((string) ($task['assignee_name'] ?? $task['assignee_email'] ?? 'без исполнителя'))
+            . '<p class="text-xs text-ink/70">' . e((string) ($task['assignee_name'] ?? $task['assignee_email'] ?? 'без исполнителя'))
             . ' · срок ' . e($when($task['due_at'])) . ' · ' . e((string) $task['status']) . '</p>'
             . ((string) $task['comment'] !== '' ? '<p class="mt-1 text-sm text-ink/70">' . e((string) $task['comment']) . '</p>' : '')
             . '</div>';
@@ -438,7 +438,7 @@ if ($view === 'tasks') {
 
     $tasksHtml = '<section class="space-y-3"><h2 class="font-semibold">Задачи редакции</h2>'
         . ($taskForm !== '' ? '<div class="rounded-lg border border-ink/10 bg-white p-4">' . $taskForm . '</div>' : '')
-        . ($taskItems === '' ? '<p class="text-sm text-ink/60">Задач пока нет.</p>' : '<ul class="rounded-lg border border-ink/10 bg-white p-4">' . $taskItems . '</ul>')
+        . ($taskItems === '' ? '<p class="text-sm text-ink/70">Задач пока нет.</p>' : '<ul class="rounded-lg border border-ink/10 bg-white p-4">' . $taskItems . '</ul>')
         . '</section>';
 }
 
@@ -450,7 +450,7 @@ if ($view === 'schedule') {
     foreach ($schedules as $schedule) {
         $scheduleItems .= '<li class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 py-3 text-sm">'
             . '<div><p class="font-medium">' . e((string) $schedule['action'] === 'publish' ? 'Публикация' : 'Снятие с публикации') . '</p>'
-            . '<p class="text-xs text-ink/50">' . e($when($schedule['publish_at'])) . ' (' . e((string) $schedule['timezone']) . ') · ' . e((string) $schedule['status'])
+            . '<p class="text-xs text-ink/70">' . e($when($schedule['publish_at'])) . ' (' . e((string) $schedule['timezone']) . ') · ' . e((string) $schedule['status'])
             . ' · попыток ' . e((string) $schedule['attempts']) . '</p>'
             . ((string) $schedule['last_error'] !== '' ? '<p class="text-xs text-bad">' . e((string) $schedule['last_error']) . '</p>' : '') . '</div>';
 
@@ -478,12 +478,12 @@ if ($view === 'schedule') {
             . '<label class="block text-sm"><span class="block font-medium">Когда</span><input class="mt-1.5 min-h-[44px] w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm" type="datetime-local" name="publish_at" required></label>'
             . '<label class="block text-sm"><span class="block font-medium">Часовой пояс</span><select class="mt-1.5 min-h-[44px] w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm" name="timezone">' . $timezoneOptions . '</select></label>'
             . '<button class="inline-flex min-h-[44px] w-fit items-center self-end rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">Запланировать</button></form>'
-        : '<p class="text-sm text-ink/60">Планирование доступно администратору.</p>';
+        : '<p class="text-sm text-ink/70">Планирование доступно администратору.</p>';
 
     $scheduleHtml = '<section class="space-y-3"><h2 class="font-semibold">Отложенная публикация</h2>'
         . '<div class="rounded-lg border border-ink/10 bg-white p-4">' . $scheduleForm . '</div>'
-        . ($scheduleItems === '' ? '<p class="text-sm text-ink/60">Расписание пусто.</p>' : '<ul class="rounded-lg border border-ink/10 bg-white p-4">' . $scheduleItems . '</ul>')
-        . '<p class="text-sm text-ink/60">Планировщик запускается командой <code class="rounded bg-ink/5 px-1">php bin/cron.php</code> по расписанию хостинга. Ошибки повторяются автоматически и остаются в журнале.</p>'
+        . ($scheduleItems === '' ? '<p class="text-sm text-ink/70">Расписание пусто.</p>' : '<ul class="rounded-lg border border-ink/10 bg-white p-4">' . $scheduleItems . '</ul>')
+        . '<p class="text-sm text-ink/70">Планировщик запускается командой <code class="rounded bg-ink/5 px-1">php bin/cron.php</code> по расписанию хостинга. Ошибки повторяются автоматически и остаются в журнале.</p>'
         . '</section>';
 }
 

@@ -76,7 +76,7 @@ foreach (COMMERCE_DISCOUNT_KIND_LABELS as $kindValue => $kindLabel) {
 /** Строка формы суммы. */
 $sumInput = static function (string $field, string $id, string $label) use ($value, $isError, $fieldError): string {
     return '<label class="block" for="' . $id . '">'
-        . '<span class="text-sm text-ink/60">' . $label . '</span>'
+        . '<span class="text-sm text-ink/70">' . $label . '</span>'
         . '<input class="mt-1.5 min-h-[44px] w-full rounded-lg border' . $isError($field) . ' px-3 py-2"'
         . ' id="' . $id . '" name="' . $field . '" inputmode="decimal" value="' . e($value($field)) . '">'
         . $fieldError($field)
@@ -86,7 +86,7 @@ $sumInput = static function (string $field, string $id, string $label) use ($val
 /** Строка формы дня. */
 $dayInput = static function (string $field, string $id, string $label) use ($value, $isError, $fieldError): string {
     return '<label class="block" for="' . $id . '">'
-        . '<span class="text-sm text-ink/60">' . $label . '</span>'
+        . '<span class="text-sm text-ink/70">' . $label . '</span>'
         . '<input class="mt-1.5 min-h-[44px] w-full rounded-lg border' . $isError($field) . ' px-3 py-2"'
         . ' id="' . $id . '" name="' . $field . '" value="' . e($value($field)) . '" placeholder="2026-12-31">'
         . $fieldError($field)
@@ -100,13 +100,13 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . '<input type="hidden" name="op" value="' . e($op) . '">'
     . '<div class="grid gap-4 sm:grid-cols-2">'
     . '<label class="block" for="promo_title">'
-    . '<span class="text-sm text-ink/60">Название правила</span>'
+    . '<span class="text-sm text-ink/70">Название правила</span>'
     . '<input class="mt-1.5 min-h-[44px] w-full rounded-lg border' . $isError('title') . ' px-3 py-2"'
     . ' id="promo_title" name="title" maxlength="160" value="' . e($value('title')) . '" placeholder="Новогодние скидки">'
     . $fieldError('title')
     . '</label>'
     . '<label class="block" for="promo_kind">'
-    . '<span class="text-sm text-ink/60">Вид скидки</span>'
+    . '<span class="text-sm text-ink/70">Вид скидки</span>'
     . '<select class="mt-1.5 min-h-[44px] w-full rounded-lg border border-ink/20 px-3 py-2" id="promo_kind" name="kind">'
     . $kindOptions
     . '</select>'
@@ -160,7 +160,7 @@ foreach ($promos as $row) {
         . ' href="' . e('/commerce/admin/promos/' . rawurlencode((string) $row['id'])) . '">'
         . e((string) $row['title']) . '</a>'
         . ($isEdit && $promo !== null && (string) $promo['id'] === (string) $row['id']
-            ? ' <span class="text-xs font-normal text-ink/50">в форме ниже</span>' : '')
+            ? ' <span class="text-xs font-normal text-ink/70">в форме ниже</span>' : '')
         . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums">' . $discount . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3 text-sm text-ink/70">'
@@ -187,7 +187,6 @@ $table = $rows === ''
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">Промо-правила</h1>'
     . '<p class="text-sm text-ink/70">Работает лучшее правило корзины из активных: скидка добавляется сама, по периоду и порогу.</p>'
     . '</header>'
     . $formHtml

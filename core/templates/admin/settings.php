@@ -48,7 +48,7 @@ $textField = static function (string $key, string $label, string $hint, bool $mu
 
     return '<label class="block text-sm"><span class="font-medium">' . e($label) . '</span>'
         . $control
-        . '<span class="mt-1.5 block text-ink/60">' . e($hint) . '</span></label>';
+        . '<span class="mt-1.5 block text-ink/70">' . e($hint) . '</span></label>';
 };
 
 $selectField = static function (string $key, string $label, string $hint, array $options) use ($input, $values): string {
@@ -63,7 +63,7 @@ $selectField = static function (string $key, string $label, string $hint, array 
 
     return '<label class="block text-sm"><span class="font-medium">' . e($label) . '</span>'
         . $control
-        . '<span class="mt-1.5 block text-ink/60">' . e($hint) . '</span></label>';
+        . '<span class="mt-1.5 block text-ink/70">' . e($hint) . '</span></label>';
 };
 
 $header = '<section class="space-y-4 rounded-lg border border-ink/10 bg-white p-4">'
@@ -181,7 +181,7 @@ $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReaso
 $cacheForm = '<form class="mt-4" method="post" action="/admin/cache/clear">' . csrfField()
     . '<input type="hidden" name="back" value="/admin/settings">'
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" type="submit">Сбросить общий кеш</button>'
-    . '<span class="mt-1.5 block text-ink/60">Обновляет пути шаблонов, настройки тем и опции — примените после правки файлов темы на сервере.</span>'
+    . '<span class="mt-1.5 block text-ink/70">Обновляет пути шаблонов, настройки тем и опции — примените после правки файлов темы на сервере.</span>'
     . '</form>';
 
 /* @safe html */ echo adminShell('Настройки', $alert . $tabs . ($tab === 'ai' ? $aiForm : $siteForm) . $cacheForm, $notice);

@@ -43,7 +43,7 @@ themes/
   "author": "NovaCMS",
   "license": "MIT",
   "preview": "screenshot.png",
-  "colors": {"accent": "#b45309"},
+  "colors": {"accent": "#a84a0a"},
   "layouts": ["default", "landing", "full-width"]
 }
 ```

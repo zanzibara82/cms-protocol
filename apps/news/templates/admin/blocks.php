@@ -166,7 +166,7 @@ foreach (NEWS_BLOCK_ZONES as $zone) {
 
         $body .= '<tr class="border-b border-ink/10">'
             . '<th class="py-3 pr-3 pl-4 text-left font-medium">' . e((string) $row['title'])
-            . '<p class="text-sm text-ink/50">' . e(NEWS_BLOCK_KIND_LABEL[$kind] ?? $kind)
+            . '<p class="text-sm text-ink/70">' . e(NEWS_BLOCK_KIND_LABEL[$kind] ?? $kind)
             . ' · позиция ' . e((string) $row['order']) . '</p></th>'
             . '<td class="py-3 pr-3">' . $targetCell . '</td>'
             . '<td class="py-3 pr-3">' . $limitCell . '</td>'
@@ -177,7 +177,7 @@ foreach (NEWS_BLOCK_ZONES as $zone) {
     }
 
     $emptyRow = $rowsOfZone === []
-        ? '<tr class="border-b border-ink/10"><td class="py-3 pr-3 pl-4 text-sm text-ink/60" colspan="5">'
+        ? '<tr class="border-b border-ink/10"><td class="py-3 pr-3 pl-4 text-sm text-ink/70" colspan="5">'
             . 'В этой зоне пока ни одного блока — добавьте его формой выше.</td></tr>'
         : '';
 
@@ -185,8 +185,8 @@ foreach (NEWS_BLOCK_ZONES as $zone) {
         . '<h2 class="font-semibold">' . e(NEWS_BLOCK_ZONE_LABEL[$zone])
         . ' · не больше ' . e((string) NEWS_BLOCK_PER_ZONE) . '</h2>'
         . $create
-        . '<div class="overflow-x-auto rounded-lg border border-ink/10 bg-white">'
-        . '<table class="w-full min-w-[40rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/60">'
+        . '<div class="relative overflow-x-auto rounded-lg border border-ink/10 bg-white">'
+        . '<table class="w-full min-w-[40rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/70">'
         . '<th class="py-2 pr-3 pl-4 font-medium">Блок</th><th class="py-2 pr-3 font-medium">Что берёт</th>'
         . '<th class="py-2 pr-3 font-medium">Сколько</th><th class="py-2 pr-3 font-medium">Состояние</th>'
         . '<th class="py-2 pr-4 text-right font-medium">Правка и кнопки</th></tr></thead><tbody>'

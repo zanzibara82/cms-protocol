@@ -27,7 +27,7 @@ foreach ([
     ['закреплено из ' . $counts['all'] . ' ' . plural($counts['all'], $itemForms), $pinned],
 ] as [$label, $value]) {
     $lines .= '<div class="flex items-baseline justify-between gap-2 border-b border-ink/10 py-1 last:border-0">'
-        . '<dt class="text-sm text-ink/60">' . e($label) . '</dt>'
+        . '<dt class="text-sm text-ink/70">' . e($label) . '</dt>'
         . '<dd class="font-medium tabular-nums">' . e((string) $value) . '</dd></div>';
 }
 
@@ -45,7 +45,7 @@ foreach ([
     $catalogPanels .= '<section class="rounded-lg border border-ink/10 bg-white p-4">'
         . '<h2 class="font-semibold"><a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-accent" href="'
         . e($href) . '">' . e($heading) . '</a></h2>'
-        . '<p class="mt-2 text-sm text-ink/60">' . e((string) $count) . ' ' . e(plural($count, $forms)) . '</p>'
+        . '<p class="mt-2 text-sm text-ink/70">' . e((string) $count) . ' ' . e(plural($count, $forms)) . '</p>'
         . '</section>';
 }
 
@@ -55,7 +55,7 @@ $waitingText = $waiting === 0
 
 $alert = newsPinnedSkewAlert($pinned);
 
-$foot = '<p class="text-sm text-ink/60">Выход по сроку работает без задания: строка уже опубликована, '
+$foot = '<p class="text-sm text-ink/70">Выход по сроку работает без задания: строка уже опубликована, '
     . 'а лента, блоки и карта сайтов показывают её, когда наступит срок. Проверить её можно по ссылке '
     . '«на сайте» в списке.</p>';
 

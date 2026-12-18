@@ -15,7 +15,7 @@ $image = (string) $section['image'];
 <section class="py-12"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
     <?= partial('partials/section-open', ['section' => $section]) ?>
         <?php if ((string) $section['badge'] !== ''): ?>
-            <p class="text-sm font-semibold uppercase tracking-wide text-ink/60"><?= e((string) $section['badge']) ?></p>
+            <p class="text-sm font-semibold uppercase tracking-wide text-ink/70"><?= e((string) $section['badge']) ?></p>
         <?php endif; ?>
         <?php if ((string) $section['title'] !== ''): ?>
             <h1 class="mt-2 text-3xl font-bold sm:text-4xl"><?= e((string) $section['title']) ?></h1>
@@ -24,7 +24,7 @@ $image = (string) $section['image'];
             <p class="mt-4 max-w-2xl text-ink/80"><?= e($paragraph) ?></p>
         <?php endforeach; ?>
         <?php if ($note !== ''): ?>
-            <p class="mt-4 text-sm text-ink/50"><?= e($note) ?></p>
+            <p class="mt-4 text-sm text-ink/70"><?= e($note) ?></p>
         <?php endif; ?>
         <?php if ($image !== ''): ?>
             <img class="mt-8 w-full rounded-xl" src="<?= e($image) ?>" alt="<?= e((string) $section['image_alt']) ?>">

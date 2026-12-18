@@ -157,7 +157,7 @@ $content = '<section class="mx-auto max-w-3xl space-y-6">'
     . '<header class="space-y-2">'
     . '<h1 class="text-3xl font-bold">' . e($title) . '</h1>'
     . '<p class="text-ink/70">' . e($intro) . '</p>'
-    . '<p class="text-sm text-ink/60">Категория: ' . e($categoryTitle)
+    . '<p class="text-sm text-ink/70">Категория: ' . e($categoryTitle)
     . ' · <a class="inline-flex min-h-[44px] items-center underline" href="' . e($action . ($mode === 'edit' ? '?category=' : '')) . '">сменить</a></p>'
     . '</header>'
     . '<form class="space-y-5 rounded-xl border border-ink/10 bg-white p-5" method="post" action="' . e($action) . '" enctype="multipart/form-data">'

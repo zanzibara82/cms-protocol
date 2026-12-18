@@ -67,7 +67,7 @@ $listClass = $layout === 'cards'
                                 <p class="mt-1 text-sm text-ink/70"><?= e($file['text']) ?></p>
                             <?php endif; ?>
                             <?php if ($file['note'] !== ''): ?>
-                                <p class="mt-1 text-xs text-ink/50 tabular-nums"><?= e($file['note']) ?></p>
+                                <p class="mt-1 text-xs text-ink/70 tabular-nums"><?= e($file['note']) ?></p>
                             <?php endif; ?>
                         </div>
                     </li>
@@ -91,7 +91,7 @@ $listClass = $layout === 'cards'
                                 <p class="mt-1 text-sm text-ink/70"><?= e($file['text']) ?></p>
                             <?php endif; ?>
                             <?php if ($file['note'] !== ''): ?>
-                                <p class="mt-1 text-xs text-ink/50 tabular-nums"><?= e($file['note']) ?></p>
+                                <p class="mt-1 text-xs text-ink/70 tabular-nums"><?= e($file['note']) ?></p>
                             <?php endif; ?>
                         </div>
                     </li>
@@ -99,7 +99,7 @@ $listClass = $layout === 'cards'
             <?php endforeach; ?>
         </ul>
         <?php if ($note !== ''): ?>
-            <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+            <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
         <?php endif; ?>
         </div>
     </section>

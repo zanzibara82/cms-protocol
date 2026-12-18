@@ -78,6 +78,7 @@ declare(strict_types=1);
                 : 'Товаров пока нет — загляните позже.') ?>
         </p>
     <?php else: ?>
+        <h2 class="sr-only">Товары</h2>
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <?php foreach ((array) $list['rows'] as $product): ?>
                 <?= partial('commerce/partials/card', ['product' => $product]) /* @safe html */ ?>

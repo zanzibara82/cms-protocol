@@ -39,7 +39,7 @@ $field = static function (string $label, string $name, string $original, string 
 
     return '<label class="block text-sm"><span class="block font-medium">' . e($label) . '</span>'
         . $control
-        . ($original !== '' ? '<span class="mt-1.5 block text-xs text-ink/60">Оригинал: ' . e(mb_substr($original, 0, 120)) . '</span>' : '')
+        . ($original !== '' ? '<span class="mt-1.5 block text-xs text-ink/70">Оригинал: ' . e(mb_substr($original, 0, 120)) . '</span>' : '')
         . '</label>';
 };
 

@@ -20,7 +20,7 @@ declare(strict_types=1);
 // видно только на живой странице. 4.5:1 — порог WCAG AA для обычного текста.
 //
 // Поле цвета — нативное `type="color"`, рядом текстовая строка с тем же значением: пипетка удобна
-// мышью, а вписать `#d97706` руками быстрее, когда он уже известен. Оба поля несут одно имя —
+// мышью, а вписать `#a84a0a` руками быстрее, когда он уже известен. Оба поля несут одно имя —
 // сервер читает последнее, и это ровно то, что человек видел последним.
 
 $input = 'mt-1.5 w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm';
@@ -39,7 +39,7 @@ foreach ($colorNames as $key => $label) {
         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="color_' . e($key) . '" value="' . e($value) . '"'
         . ' pattern="#[0-9a-fA-F]{3,6}" maxlength="7">'
         . '</div>'
-        . '<span class="mt-1.5 block text-xs text-ink/50">По умолчанию ' . e($default) . '</span></label>'
+        . '<span class="mt-1.5 block text-xs text-ink/70">По умолчанию ' . e($default) . '</span></label>'
         . '</div>';
 }
 
@@ -51,7 +51,7 @@ foreach ($fontNames as $key => $label) {
         . ' name="font_' . e($key) . '" value="' . e($value) . '"'
         . ' min="' . DESIGN_FONT_MIN . '" max="' . DESIGN_FONT_MAX . '"'
         . ' placeholder="как в теме">'
-        . '<span class="mt-1.5 block text-xs text-ink/50">Пусто — размер из темы. Пределы '
+        . '<span class="mt-1.5 block text-xs text-ink/70">Пусто — размер из темы. Пределы '
         . DESIGN_FONT_MIN . '–' . DESIGN_FONT_MAX . ' px.</span></label>';
 }
 
@@ -85,8 +85,8 @@ $swatches = '';
 foreach ($colorNames as $key => $label) {
     $swatches .= '<div class="rounded-lg border border-ink/10 p-3">'
         . '<div class="h-12 w-full rounded-lg border border-ink/10" style="background-color: ' . e((string) ($colors[$key] ?? '')) . '"></div>'
-        . '<p class="mt-2 text-xs text-ink/60">' . e($label) . '</p>'
-        . '<p class="text-xs text-ink/40">' . e((string) ($colors[$key] ?? '')) . '</p>'
+        . '<p class="mt-2 text-xs text-ink/70">' . e($label) . '</p>'
+        . '<p class="text-xs text-ink/70">' . e((string) ($colors[$key] ?? '')) . '</p>'
         . '</div>';
 }
 

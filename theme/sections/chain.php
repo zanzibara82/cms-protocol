@@ -30,7 +30,7 @@ $anchor = (string) $section['anchor'];
             <div class="mt-8 flex flex-wrap items-center gap-3">
                 <?php foreach ($steps as $index => $step): ?>
                     <?php if ($index > 0): ?>
-                        <span class="text-ink/50" aria-hidden="true">→</span>
+                        <span class="text-ink/70" aria-hidden="true">→</span>
                     <?php endif; ?>
                     <?php if ($index === 0): ?>
                         <span class="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream"><?= e($step) ?></span>

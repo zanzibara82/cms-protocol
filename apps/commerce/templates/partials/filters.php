@@ -14,12 +14,12 @@ $keptQuery = (string) ($filters['query'] ?? '');
 <?php if ((array) $filters['rows'] !== []): ?>
     <form class="space-y-3 rounded-xl border border-ink/10 bg-white p-4" method="get" action="<?= e($categoryHref) ?>">
         <fieldset class="flex flex-wrap items-end gap-3">
-            <legend class="text-sm text-ink/60">Фильтры характеристик</legend>
+            <legend class="text-sm text-ink/70">Фильтры характеристик</legend>
             <?php foreach ((array) $filters['rows'] as $row): ?>
                 <?php $key = (string) $row['key']; ?>
                 <?php if ((string) $row['type'] === 'CHOICE'): ?>
                     <label class="block" for="f_<?= e($key) ?>">
-                        <span class="text-sm text-ink/60"><?= e((string) $row['label']) ?></span>
+                        <span class="text-sm text-ink/70"><?= e((string) $row['label']) ?></span>
                         <select class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 bg-white px-3 py-2 sm:w-44" id="f_<?= e($key) ?>" name="<?= e($key) ?>">
                             <option value="">— не важно</option>
                             <?php foreach ((array) $row['choices'] as $choice): ?>
@@ -30,7 +30,7 @@ $keptQuery = (string) ($filters['query'] ?? '');
                 <?php else: ?>
                     <?php $unit = $row['unit'] !== null && (string) $row['unit'] !== '' ? ' (' . (string) $row['unit'] . ')' : ''; ?>
                     <span class="block">
-                        <span class="text-sm text-ink/60"><?= e((string) $row['label'] . $unit) ?></span>
+                        <span class="text-sm text-ink/70"><?= e((string) $row['label'] . $unit) ?></span>
                         <span class="mt-1 flex gap-2">
                             <input class="min-h-[44px] w-full rounded-lg border border-ink/20 bg-white px-3 py-2" type="text" inputmode="decimal" name="<?= e($key . '_from') ?>" value="<?= e((string) $row['from']) ?>" placeholder="от" aria-label="<?= e((string) $row['label'] . ' от') ?>">
                             <input class="min-h-[44px] w-full rounded-lg border border-ink/20 bg-white px-3 py-2" type="text" inputmode="decimal" name="<?= e($key . '_to') ?>" value="<?= e((string) $row['to']) ?>" placeholder="до" aria-label="<?= e((string) $row['label'] . ' до') ?>">
@@ -47,7 +47,7 @@ $keptQuery = (string) ($filters['query'] ?? '');
         </fieldset>
         <?php if ($keptQuery !== ''): ?>
             <div class="flex flex-wrap items-center gap-2 text-sm">
-                <span class="text-ink/60">Выбрано:</span>
+                <span class="text-ink/70">Выбрано:</span>
                 <?php foreach ((array) $filters['chips'] as $chip): ?>
                     <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-cream" href="<?= e($categoryHref . ((string) $chip['query'] !== '' ? '?' . (string) $chip['query'] : '')) ?>">
                         <?= e((string) $chip['label']) ?>: <?= e((string) $chip['value']) ?> ×

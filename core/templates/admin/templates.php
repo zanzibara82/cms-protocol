@@ -36,10 +36,10 @@ foreach ($categories as $key => $label) {
 $cards = '';
 foreach ($templates as $template) {
     $cards .= '<article class="flex flex-col rounded-lg border border-ink/10 bg-white p-4">'
-        . '<p class="text-xs font-medium uppercase tracking-wide text-ink/40">' . e($template['categoryName']) . '</p>'
+        . '<p class="text-xs font-medium uppercase tracking-wide text-ink/70">' . e($template['categoryName']) . '</p>'
         . '<h2 class="mt-1 text-base font-semibold">' . e($template['name']) . '</h2>'
         . '<p class="mt-1 flex-1 text-sm text-ink/70">' . e($template['description']) . '</p>'
-        . '<p class="mt-3 text-xs text-ink/50">Блоков: ' . e((string) $template['sections'])
+        . '<p class="mt-3 text-xs text-ink/70">Блоков: ' . e((string) $template['sections'])
         . ' · макет «' . e($template['layout']) . '» · ключ <code>' . e($template['key']) . '</code></p>'
         . '</article>';
 }
@@ -168,12 +168,12 @@ if ($studioPageOptions !== '') {
         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="studio_title" required maxlength="190"></label>'
         . '<label class="block text-sm"><span class="block font-medium">Адрес шаблона</span>'
         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="studio_slug" maxlength="80">'
-        . '<span class="mt-1.5 block text-ink/60">Пусто — собрать из названия.</span></label>'
+        . '<span class="mt-1.5 block text-ink/70">Пусто — собрать из названия.</span></label>'
         . '<label class="block text-sm"><span class="block font-medium">Описание</span>'
         . '<textarea class="min-h-[44px] ' . e($input) . '" name="studio_description" rows="2" maxlength="500"></textarea></label>'
         . '<label class="block text-sm"><span class="block font-medium">Макет источника (справочно)</span>'
         . '<select class="min-h-[44px] ' . e($input) . '" name="studio_layout">' . $studioLayoutOptions . '</select>'
-        . '<span class="mt-1.5 block text-ink/60">Применение меняет только блоки; макет страницы настраивается в редакторе.</span></label>'
+        . '<span class="mt-1.5 block text-ink/70">Применение меняет только блоки; макет страницы настраивается в редакторе.</span></label>'
         . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 text-sm font-medium text-cream hover:opacity-90" type="submit">Сохранить шаблон</button>'
         . '</form>';
 }
@@ -190,7 +190,7 @@ $studioCreateForm = '<form class="space-y-3 rounded-lg border border-ink/10 p-3"
     . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="studio_title" required maxlength="190"></label>'
     . '<label class="block text-sm"><span class="block font-medium">Адрес макета</span>'
     . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="studio_slug" maxlength="80">'
-    . '<span class="mt-1.5 block text-ink/60">Пусто — собрать из названия.</span></label>'
+    . '<span class="mt-1.5 block text-ink/70">Пусто — собрать из названия.</span></label>'
     . '<label class="block text-sm"><span class="block font-medium">Описание</span>'
     . '<textarea class="min-h-[44px] ' . e($input) . '" name="studio_description" rows="2" maxlength="500"></textarea></label>'
     . '<label class="block text-sm"><span class="block font-medium">Макет страницы</span>'
@@ -297,7 +297,7 @@ foreach ($studioTemplates as $studio) {
             . '<button class="inline-flex min-h-[44px] min-w-[44px] cursor-grab items-center justify-center rounded-lg border border-ink/20 bg-white hover:bg-ink/5"'
             . ' type="button" draggable="true" data-studio-handle aria-label="Перетащить блок">⋮⋮</button>'
             . '<span class="text-sm">' . e($name) . '</span></span>'
-            . '<span class="flex flex-wrap items-center gap-2"><span class="text-xs text-ink/50">' . e(PAGE_WIDTH_NAMES[$width] ?? $width) . '</span>'
+            . '<span class="flex flex-wrap items-center gap-2"><span class="text-xs text-ink/70">' . e(PAGE_WIDTH_NAMES[$width] ?? $width) . '</span>'
             . ($index > 0 ? $studioMoveForm($studio['id'], (int) $index, (int) $index - 1, 'Выше') : '')
             . ($index < count($sections) - 1 ? $studioMoveForm($studio['id'], (int) $index, (int) $index + 1, 'Ниже') : '')
             . (count($sections) > 1 ? $studioRemoveForm($studio['id'], (int) $index) : '')
@@ -308,7 +308,7 @@ foreach ($studioTemplates as $studio) {
 
     $studioCards .= '<article class="rounded-lg border border-ink/10 bg-white p-4">'
         . '<h3 class="text-base font-semibold">' . e($studio['title']) . '</h3>'
-        . '<p class="mt-1 text-xs text-ink/50">Макет: '
+        . '<p class="mt-1 text-xs text-ink/70">Макет: '
         . e(PAGE_LAYOUT_NAMES[pageLayoutPlan($studio['layout'])['layout']] ?? $studio['layout'])
         . ' · блоков: ' . e((string) $studio['sections']) . '</p>'
         . ($studio['description'] !== '' ? '<p class="mt-1 text-sm text-ink/70">' . e($studio['description']) . '</p>' : '')

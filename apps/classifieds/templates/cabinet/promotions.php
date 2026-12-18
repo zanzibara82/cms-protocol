@@ -31,11 +31,11 @@ foreach ($promotions as $row) {
         . '<p class="font-medium">' . e($kindLabel)
         . ' · <a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-accent" href="'
         . e($href) . '">' . e((string) $row['listing_title']) . '</a></p>'
-        . '<p class="text-sm text-ink/60">' . e($statusLabel)
+        . '<p class="text-sm text-ink/70">' . e($statusLabel)
         . ($amount !== '' ? ' · ' . e($amount) : '')
         . ($created !== '' ? ' · ' . e($created) : '')
         . ($applied !== '' ? ' · применено ' . e($applied) : '') . '</p>'
-        . '<p class="text-sm text-ink/60">Заказ №' . e((string) $number) . '</p>'
+        . '<p class="text-sm text-ink/70">Заказ №' . e((string) $number) . '</p>'
         . '</div>'
         . '<a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-2 text-sm hover:bg-ink/5"'
         . ' href="/shop/order">Состояние заказа</a>'

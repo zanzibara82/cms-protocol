@@ -113,7 +113,7 @@ final class PagesLearnTabTest extends TestCase
         // Надзаголовок и лид печатает сам вклад: заголовок «Программа по уровням» печатает ещё и
         // шапка страницы, поэтому проверка идёт по полям, которые приходят только из блока.
         self::assertStringContainsString(
-            '<p class="text-sm font-semibold uppercase tracking-wide text-ink/60">Программа</p>',
+            '<p class="text-sm font-semibold uppercase tracking-wide text-ink/70">Программа</p>',
             $page['body'],
             'вклад рисует шапку секции'
         );

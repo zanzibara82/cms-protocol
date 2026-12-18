@@ -21,7 +21,7 @@ foreach ($threads as $thread) {
     $rows .= '<li class="rounded-xl border border-ink/10 bg-white p-4">'
         . '<a class="flex min-h-[44px] flex-wrap items-center gap-2 font-medium underline underline-offset-4 hover:text-accent" href="' . e($href) . '">'
         . e($thread['listing_title']) . $unread . '</a>'
-        . '<p class="text-sm text-ink/60">Собеседник: ' . e($thread['other_name']) . ($date !== '' ? ' · ' . e($date) : '') . '</p>'
+        . '<p class="text-sm text-ink/70">Собеседник: ' . e($thread['other_name']) . ($date !== '' ? ' · ' . e($date) : '') . '</p>'
         . '<p class="mt-1 text-sm text-ink/80">' . e(excerpt($thread['last_body'], 160)) . '</p>'
         . '</li>';
 }

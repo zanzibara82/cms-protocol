@@ -18,12 +18,12 @@ foreach ($roles as $role) {
 }
 
 $summary = '<dl class="grid gap-3 text-sm sm:grid-cols-2">'
-    . '<div><dt class="text-ink/60">Имя</dt><dd class="font-medium">' . e($user['name']) . '</dd></div>'
-    . '<div><dt class="text-ink/60">Почта</dt><dd class="break-all">' . e($user['email']) . '</dd></div>'
-    . '<div><dt class="text-ink/60">Роль</dt><dd>' . e($user['roleLabel']) . '</dd></div>'
-    . '<div><dt class="text-ink/60">Состояние</dt><dd class="' . $statusClass . '">' . e($user['status']) . '</dd></div>'
-    . '<div><dt class="text-ink/60">Регистрация</dt><dd>' . e($user['created']) . '</dd></div>'
-    . '<div><dt class="text-ink/60">Номер сессии</dt><dd class="font-mono">' . e((string) $user['version']) . '</dd></div>'
+    . '<div><dt class="text-ink/70">Имя</dt><dd class="font-medium">' . e($user['name']) . '</dd></div>'
+    . '<div><dt class="text-ink/70">Почта</dt><dd class="break-all">' . e($user['email']) . '</dd></div>'
+    . '<div><dt class="text-ink/70">Роль</dt><dd>' . e($user['roleLabel']) . '</dd></div>'
+    . '<div><dt class="text-ink/70">Состояние</dt><dd class="' . $statusClass . '">' . e($user['status']) . '</dd></div>'
+    . '<div><dt class="text-ink/70">Регистрация</dt><dd>' . e($user['created']) . '</dd></div>'
+    . '<div><dt class="text-ink/70">Номер сессии</dt><dd class="font-mono">' . e((string) $user['version']) . '</dd></div>'
     . '</dl>';
 
 if ($user['self']) {
@@ -48,7 +48,7 @@ if ($user['self']) {
         . ' type="submit">Сохранить профиль</button>'
         . '</form>'
         . '<div class="mt-4 border-t border-ink/10 pt-4">'
-        . '<p class="text-sm text-ink/60">Блокировка закрывает вход и обрывает все активные сессии аккаунта.</p>'
+        . '<p class="text-sm text-ink/70">Блокировка закрывает вход и обрывает все активные сессии аккаунта.</p>'
         . ($user['blocked']
             ? '<form class="mt-3" method="post" action="' . e($action) . '">' . csrfField()
                 . '<input type="hidden" name="op" value="unblock">'

@@ -29,10 +29,10 @@ $importForm = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p
     . csrfField()
     . '<div class="grid gap-4 sm:grid-cols-2">'
     . '<label class="block" for="pricebook_supplier">'
-    . '<span class="text-sm text-ink/60">Поставщик файла (необязательно)</span>'
+    . '<span class="text-sm text-ink/70">Поставщик файла (необязательно)</span>'
     . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2"'
     . ' id="pricebook_supplier" name="supplier">' . $supplierOptions . '</select>'
-    . '<span class="mt-1.5 block text-sm text-ink/50">Выбранный поставщик правит только свои артикулы.</span>'
+    . '<span class="mt-1.5 block text-sm text-ink/70">Выбранный поставщик правит только свои артикулы.</span>'
     . '</label>'
     . '<div class="space-y-2">'
     . partial('partials/file-picker', [
@@ -64,7 +64,7 @@ if ($report !== null) {
     }
 
     if ($report['quiet'] > 0) {
-        $skips .= '<li class="text-ink/50">Пустых строк файла пропущено: ' . $report['quiet'] . '.</li>';
+        $skips .= '<li class="text-ink/70">Пустых строк файла пропущено: ' . $report['quiet'] . '.</li>';
     }
 
     $reportBlock = '<section class="rounded-xl border border-ink/10 bg-white p-6" aria-label="Отчёт импорта">'
@@ -90,10 +90,10 @@ foreach ($rows as $row) {
     $rowsHtml .= '<tr>'
         . '<td class="border-b border-ink/10 px-2 py-3">' . e($row['sku']) . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3">' . e($row['product_title'])
-        . '<span class="ml-1 text-sm text-ink/50">· ' . e($row['variant_title']) . '</span></td>'
+        . '<span class="ml-1 text-sm text-ink/70">· ' . e($row['variant_title']) . '</span></td>'
         . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums">'
         . ($promo
-            ? '<s class="mr-2 text-sm font-normal text-ink/50">' . e($row['price_retail']) . '</s>' . e($row['price_promo'])
+            ? '<s class="mr-2 text-sm font-normal text-ink/70">' . e($row['price_retail']) . '</s>' . e($row['price_promo'])
             : e($row['price_retail']))
         . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums">' . e((string) $row['stock']) . '</td>'
@@ -112,8 +112,7 @@ $table = $rowsHtml === ''
         . '<tbody>' . $rowsHtml . '</tbody></table>';
 
 $content = $nav
-    . '<header class="flex flex-wrap items-center justify-between gap-3">'
-    . '<h1 class="text-2xl font-bold">Прайс-лист</h1>'
+    . '<header class="flex flex-wrap items-center justify-end gap-3">'
     . '<a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 py-2 text-sm hover:bg-ink/5"'
     . ' href="/commerce/admin/pricebook/export">Скачать CSV</a>'
     . '</header>'

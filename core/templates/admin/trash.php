@@ -19,7 +19,7 @@ foreach ($rows as $row) {
     $rowsHtml .= '<tr class="border-b border-ink/10 align-top">'
         . '<td class="py-3 pr-3 pl-4 text-sm text-ink/70">' . e($kind) . '</td>'
         . '<td class="py-3 pr-3"><p class="break-words font-medium">' . e((string) $row['title']) . '</p>'
-        . '<p class="break-all font-mono text-xs text-ink/50">' . e((string) $row['entity_id']) . '</p></td>'
+        . '<p class="break-all font-mono text-xs text-ink/70">' . e((string) $row['entity_id']) . '</p></td>'
         . '<td class="py-3 pr-3 whitespace-nowrap text-sm text-ink/70">' . e($deleted) . '</td>'
         . '<td class="py-3 pr-4"><div class="flex flex-wrap items-center gap-2">'
         . '<form class="inline" method="post" action="/admin/trash">' . csrfField()
@@ -34,9 +34,9 @@ foreach ($rows as $row) {
 }
 
 $table = $rows === []
-    ? '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/60">Корзина пуста. Удалённые страницы и блоки попадают сюда.</p>'
-    : '<div class="overflow-x-auto rounded-lg border border-ink/10 bg-white">'
-        . '<table class="w-full min-w-[40rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/60">'
+    ? '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/70">Корзина пуста. Удалённые страницы и блоки попадают сюда.</p>'
+    : '<div class="relative overflow-x-auto rounded-lg border border-ink/10 bg-white">'
+        . '<table class="w-full min-w-[40rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/70">'
         . '<th class="py-2 pr-3 pl-4 font-medium">Что</th><th class="py-2 pr-3 font-medium">Название</th>'
         . '<th class="py-2 pr-3 font-medium">Удалено</th>'
         . '<th class="py-2 pr-4 font-medium"><span class="sr-only">Действия</span></th>'

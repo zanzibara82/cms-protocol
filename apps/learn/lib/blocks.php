@@ -163,7 +163,7 @@ function learnPagesLevelsHtml(string $html, array $settings, array $head): strin
         . '<div class="mx-auto max-w-5xl px-4 sm:px-6">';
 
     if ($badge !== '') {
-        $content .= '<p class="text-sm font-semibold uppercase tracking-wide text-ink/60">' . e($badge) . '</p>';
+        $content .= '<p class="text-sm font-semibold uppercase tracking-wide text-ink/70">' . e($badge) . '</p>';
     }
 
     if ($title !== '') {
@@ -178,7 +178,7 @@ function learnPagesLevelsHtml(string $html, array $settings, array $head): strin
 
     foreach ($cards as $card) {
         $content .= '<li class="rounded-xl border border-ink/10 bg-cream p-6">'
-            . '<p class="text-sm font-semibold uppercase tracking-wide text-ink/60">' . e($card['code']) . '</p>'
+            . '<p class="text-sm font-semibold uppercase tracking-wide text-ink/70">' . e($card['code']) . '</p>'
             . '<h3 class="mt-1 text-lg font-semibold">' . e($card['title']) . '</h3>'
             . '<p class="mt-2 text-sm text-ink/70">' . e((string) $card['lessons']) . ' '
             . e(plural($card['lessons'], ['урок', 'урока', 'уроков'])) . '</p>'
@@ -188,7 +188,7 @@ function learnPagesLevelsHtml(string $html, array $settings, array $head): strin
     $content .= '</ol>';
 
     if ($note !== '') {
-        $content .= '<p class="mt-4 text-sm text-ink/50">' . e($note) . '</p>';
+        $content .= '<p class="mt-4 text-sm text-ink/70">' . e($note) . '</p>';
     }
 
     // Кнопка печатается только целой парой «подпись + адрес»: половина пары — обрывок формы,

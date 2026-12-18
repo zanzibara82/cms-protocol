@@ -12,7 +12,7 @@ $note = (string) $section['note'];
 <section class="bg-ink/5 py-12"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
     <?= partial('partials/section-open', ['section' => $section, 'align' => 'text-center']) ?>
         <?php if ((string) $section['badge'] !== ''): ?>
-            <p class="text-sm font-semibold uppercase tracking-wide text-ink/60"><?= e((string) $section['badge']) ?></p>
+            <p class="text-sm font-semibold uppercase tracking-wide text-ink/70"><?= e((string) $section['badge']) ?></p>
         <?php endif; ?>
         <?php if ((string) $section['title'] !== ''): ?>
             <h2 class="mt-2 text-2xl font-bold sm:text-3xl"><?= e((string) $section['title']) ?></h2>
@@ -21,7 +21,7 @@ $note = (string) $section['note'];
             <p class="mx-auto mt-4 max-w-2xl text-ink/80"><?= e($paragraph) ?></p>
         <?php endforeach; ?>
         <?php if ($note !== ''): ?>
-            <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+            <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
         <?php endif; ?>
     </div>
 </section>

@@ -51,7 +51,7 @@ $search = '<form class="flex flex-wrap items-end gap-2" method="get" action="/ad
 $sync = '<form class="flex flex-wrap items-center gap-2" method="post" action="/admin/media">' . csrfField()
     . '<input type="hidden" name="op" value="sync">'
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" type="submit">Найти файлы, загруженные до медиатеки</button>'
-    . '<span class="text-sm text-ink/60">Файлы из каталога загрузок появятся в списке без повторной загрузки.</span>'
+    . '<span class="text-sm text-ink/70">Файлы из каталога загрузок появятся в списке без повторной загрузки.</span>'
     . '</form>';
 
 $usagePanel = '';
@@ -86,7 +86,7 @@ foreach ($rows as $row) {
         : 'размер неизвестен';
     $altNote = $alt === ''
         ? '<p class="mt-1 text-xs text-bad">ALT не заполнен — картинка без описания.</p>'
-        : '<p class="mt-1 break-words text-xs text-ink/60">ALT: ' . e($alt) . '</p>';
+        : '<p class="mt-1 break-words text-xs text-ink/70">ALT: ' . e($alt) . '</p>';
 
     $cards .= '<article class="flex flex-col overflow-hidden rounded-lg border border-ink/10 bg-white">'
         . '<a class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center bg-cream p-2" href="' . e($path) . '" target="_blank" rel="noopener noreferrer">'
@@ -94,8 +94,8 @@ foreach ($rows as $row) {
         . '</a>'
         . '<div class="flex flex-1 flex-col gap-2 p-3">'
         . '<p class="break-words text-sm font-medium">' . e($caption) . '</p>'
-        . '<p class="break-all font-mono text-xs text-ink/50">' . e($path) . '</p>'
-        . '<p class="text-xs text-ink/60">' . e($dimensions) . ' · ' . e(mediaBytes((int) $row['bytes'])) . '</p>'
+        . '<p class="break-all font-mono text-xs text-ink/70">' . e($path) . '</p>'
+        . '<p class="text-xs text-ink/70">' . e($dimensions) . ' · ' . e(mediaBytes((int) $row['bytes'])) . '</p>'
         . $altNote
         . '<form class="mt-auto space-y-2" method="post" action="/admin/media">' . csrfField()
         . '<input type="hidden" name="op" value="save">'
@@ -118,7 +118,7 @@ foreach ($rows as $row) {
 }
 
 if ($rows === []) {
-    $cards = '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/60">'
+    $cards = '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/70">'
         . ($query !== ''
             ? 'Ни один файл не подходит под запрос «' . e($query) . '».'
             : 'Файлов пока нет — загрузите первый формой выше.')

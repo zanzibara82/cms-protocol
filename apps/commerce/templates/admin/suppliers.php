@@ -54,14 +54,14 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . csrfField()
     . '<input type="hidden" name="op" value="' . e($op) . '">'
     . '<label class="block" for="supplier_title">'
-    . '<span class="text-sm text-ink/60">Название поставщика</span>'
+    . '<span class="text-sm text-ink/70">Название поставщика</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('title') . ' px-3 py-2"'
     . ' id="supplier_title" name="title" maxlength="' . e((string) COMMERCE_TITLE_MAX) . '"'
     . ' value="' . e($value('title')) . '">'
     . $fieldError('title')
     . '</label>'
     . '<label class="block" for="supplier_note">'
-    . '<span class="text-sm text-ink/60">Контакт или примечание</span>'
+    . '<span class="text-sm text-ink/70">Контакт или примечание</span>'
     . '<textarea class="min-h-[44px] rounded-lg border' . $isError('note') . ' w-full px-3 py-2"'
     . ' id="supplier_note" name="note" rows="2" maxlength="' . e((string) COMMERCE_SUPPLIER_NOTE_MAX) . '">'
     . e($value('note')) . '</textarea>'
@@ -108,7 +108,6 @@ $table = $rows === ''
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">Поставщики</h1>'
     . '<p class="text-sm text-ink/70">Справочник для форм вариантов и прайс-листов: у поставщика нет витрины, только учёт.</p>'
     . '</header>'
     . $formHtml

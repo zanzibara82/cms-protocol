@@ -191,9 +191,9 @@ function adminProfileHtml(): string
         . '<circle cx="12" cy="9" r="3.5" stroke="currentColor" stroke-width="1.6"/>'
         . '<path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
         . '</svg>';
-    $badge = '<span class="inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ink/20 bg-cream text-ink/60">'
+    $badge = '<span class="inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ink/20 bg-cream text-ink/70">'
         . ($avatar !== ''
-            ? '<img class="h-full w-full object-cover" src="' . e($avatar) . '" alt="Аватар" loading="lazy">'
+            ? '<img class="h-full w-full object-cover" src="' . e($avatar) . '" alt="Аватар" width="48" height="48">'
             : $person)
         . '</span>';
 
@@ -205,7 +205,7 @@ function adminProfileHtml(): string
     return '<div class="rounded-lg border border-ink/10 bg-white p-3">'
         . '<div class="flex items-center gap-3">' . $profileLink
         . '<div class="min-w-0"><p class="text-sm font-medium">' . e($name !== '' ? $name : 'Сотрудник') . '</p>'
-        . ($email !== '' ? '<p class="mt-0.5 text-xs break-all text-ink/60">' . e($email) . '</p>' : '')
+        . ($email !== '' ? '<p class="mt-0.5 text-xs break-all text-ink/70">' . e($email) . '</p>' : '')
         . '</div></div>'
         . '<div class="mt-2 flex flex-wrap gap-2">'
         . '<a class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5"'
@@ -223,8 +223,22 @@ function adminProfileHtml(): string
 // обвязку для вошедшего сотрудника, а навигация и профиль живут в левом столбце.
 function adminShell(string $heading, string $content, ?string $notice = null): string
 {
+    $nav = adminTabsHtml(requestPath());
+    // На узком экране меню разделов свёрнуто, чтобы содержимое страницы открывалось сразу,
+    // а не уезжало на несколько экранов вниз под списком из двух десятков ссылок.
+    $mobileNav = '<details class="rounded-lg border border-ink/10 bg-white lg:hidden">'
+        . '<summary class="section-summary flex min-h-[44px] cursor-pointer items-center justify-between gap-3 px-4 py-3 text-sm font-medium">'
+        . 'Разделы админки'
+        . '<svg class="section-chevron h-5 w-5 shrink-0 text-ink/70 transition-transform" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
+        . '<path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        . '</summary>'
+        . '<div class="border-t border-ink/10 p-2">' . $nav . '</div></details>';
+
     return '<div class="flex w-full flex-col gap-6 px-2 py-6 sm:px-3 lg:flex-row">'
-        . '<aside class="w-full shrink-0 space-y-3 lg:w-56">' . adminProfileHtml() . adminTabsHtml(requestPath()) . '</aside>'
+        . '<aside class="w-full shrink-0 space-y-3 lg:w-56">' . adminProfileHtml()
+        . $mobileNav
+        . '<div class="hidden lg:block">' . $nav . '</div>'
+        . '</aside>'
         . '<div class="min-w-0 flex-1 space-y-4">'
         . adminNotice($notice)
         . '<header class="flex flex-wrap items-center justify-between gap-3">'

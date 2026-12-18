@@ -35,8 +35,8 @@ foreach ($rows as $row) {
 
     $rowsHtml .= '<li class="space-y-3 rounded-lg border border-ink/10 bg-white p-4">'
         . '<div class="flex flex-wrap items-baseline justify-between gap-2">'
-        . '<h3 class="font-semibold">' . e((string) $row['label']) . '</h3>'
-        . '<p class="text-sm text-ink/60">адрес: <code class="rounded bg-ink/5 px-1.5 py-0.5">'
+        . '<h2 class="font-semibold">' . e((string) $row['label']) . '</h2>'
+        . '<p class="text-sm text-ink/70">адрес: <code class="rounded bg-ink/5 px-1.5 py-0.5">'
         . e((string) $row['slug']) . '</code></p></div>'
         . '<p class="text-sm">' . e(sprintf('%1$d %2$s с этим тегом.', $items, plural($items, $itemForms))) . '</p>'
         . '<p><a class="inline-flex min-h-[44px] items-center text-sm underline underline-offset-4 hover:text-accent" href="'
@@ -52,7 +52,7 @@ foreach ($rows as $row) {
 }
 
 $empty = $rows === []
-    ? '<p class="rounded-lg border border-ink/10 bg-white p-4 text-sm text-ink/60">'
+    ? '<p class="rounded-lg border border-ink/10 bg-white p-4 text-sm text-ink/70">'
         . 'Тегов пока нет: их создаёт форма материала, когда редактор вписывает их в поле «Теги».</p>'
     : '';
 

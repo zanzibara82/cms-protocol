@@ -37,7 +37,7 @@ foreach ($listings as $listing) {
             . e(formatRuDate($featuredUntil)) . '</span>'
         : '';
     $note = $statusValue === 'REJECTED' && (string) ($listing['moderation_note'] ?? '') !== ''
-        ? '<p class="text-sm text-ink/60">Причина отказа: ' . e((string) $listing['moderation_note']) . '</p>'
+        ? '<p class="text-sm text-ink/70">Причина отказа: ' . e((string) $listing['moderation_note']) . '</p>'
         : '';
     // Свой счётчик продавец видит всегда, даже если показывать его гостям нельзя.
     $views = classifiedsViewsLabel((int) ($listing['views_count'] ?? 0));
@@ -82,7 +82,7 @@ foreach ($listings as $listing) {
         . '<div class="min-w-0 space-y-1">'
         . '<p class="flex flex-wrap items-center gap-2 font-medium">' . $status . $featured
         . '<a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-accent" href="' . e($href) . '">' . e((string) $listing['title']) . '</a></p>'
-        . '<p class="text-sm text-ink/60 tabular-nums">' . e($price) . ($date !== '' ? ' · ' . e($date) : '')
+        . '<p class="text-sm text-ink/70 tabular-nums">' . e($price) . ($date !== '' ? ' · ' . e($date) : '')
         . ($expiry !== '' ? ' · ' . e($expiry) : '') . ($views !== '' ? ' · ' . e($views) : '') . '</p>'
         . $note
         . '</div>'

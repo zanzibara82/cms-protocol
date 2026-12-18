@@ -31,12 +31,14 @@ $variant = (string) ($themeLayoutVariant ?? '');
 $templateName = (string) ($template ?? '');
 $ownContainerTemplates = ['page', 'home', 'content-type', 'content-entry'];
 $wrapContent = !$plan['blank'] && !in_array($templateName, $ownContainerTemplates, true);
+$themeColor = function_exists('designSystemCurrent') ? (string) (designSystemCurrent()['colors']['paper'] ?? '#fdf6ec') : '#fdf6ec';
 ?>
 <!doctype html>
 <html lang="<?= e(localizationCurrent()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="<?= e($themeColor) ?>">
     <title><?= e($title) ?></title>
     <?php if ($description !== ''): ?>
         <meta name="description" content="<?= e($description) ?>">

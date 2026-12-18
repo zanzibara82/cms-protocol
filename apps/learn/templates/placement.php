@@ -38,15 +38,15 @@ if ($hasResult) {
         . '</header>'
         . '<div class="rounded-xl border border-ink/10 bg-white p-5 space-y-4">'
         . '<div class="space-y-2">'
-        . '<span class="text-sm text-ink/60">Балл: ' . (string) $result['score'] . '%</span>'
+        . '<span class="text-sm text-ink/70">Балл: ' . (string) $result['score'] . '%</span>'
         . '</div>'
         . '<div class="space-y-2">'
-        . '<span class="text-sm text-ink/60">Уровень:</span>'
+        . '<span class="text-sm text-ink/70">Уровень:</span>'
         . '<span class="text-xl font-bold text-ink">' . e($result['level_code']) . ' — ' . e($result['level_title']) . '</span>'
         . '</div>'
         . (($result['course_title'] ?? '') !== ''
             ? '<div class="space-y-2">'
-            . '<span class="text-sm text-ink/60">Курс:</span>'
+            . '<span class="text-sm text-ink/70">Курс:</span>'
             . '<span class="text-xl font-bold text-ink">' . e($result['course_title']) . '</span>'
             . '</div>'
             : '')
@@ -67,10 +67,10 @@ if ($hasResult) {
             . '<span class="text-xs ' . (($question['correct'] ?? false) ? 'text-green-700' : 'text-red-700') . ' font-medium">'
             . (($question['correct'] ?? false) ? 'Верно' : 'Неверно') . '</span></div>';
         if (($question['correct'] ?? false) !== true) {
-            $content .= '<div class="text-ink/60">Правильный ответ: ' . e((string) (($question['options'][$question['correct_index']] ?? ''))) . '</div>';
+            $content .= '<div class="text-ink/70">Правильный ответ: ' . e((string) (($question['options'][$question['correct_index']] ?? ''))) . '</div>';
         }
         if ((string) ($question['explanation'] ?? '') !== '') {
-            $content .= '<div class="text-ink/50 text-xs italic">' . e((string) $question['explanation']) . '</div>';
+            $content .= '<div class="text-ink/70 text-xs italic">' . e((string) $question['explanation']) . '</div>';
         }
         $content .= '</div>';
     }
@@ -97,7 +97,7 @@ if ($hasResult) {
         . '<form class="space-y-4" method="post" action="/placement-test" data-placement-cards>'
         . csrfField()
         . '<div class="space-y-2 rounded-xl border border-ink/10 bg-white p-4" data-placement-progress hidden>'
-        . '<div class="flex items-center justify-between text-xs text-ink/60">'
+        . '<div class="flex items-center justify-between text-xs text-ink/70">'
         . '<span data-placement-progress-label>Вопрос 1 из ' . (string) $questionCount . '</span>'
         . '<span data-placement-progress-percent></span>'
         . '</div>'
@@ -117,8 +117,8 @@ if ($hasResult) {
 
         $content .= '<article class="space-y-3 rounded-xl border border-ink/10 bg-white p-5" data-placement-card>'
             . '<div class="flex flex-wrap items-center justify-between gap-2">'
-            . '<span class="text-xs font-medium uppercase tracking-wide text-ink/50">Вопрос ' . (string) $questionNumber . '</span>'
-            . ($skillLabel !== '' ? '<span class="rounded-full bg-ink/5 px-2.5 py-1 text-xs text-ink/60">' . e($skillLabel) . '</span>' : '')
+            . '<span class="text-xs font-medium uppercase tracking-wide text-ink/70">Вопрос ' . (string) $questionNumber . '</span>'
+            . ($skillLabel !== '' ? '<span class="rounded-full bg-ink/5 px-2.5 py-1 text-xs text-ink/70">' . e($skillLabel) . '</span>' : '')
             . '</div>'
             . '<p class="text-base font-medium text-ink">' . e((string) $question['text']) . '</p>'
             . ($hasAudio

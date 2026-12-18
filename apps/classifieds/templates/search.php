@@ -36,7 +36,7 @@ $listMode = $state['view'] === 'list';
 
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 text-sm">
-            <span class="text-ink/60">Сортировка:</span>
+            <span class="text-ink/70">Сортировка:</span>
             <?php foreach (CLASSIFIEDS_SORTS as $sort => $label): ?>
                 <?php if ($sort === 'relevance' && $state['q'] === '') {
                     continue;
@@ -47,7 +47,7 @@ $listMode = $state['view'] === 'list';
             <?php endforeach; ?>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-sm">
-            <span class="text-ink/60">Вид:</span>
+            <span class="text-ink/70">Вид:</span>
             <?php foreach (CLASSIFIEDS_VIEW_LABELS as $view => $label): ?>
                 <a class="inline-flex min-h-[44px] items-center rounded-lg px-3 py-1.5 <?= e($view === $state['view'] ? 'bg-ink text-cream' : 'border border-ink/10 bg-cream hover:bg-ink/5') ?>"
                    href="<?= e(classifiedsFeedUrl($base, array_merge($state, ['view' => $view]))) ?>"

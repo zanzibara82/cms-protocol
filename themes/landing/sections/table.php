@@ -27,9 +27,9 @@ $note = trim((string) $section['note']);
     <section class="w-full bg-paper py-16 sm:py-24"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
         <?= partial('partials/section-open', ['section' => $section]) ?>
             <?= partial('sections/head', ['section' => $section, 'tag' => 'h2']) ?>
-            <div class="mt-10 overflow-x-auto rounded-3xl border border-ink/10 bg-cream shadow-sm">
+            <div class="relative mt-10 overflow-x-auto rounded-3xl border border-ink/10 bg-cream shadow-sm">
                 <table class="w-full min-w-[640px] text-left text-base">
-                    <thead class="border-b border-ink/10 text-sm uppercase tracking-widest text-ink/50">
+                    <thead class="border-b border-ink/10 text-sm uppercase tracking-widest text-ink/70">
                         <tr>
                             <th class="px-6 py-4 font-semibold" scope="col">Что</th>
                             <th class="px-6 py-4 font-semibold" scope="col">Подробности</th>
@@ -41,14 +41,14 @@ $note = trim((string) $section['note']);
                             <tr class="align-top transition hover:bg-paper/70">
                                 <th class="px-6 py-5 font-bold text-ink" scope="row"><?= e($row['title']) ?></th>
                                 <td class="px-6 py-5 leading-relaxed text-ink/75"><?= e($row['text']) ?></td>
-                                <td class="px-6 py-5 text-sm leading-relaxed text-ink/55"><?= e($row['note']) ?></td>
+                                <td class="px-6 py-5 text-sm leading-relaxed text-ink/70"><?= e($row['note']) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/55"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

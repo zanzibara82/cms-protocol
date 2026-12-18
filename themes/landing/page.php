@@ -26,7 +26,7 @@ $plan = pageLayoutPlan($page['layout'] ?? null);
     <section class="w-full py-16">
         <div class="mx-auto max-w-5xl px-4 sm:px-6">
             <?php if ($preview): ?>
-                <p class="text-sm font-semibold uppercase tracking-wide text-ink/60">Предпросмотр</p>
+                <p class="text-sm font-semibold uppercase tracking-wide text-ink/70">Предпросмотр</p>
             <?php endif; ?>
             <h1 class="text-2xl font-bold sm:text-3xl"><?= e(pageSeoH1($seo ?? [], (string) $page['title'])) ?></h1>
             <p class="mt-3 max-w-2xl text-ink/70">На этой странице пока нет блоков.</p>

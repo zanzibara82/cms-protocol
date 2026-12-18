@@ -54,7 +54,7 @@ $breadcrumbs[] = ['label' => (string) $listing['title'], 'href' => ''];
     <header class="space-y-2">
         <h1 class="text-3xl font-bold"><?= e((string) $listing['title']) ?></h1>
         <p class="text-2xl font-semibold tabular-nums"><?= e($priceLabel) ?></p>
-        <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink/60">
+        <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink/70">
             <?php if ((string) ($listing['location'] ?? '') !== ''): ?>
                 <span><?= e((string) $listing['location']) ?></span>
             <?php endif; ?>
@@ -87,7 +87,7 @@ $breadcrumbs[] = ['label' => (string) $listing['title'], 'href' => ''];
             <dl class="divide-y divide-ink/10 rounded-xl border border-ink/10 bg-white">
                 <?php foreach ($attributes as $attribute): ?>
                     <div class="flex flex-wrap justify-between gap-3 px-4 py-3 text-sm">
-                        <dt class="text-ink/60"><?= e($attribute['title']) ?></dt>
+                        <dt class="text-ink/70"><?= e($attribute['title']) ?></dt>
                         <dd class="font-medium"><?= e($attribute['display']) ?></dd>
                     </div>
                 <?php endforeach; ?>
@@ -159,19 +159,19 @@ $breadcrumbs[] = ['label' => (string) $listing['title'], 'href' => ''];
                 <button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:bg-ink/90"
                         type="submit">Отправить</button>
             </form>
-            <p class="text-sm text-ink/60">
+            <p class="text-sm text-ink/70">
                 <a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-accent"
                    href="<?= e($reportHref) ?>">Пожаловаться на объявление</a>
             </p>
         </section>
     <?php elseif ($contactLogin !== ''): ?>
-        <p class="rounded-xl border border-ink/10 bg-cream p-4 text-sm text-ink/60">
+        <p class="rounded-xl border border-ink/10 bg-cream p-4 text-sm text-ink/70">
             <a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-accent"
                href="<?= e($contactLogin) ?>">Войдите</a>, чтобы написать продавцу или пожаловаться на объявление.
         </p>
     <?php endif; ?>
 
-    <footer class="rounded-xl border border-ink/10 bg-cream p-4 text-sm text-ink/60">
+    <footer class="rounded-xl border border-ink/10 bg-cream p-4 text-sm text-ink/70">
         Объявление размещено на доске. Договоритесь с продавцом о встрече и осмотрите товар до оплаты.
     </footer>
 </article>

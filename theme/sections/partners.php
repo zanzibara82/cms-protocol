@@ -57,13 +57,13 @@ $note = trim((string) $section['note']);
                             </div>
                         <?php endif; ?>
                         <?php if ($partner['note'] !== ''): ?>
-                            <p class="mt-3 text-sm text-ink/50"><?= e($partner['note']) ?></p>
+                            <p class="mt-3 text-sm text-ink/70"><?= e($partner['note']) ?></p>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

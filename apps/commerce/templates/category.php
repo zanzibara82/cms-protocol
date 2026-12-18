@@ -48,7 +48,7 @@ $listingIntro = 'Товаров: ' . (int) $list['total']
 
     <header class="space-y-2">
         <h1 class="text-3xl font-bold"><?= e((string) $category['title']) ?></h1>
-        <p class="text-sm text-ink/60"><?= e($listingIntro) ?></p>
+        <p class="text-sm text-ink/70"><?= e($listingIntro) ?></p>
         <a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-2 text-sm hover:bg-ink/5" href="/shop/cart">
             Корзина<?= e($cartCount > 0 ? ' (' . $cartCount . ')' : '') ?>
         </a>
@@ -73,6 +73,7 @@ $listingIntro = 'Товаров: ' . (int) $list['total']
             <?= e($keptQuery !== '' ? 'Под фильтры ничего не подошло — снимите часть условий.' : 'В этой рубрике товаров пока нет.') ?>
         </p>
     <?php else: ?>
+        <h2 class="sr-only">Товары</h2>
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <?php foreach ((array) $list['rows'] as $product): ?>
                 <?= partial('commerce/partials/card', ['product' => $product]) /* @safe html */ ?>

@@ -51,7 +51,7 @@ $fieldError = static function (string $field) use ($errors): string {
 $fieldHint = static function (string $field) use ($typeFields, $type): string {
     return in_array($field, $typeFields, true)
         ? ''
-        : '<span class="mt-1.5 block text-sm text-ink/60">У типа «' . e((string) $type) . '» это поле не печатается.</span>';
+        : '<span class="mt-1.5 block text-sm text-ink/70">У типа «' . e((string) $type) . '» это поле не печатается.</span>';
 };
 
 $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6" method="post" action="'
@@ -59,26 +59,26 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . csrfField()
     . '<input type="hidden" name="op" value="' . e($op) . '">'
     . '<label class="block" for="schema_path">'
-    . '<span class="text-sm text-ink/60">Адрес страницы</span>'
+    . '<span class="text-sm text-ink/70">Адрес страницы</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('path') . ' px-3 py-2"'
     . ' id="schema_path" name="path" maxlength="255" placeholder="/classifieds/c/velosipedy"'
     . ' value="' . e((string) $form['path']) . '">'
     . $fieldError('path')
     . '</label>'
     . '<label class="block" for="schema_type">'
-    . '<span class="text-sm text-ink/60">Тип объекта</span>'
+    . '<span class="text-sm text-ink/70">Тип объекта</span>'
     . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('schema_type') . ' bg-white px-3 py-2"'
     . ' id="schema_type" name="schema_type">' . $typeOptions . '</select>'
     . $fieldError('schema_type')
     . '</label>'
     . '<label class="block" for="schema_name">'
-    . '<span class="text-sm text-ink/60">Название</span>'
+    . '<span class="text-sm text-ink/70">Название</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('name') . ' px-3 py-2"'
     . ' id="schema_name" name="name" maxlength="190" value="' . e((string) $form['name']) . '">'
     . $fieldError('name')
     . '</label>'
     . '<label class="block" for="schema_description">'
-    . '<span class="text-sm text-ink/60">Описание</span>'
+    . '<span class="text-sm text-ink/70">Описание</span>'
     . '<textarea class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('description') . ' px-3 py-2"'
     . ' id="schema_description" name="description" rows="3" maxlength="500">'
     . e((string) $form['description']) . '</textarea>'
@@ -97,14 +97,14 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . $fieldHint('image')
     . $fieldError('image')
     . '<label class="block" for="schema_author">'
-    . '<span class="text-sm text-ink/60">Автор</span>'
+    . '<span class="text-sm text-ink/70">Автор</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('author') . ' px-3 py-2"'
     . ' id="schema_author" name="author" maxlength="190" value="' . e((string) $form['author']) . '">'
     . $fieldHint('author')
     . $fieldError('author')
     . '</label>'
     . '<label class="block" for="schema_date_published">'
-    . '<span class="text-sm text-ink/60">Дата публикации — ГГГГ-ММ-ДД</span>'
+    . '<span class="text-sm text-ink/70">Дата публикации — ГГГГ-ММ-ДД</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('date_published') . ' px-3 py-2"'
     . ' id="schema_date_published" name="date_published" maxlength="10"'
     . ' value="' . e((string) $form['date_published']) . '">'
@@ -112,7 +112,7 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . $fieldError('date_published')
     . '</label>'
     . '<label class="block" for="schema_date_modified">'
-    . '<span class="text-sm text-ink/60">Дата изменения — ГГГГ-ММ-ДД</span>'
+    . '<span class="text-sm text-ink/70">Дата изменения — ГГГГ-ММ-ДД</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('date_modified') . ' px-3 py-2"'
     . ' id="schema_date_modified" name="date_modified" maxlength="10"'
     . ' value="' . e((string) $form['date_modified']) . '">'
@@ -139,7 +139,7 @@ $preview = seoSchemaPreview([
     'date_modified' => (string) $form['date_modified'],
 ]);
 
-$previewBlock = '<pre class="overflow-x-auto rounded-lg border border-ink/10 bg-white p-4 font-mono text-sm">'
+$previewBlock = '<pre class="relative overflow-x-auto rounded-lg border border-ink/10 bg-white p-4 font-mono text-sm">'
     . e($preview) . '</pre>';
 
 /** Кнопка строки со своей формой: действие — скрытым полем, Enter не молчит. */
@@ -168,7 +168,7 @@ foreach ($rows as $item) {
 $table = $rowsHtml === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Разметки пока нет — '
         . 'страницы идут без неё.</p>'
-    : '<div class="overflow-x-auto"><table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Адрес</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Тип</th>'
@@ -179,7 +179,6 @@ $table = $rowsHtml === ''
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">Разметка Schema.org</h1>'
     . '<p class="text-sm text-ink/70">Набор объектов по адресу страницы: тип, название, описание, картинка, '
     . 'автор и даты. Печатается ровно то, что заведено, — без догадок о содержимом страницы. '
     . 'Разметка печатается в голове той страницы, адрес которой указан.</p>'

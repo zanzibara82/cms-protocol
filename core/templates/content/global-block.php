@@ -21,7 +21,7 @@ $isBanner = $layout === 'banner';
 $wrapperClass = $isBanner
     ? 'rounded-xl bg-ink px-6 py-8 text-cream'
     : 'rounded-xl border border-ink/10 bg-white p-6';
-$subtitleClass = $isBanner ? 'text-cream/70' : 'text-ink/60';
+$subtitleClass = $isBanner ? 'text-cream/70' : 'text-ink/70';
 
 $body = '<div class="' . e($wrapperClass) . '">';
 

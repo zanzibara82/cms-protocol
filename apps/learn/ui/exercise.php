@@ -199,7 +199,7 @@ function learnRenderExercise(array $exercise, array $attempt = []): string
         case 'SENTENCE_BUILDING':
             $hints = learnExerciseWordHints($options);
             if ($hints !== []) {
-                $fields .= '<p class="text-sm text-ink/60">Слова через пробел: ' . e(implode(' · ', $hints)) . '</p>';
+                $fields .= '<p class="text-sm text-ink/70">Слова через пробел: ' . e(implode(' · ', $hints)) . '</p>';
             }
 
             $fields .= '<input class="' . $input . '" type="text" name="answer" autocomplete="off">';

@@ -67,12 +67,12 @@ $search = '<form class="flex flex-wrap items-end gap-2" method="get" action="/co
     . ($status !== '' ? '<input type="hidden" name="status" value="' . e($status) . '">' : '')
     . ($category !== '' ? '<input type="hidden" name="cat" value="' . e($category) . '">' : '')
     . '<label class="block min-w-0 flex-1 sm:max-w-xs" for="q">'
-    . '<span class="text-sm text-ink/60">Поиск по названию или артикулу</span>'
+    . '<span class="text-sm text-ink/70">Поиск по названию или артикулу</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm" id="q" name="q" '
     . 'value="' . e($query) . '" placeholder="Электроколонка">'
     . '</label>'
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-2 text-sm hover:bg-ink/5" type="submit">Найти</button>'
-    . ((string) ($query ?? '') !== '' ? '<a class="inline-flex min-h-[44px] items-center px-2 py-2 text-sm text-ink/60 underline underline-offset-4 hover:text-ink" href="'
+    . ((string) ($query ?? '') !== '' ? '<a class="inline-flex min-h-[44px] items-center px-2 py-2 text-sm text-ink/70 underline underline-offset-4 hover:text-ink" href="'
         . e($hrefWith($status, $category)) . '">Сбросить</a>' : '')
     . '</form>';
 
@@ -93,7 +93,7 @@ foreach ((array) $listing['rows'] as $row) {
     $published = (string) $row['status'] === 'PUBLISHED';
     $rows .= '<tr>'
         . '<td class="border-b border-ink/10 px-2 py-3 font-medium">' . e((string) $row['title'])
-        . '<br><span class="text-xs text-ink/50">' . e((string) $row['sku']) . '</span></td>'
+        . '<br><span class="text-xs text-ink/70">' . e((string) $row['sku']) . '</span></td>'
         . '<td class="border-b border-ink/10 px-2 py-3">'
         . ($published ? 'в продаже' : 'черновик') . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums">'
@@ -124,7 +124,7 @@ if ((int) $listing['pages'] > 1) {
 
 $empty = $rows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Товаров по фильтру нет.</p>'
-    : '<table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Товар</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Состояние</th>'
@@ -132,11 +132,10 @@ $empty = $rows === ''
         . '<th class="px-2 py-2 text-left font-semibold">Остаток</th>'
         . '<th class="px-2 py-2"></th><th class="px-2 py-2"></th><th class="px-2 py-2"></th>'
         . '</tr></thead>'
-        . '<tbody>' . $rows . '</tbody></table>';
+        . '<tbody>' . $rows . '</tbody></table></div>';
 
 $content = $nav
-    . '<header class="flex flex-wrap items-center justify-between gap-3">'
-    . '<h1 class="text-2xl font-bold">Товары</h1>'
+    . '<header class="flex flex-wrap items-center justify-end gap-3">'
     . '<a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:bg-ink/90" href="/commerce/admin/products/new">Новый товар</a>'
     . '</header>'
     . '<nav aria-label="Товары по состоянию" class="mt-4 flex flex-wrap gap-1">' . $tabs . '</nav>'

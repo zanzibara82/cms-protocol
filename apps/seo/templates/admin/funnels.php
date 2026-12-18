@@ -58,7 +58,7 @@ $createFunnelForm = '<form class="space-y-3 rounded-xl border border-ink/10 bg-w
     . csrfField()
     . '<input type="hidden" name="op" value="funnel_create">'
     . '<label class="block" for="funnel_name">'
-    . '<span class="text-sm text-ink/60">Название воронки</span>'
+    . '<span class="text-sm text-ink/70">Название воронки</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" type="text" id="funnel_name" name="name" placeholder="Например: «Оформление заказа»">'
     . '</label>'
     . '<button class="min-h-[44px] inline-flex items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:bg-ink/90" type="submit">Создать воронку</button>'
@@ -70,7 +70,7 @@ if ($funnel !== null && $report !== null) {
     foreach ($report['steps'] as $step) {
         $stepRows .= '<tr>'
             . '<td class="border-b border-ink/10 px-2 py-3 font-medium">' . e((string) $step['position']) . '. ' . e((string) $step['name']) . '</td>'
-            . '<td class="border-b border-ink/10 px-2 py-3 text-sm text-ink/60 truncate max-w-[200px]" title="' . e((string) $step['pattern']) . '">'
+            . '<td class="border-b border-ink/10 px-2 py-3 text-sm text-ink/70 truncate max-w-[200px]" title="' . e((string) $step['pattern']) . '">'
             . e((string) $step['pattern']) . '</td>'
             . '<td class="border-b border-ink/10 px-2 py-3 text-sm text-right">' . e((string) $step['sessions']) . '</td>'
             . '<td class="border-b border-ink/10 px-2 py-3 text-sm text-right">'
@@ -80,7 +80,7 @@ if ($funnel !== null && $report !== null) {
 
     $reportHtml = '<section class="mt-6 space-y-2">'
         . '<h2 class="text-lg font-semibold">Отчёт воронки: ' . e((string) $funnel['name']) . '</h2>'
-        . '<p class="text-sm text-ink/60">Сессий во воронке: <span class="font-medium">' . e((string) $report['sessions']) . '</span>. '
+        . '<p class="text-sm text-ink/70">Сессий во воронке: <span class="font-medium">' . e((string) $report['sessions']) . '</span>. '
         . 'Период: ' . e($from) . ' — ' . e($to) . '.</p>'
         . '<table class="w-full text-sm">'
         . '<thead><tr class="border-b border-ink/10">'
@@ -91,7 +91,7 @@ if ($funnel !== null && $report !== null) {
         . '</tr></thead>'
         . '<tbody>' . $stepRows . '</tbody>'
         . '</table>'
-        . '<p class="text-xs text-ink/60 mt-2">Сессия считаетшней дошагнувшей до шага, если среди её посещений за период '
+        . '<p class="text-xs text-ink/70 mt-2">Сессия считаетшней дошагнувшей до шага, если среди её посещений за период '
         . 'нашлись адреса шагов в порядке воронки (по шаблонам: префикс или точное совпадение). Конверсия — доля сессий '
         . 'шага от предыдущего шага.</p>'
         . '</section>';
@@ -105,16 +105,16 @@ $stepForm = '<form class="space-y-3 rounded-xl border border-ink/10 bg-white p-4
     . ($funnel !== null ? ' «' . e((string) $funnel['name']) . '»' : '')
     . '</h2>'
     . '<label class="block" for="step_name">'
-    . '<span class="text-sm text-ink/60">Название шага</span>'
+    . '<span class="text-sm text-ink/70">Название шага</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" type="text" id="step_name" name="name" placeholder="Корзина">'
     . '</label>'
     . '<div class="grid gap-3 sm:grid-cols-2">'
     . '<label class="block" for="step_pattern">'
-    . '<span class="text-sm text-ink/60">Шаблон адреса</span>'
+    . '<span class="text-sm text-ink/70">Шаблон адреса</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" type="text" id="step_pattern" name="pattern" placeholder="/checkout">'
     . '</label>'
     . '<label class="block" for="step_match">'
-    . '<span class="text-sm text-ink/60">Сравнение</span>'
+    . '<span class="text-sm text-ink/70">Сравнение</span>'
     . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 bg-white px-3 py-2" id="step_match" name="match_type">'
     . $matchOptions . '</select>'
     . '</label>'
@@ -124,7 +124,6 @@ $stepForm = '<form class="space-y-3 rounded-xl border border-ink/10 bg-white p-4
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">Воронки</h1>'
     . '<p class="text-sm text-ink/70">Воронка — цепочка шагов по адресам. Отчёт показывает, сколько сессий дошагало до '
     . 'каждого шага и конверсию от шага к шагу. Считается из своих посещений за период.</p>'
     . '</header>'

@@ -37,7 +37,7 @@ foreach ($fields as $field) {
         }
 
         $content .= '<section class="border-b border-ink/10 py-4">'
-            . '<h2 class="text-sm font-medium text-ink/60">' . e($label) . '</h2>'
+            . '<h2 class="text-sm font-medium text-ink/70">' . e($label) . '</h2>'
             . '<ul class="mt-2 list-disc space-y-1 pl-5">' . $items . '</ul></section>';
 
         continue;
@@ -52,7 +52,7 @@ foreach ($fields as $field) {
 
         if ($links !== '') {
             $content .= '<section class="border-b border-ink/10 py-4">'
-                . '<h2 class="text-sm font-medium text-ink/60">' . e($label) . '</h2>'
+                . '<h2 class="text-sm font-medium text-ink/70">' . e($label) . '</h2>'
                 . '<ul class="mt-1">' . $links . '</ul></section>';
         }
 
@@ -64,7 +64,7 @@ foreach ($fields as $field) {
     }
 
     $content .= '<section class="border-b border-ink/10 py-4">'
-        . '<h2 class="text-sm font-medium text-ink/60">' . e($label) . '</h2>';
+        . '<h2 class="text-sm font-medium text-ink/70">' . e($label) . '</h2>';
 
     if ($kind === CONTENT_FIELD_RICHTEXT) {
         $content .= '<div class="mt-2 leading-relaxed break-words">' . richText($value) . '</div>';
@@ -91,7 +91,7 @@ foreach ($fields as $field) {
         ['label' => (string) $entry['title'], 'href' => ''],
     ]]) ?>
     <?php if ($preview): ?>
-        <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-ink/60">Предпросмотр черновика</p>
+        <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-ink/70">Предпросмотр черновика</p>
     <?php endif; ?>
     <h1 class="mt-2 text-3xl font-bold"><?= e((string) $entry['title']) ?></h1>
     <?php if ($terms !== []): ?>
@@ -103,7 +103,7 @@ foreach ($fields as $field) {
         </div>
     <?php endif; ?>
     <?php if ((string) $entry['published_at'] !== ''): ?>
-        <p class="mt-2 text-sm text-ink/50"><?= e(formatRuDateTime(fromDb((string) $entry['published_at']))) ?></p>
+        <p class="mt-2 text-sm text-ink/70"><?= e(formatRuDateTime(fromDb((string) $entry['published_at']))) ?></p>
     <?php endif; ?>
     <?php if ($children !== []): ?>
         <section class="mt-6">

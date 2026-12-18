@@ -25,10 +25,10 @@ declare(strict_types=1);
 $card = static function (string $label, int $value, int $was): string {
     $change = $was > 0 ? (int) round((($value - $was) / $was) * 100) : 0;
     $sign = $change > 0 ? '+' : '';
-    $tone = $change > 0 ? 'text-good' : ($change < 0 ? 'text-bad' : 'text-ink/60');
+    $tone = $change > 0 ? 'text-good' : ($change < 0 ? 'text-bad' : 'text-ink/70');
 
     return '<div class="rounded-xl border border-ink/10 bg-white p-4">'
-        . '<p class="text-sm text-ink/60">' . e($label) . '</p>'
+        . '<p class="text-sm text-ink/70">' . e($label) . '</p>'
         . '<p class="mt-1 text-2xl font-bold">' . e((string) $value) . '</p>'
         . '<p class="mt-1 text-xs ' . $tone . '">за прошлый период ' . e((string) $was)
         . ' (' . e($sign . (string) $change . '%') . ')</p>'
@@ -87,7 +87,6 @@ $sourcesTable = $sourceRows === ''
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">Обзор</h1>'
     . '<p class="text-sm text-ink/70">Сколько страниц открыли, откуда пришли и сколько было гостей. '
     . 'Счётчик считает собственные посещения: cookie не используются, адрес посетителя не хранится, '
     . 'содержимое форм не собирается.</p>'
@@ -103,14 +102,14 @@ $content = $nav
     . '<section class="space-y-2">'
     . '<h2 class="text-lg font-semibold">Популярные страницы</h2>'
     . $pagesTable
-    . '<p class="text-xs text-ink/60">Входы и выходы — по сессиям: входом считается первая страница сессии, '
+    . '<p class="text-xs text-ink/70">Входы и выходы — по сессиям: входом считается первая страница сессии, '
     . 'выходом — последняя. Сессия — это окно бездействия в ' . e((string) $settings['timeout']) . ' минут.</p>'
     . '</section>'
     . '<section class="space-y-2">'
     . '<h2 class="text-lg font-semibold">Источники</h2>'
     . $sourcesTable
     . '</section>'
-    . '<p class="text-xs text-ink/60">Методика: просмотры и сессии считаются по агрегатам, посетители — '
+    . '<p class="text-xs text-ink/70">Методика: просмотры и сессии считаются по агрегатам, посетители — '
     . 'по подписи номера из localStorage. Один человек с двух браузеров посчитается двумя посетителями, '
     . 'а один посетитель с длинной сессией — одним. Числа ориентировочные, а не точная аудитория.</p>';
 

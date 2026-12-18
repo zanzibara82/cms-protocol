@@ -10,6 +10,7 @@ declare(strict_types=1);
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fdf6ec">
     <!-- Экран помечен `noindex`, поэтому запрет кэширования обязана нести и его строка ответа.
          Директива живёт на обоих путях выдачи: при отсутствующем обработчике она стоит элементом
          массива `respond()` (core/router.php), а на экране непойманного исключения — вызовом

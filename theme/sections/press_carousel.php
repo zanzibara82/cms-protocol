@@ -33,7 +33,7 @@ if ($items !== []) {
         <?= partial('partials/section-open', ['section' => $section]) ?>
             <?= partial('sections/head', ['section' => $section, 'tag' => 'h2']) ?>
             <div class="mt-8" data-carousel<?php if ($autoplay): ?> data-carousel-autoplay="1"<?php endif; ?>>
-                <div class="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4" data-carousel-track>
+                <div class="relative no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4" data-carousel-track>
                     <?php foreach ($items as $item): ?>
                         <article class="w-4/5 shrink-0 snap-center rounded-xl border border-ink/10 bg-cream p-6 sm:w-1/2 lg:w-1/3" data-carousel-item>
                             <?php if ($item['image'] !== ''): ?>
@@ -60,7 +60,7 @@ if ($items !== []) {
                 <?php endif; ?>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

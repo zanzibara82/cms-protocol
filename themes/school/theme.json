@@ -10,7 +10,7 @@
   "colors": {
     "paper": "#fdf6ec",
     "ink": "#2b2118",
-    "accent": "#b45309"
+    "accent": "#a84a0a"
   },
   "layouts": ["default", "landing", "full-width"],
   "templates": ["news/feed"],

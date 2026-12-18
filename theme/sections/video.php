@@ -44,7 +44,7 @@ $gridClass = 'mt-8 grid gap-6' . (count($clips) > 1 ? ' lg:grid-cols-2' : '');
                     <figure>
                         <video class="aspect-video w-full rounded-xl bg-ink object-contain" controls preload="metadata" src="<?= e($clip['src']) ?>"<?php if ($clip['poster'] !== ''): ?> poster="<?= e($clip['poster']) ?>"<?php endif; ?>></video>
                         <?php if ($clip['caption'] !== ''): ?>
-                            <figcaption class="mt-2 text-sm text-ink/50"><?= e($clip['caption']) ?></figcaption>
+                            <figcaption class="mt-2 text-sm text-ink/70"><?= e($clip['caption']) ?></figcaption>
                         <?php endif; ?>
                     </figure>
                 <?php endforeach; ?>

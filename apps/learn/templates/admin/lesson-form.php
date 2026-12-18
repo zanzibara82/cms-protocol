@@ -29,7 +29,7 @@ $row = static function (array $field, array $values, array $errors): string {
         . '<input class="min-h-[44px] ' . LEARN_FORM_INPUT_CLASS . '" id="f-' . e($name) . '" name="' . e($name) . '"'
         . ' type="' . e((string) $field['type']) . '" value="' . e($value) . '"' . $max . $invalid . ' required>'
         . '</label>'
-        . '<p class="' . e($error === '' ? 'text-sm text-ink/60' : 'text-sm text-bad') . '"' . $alert . '>'
+        . '<p class="' . e($error === '' ? 'text-sm text-ink/70' : 'text-sm text-bad') . '"' . $alert . '>'
         . e($hint) . '</p></div>';
 };
 
@@ -46,7 +46,7 @@ $textarea = static function (array $field, array $values, array $errors): string
         . '<textarea class="min-h-[44px] ' . LEARN_FORM_INPUT_CLASS . '" id="f-' . e($name) . '" name="' . e($name) . '"'
         . ' rows="' . e((string) ($field['rows'] ?? 4)) . '"' . $invalid . ' required>'
         . e($value) . '</textarea></label>'
-        . '<p class="' . e($error === '' ? 'text-sm text-ink/60' : 'text-sm text-bad') . '"' . $alert . '>'
+        . '<p class="' . e($error === '' ? 'text-sm text-ink/70' : 'text-sm text-bad') . '"' . $alert . '>'
         . e($hint) . '</p></div>';
 };
 
@@ -63,7 +63,7 @@ $select = static function (array $field, array $values, array $errors, string $o
         . '<select class="min-h-[44px] ' . LEARN_FORM_INPUT_CLASS . '" id="f-' . e($name) . '" name="' . e($name) . '"'
         . $invalid . ' required>'
         . $optionsHtml . '</select></label>'
-        . '<p class="' . e($error === '' ? 'text-sm text-ink/60' : 'text-sm text-bad') . '"' . $alert . '>'
+        . '<p class="' . e($error === '' ? 'text-sm text-ink/70' : 'text-sm text-bad') . '"' . $alert . '>'
         . e($hint) . '</p></div>';
 };
 
@@ -115,9 +115,9 @@ $buttonsHtml = '<button class="min-h-[44px] w-full rounded-lg bg-ink px-4 py-2 t
 $back = '<p class="text-sm"><a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-ink" href="/learn/admin/lessons">К списку уроков</a></p>';
 
 $status = $isNew
-    ? '<p class="text-sm text-ink/60">Новый урок. «Сохранить урок» оставит его в списке модуля; '
+    ? '<p class="text-sm text-ink/70">Новый урок. «Сохранить урок» оставит его в списке модуля; '
         . 'уровень и курс берутся от модуля.</p>'
-    : '<p class="text-sm text-ink/60">Правка урока. Статус определяет, видит ли его ученик: '
+    : '<p class="text-sm text-ink/70">Правка урока. Статус определяет, видит ли его ученик: '
         . 'опубликованное открыто, черновик и ревью — нет.</p>';
 
 $hidden = '<input type="hidden" name="id" value="' . e($lessonId) . '">';

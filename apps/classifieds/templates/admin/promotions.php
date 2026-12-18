@@ -33,18 +33,17 @@ foreach ($rows as $row) {
         . ' · <a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-accent" href="'
         . e('/classifieds/' . rawurlencode((string) $row['listing_slug'])) . '">'
         . e((string) $row['listing_title']) . '</a></p>'
-        . '<p class="text-sm text-ink/60">' . e($statuses[$status] ?? $status)
+        . '<p class="text-sm text-ink/70">' . e($statuses[$status] ?? $status)
         . ($amount !== '' ? ' · ' . e($amount) : '')
         . ($created !== '' ? ' · ' . e($created) : '')
         . ($applied !== '' ? ' · применено ' . e($applied) : '') . '</p>'
-        . '<p class="text-sm text-ink/60">Продавец: ' . e((string) $row['seller_email'])
+        . '<p class="text-sm text-ink/70">Продавец: ' . e((string) $row['seller_email'])
         . ' · заказ №' . e((string) $row['order_number']) . '</p>'
         . '</div></li>';
 }
 
 $content = $nav
-    . '<h1 class="text-2xl font-bold">Продвижения</h1>'
-    . '<p class="text-sm text-ink/60">Ждут оплаты: ' . e((string) $counts['NEW'])
+    . '<p class="text-sm text-ink/70">Ждут оплаты: ' . e((string) $counts['NEW'])
     . ' · применено: ' . e((string) $counts['ACTIVE'])
     . ' · отменено: ' . e((string) $counts['CANCELLED']) . '</p>'
     . ($items === ''

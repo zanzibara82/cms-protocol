@@ -10,7 +10,7 @@ declare(strict_types=1);
 $total = count($items);
 ?>
 <?php if ($items !== []): ?>
-    <nav aria-label="Хлебные крошки" class="flex flex-wrap items-center gap-2 text-sm text-ink/60">
+    <nav aria-label="Хлебные крошки" class="flex flex-wrap items-center gap-2 text-sm text-ink/70">
         <?php foreach ($items as $index => $item): ?>
             <?php if ($index > 0): ?>
                 <span aria-hidden="true">→</span>

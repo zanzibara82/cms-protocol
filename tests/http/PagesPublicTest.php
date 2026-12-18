@@ -952,7 +952,7 @@ final class PagesPublicTest extends TestCase
         self::assertStringContainsString('Абонемент', $page['body'], 'второй шаг напечатан');
         self::assertSame(
             1,
-            preg_match_all('~<span class="text-ink/50"[^>]*>→</span>~', $page['body'], $m),
+            preg_match_all('~<span class="text-ink/70"[^>]*>→</span>~', $page['body'], $m),
             'переход-стрелка между двумя шагами одна: пустой шаг её не создаёт'
         );
     }

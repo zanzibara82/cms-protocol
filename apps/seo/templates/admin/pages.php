@@ -30,14 +30,14 @@ foreach ($pages as $page) {
 
 $pagesTable = $pageRows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">За этот период страниц ещё не открывали.</p>'
-    : '<table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Адрес</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Просмотры</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Входы</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Выходы</th>'
         . '</tr></thead>'
-        . '<tbody>' . $pageRows . '</tbody></table>';
+        . '<tbody>' . $pageRows . '</tbody></table></div>';
 
 $campaignRows = '';
 
@@ -52,18 +52,17 @@ foreach ($campaigns as $campaign) {
 
 $campaignsTable = $campaignRows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Кампаний с метками UTM не было.</p>'
-    : '<table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Кампания</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Источник</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Носитель</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Просмотры</th>'
         . '</tr></thead>'
-        . '<tbody>' . $campaignRows . '</tbody></table>';
+        . '<tbody>' . $campaignRows . '</tbody></table></div>';
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">Страницы</h1>'
     . '<p class="text-sm text-ink/70">Какие адреса открывают и откуда в них заходят. В адресе без служебной '
     . 'части — её не видно: в счёт идут пути страниц, а не полные ссылки с метками.</p>'
     . '</header>'
@@ -71,13 +70,13 @@ $content = $nav
     . '<section class="space-y-2">'
     . '<h2 class="text-lg font-semibold">Популярные страницы</h2>'
     . $pagesTable
-    . '<p class="text-xs text-ink/60">Вход — первая страница сессии, выход — последняя. Сессия живёт '
+    . '<p class="text-xs text-ink/70">Вход — первая страница сессии, выход — последняя. Сессия живёт '
     . e((string) $settings['timeout']) . ' минут без движения.</p>'
     . '</section>'
     . '<section class="space-y-2">'
     . '<h2 class="text-lg font-semibold">Кампании</h2>'
     . $campaignsTable
-    . '<p class="text-xs text-ink/60">Кампания читается из метки utm_campaign в адресе первого захода. '
+    . '<p class="text-xs text-ink/70">Кампания читается из метки utm_campaign в адресе первого захода. '
     . 'Метки приходят только при прямом заходе по размеченной ссылке.</p>'
     . '</section>';
 

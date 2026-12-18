@@ -23,14 +23,14 @@ foreach ($rows as $row) {
     if (!$isHome) {
         $actions = '<form method="post" action="/admin/pages/' . e($row['id']) . '">' . csrfField()
             . '<input type="hidden" name="op" value="preview-page">'
-            . '<button class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ink/60 hover:bg-ink/5 hover:text-ink" type="submit"'
+            . '<button class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ink/70 hover:bg-ink/5 hover:text-ink" type="submit"'
             . ' aria-label="Ссылка предпросмотра страницы «' . e($title) . '»" title="Создать ссылку предпросмотра">'
             . '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
             . '<path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07L13 19.07" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
             . '</svg></button></form>'
             . '<form method="post" action="/admin/pages/' . e($row['id']) . '">' . csrfField()
             . '<input type="hidden" name="op" value="duplicate-page">'
-            . '<button class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ink/60 hover:bg-ink/5 hover:text-ink" type="submit"'
+            . '<button class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ink/70 hover:bg-ink/5 hover:text-ink" type="submit"'
             . ' aria-label="Дублировать страницу «' . e($title) . '»" title="Дублировать страницу">'
             . '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
             . '<rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/>'
@@ -48,7 +48,7 @@ foreach ($rows as $row) {
         . '<td class="py-2 pr-2 pl-4">'
         . ($isHome
             ? ''
-            : '<label class="flex min-h-[44px] items-center justify-center">'
+            : '<label class="flex min-h-[44px] min-w-[44px] items-center justify-center">'
                 . '<input class="h-5 w-5 min-h-[44px] shrink-0" type="checkbox" name="ids[]" value="' . e($row['id']) . '"'
                 . ' form="bulk-form" aria-label="Отметить страницу «' . e($title) . '»">'
                 . '</label>')
@@ -57,10 +57,10 @@ foreach ($rows as $row) {
         . '<td class="py-2 pr-3 text-sm text-ink/70">' . ($isHome ? '/' : '/' . e($row['slug'])) . '</td>'
         . '<td class="py-2 pr-3 text-sm text-ink/70">' . e($row['status']) . '</td>'
         . '<td class="py-2 pr-3 text-sm text-ink/70">' . e($row['noindex']) . '</td>'
-        . '<td class="py-2 pr-3 text-sm text-ink/60">' . e($row['updated']) . '</td>'
+        . '<td class="py-2 pr-3 text-sm text-ink/70">' . e($row['updated']) . '</td>'
         . '<td class="py-2 pr-4">'
         . '<div class="flex items-center justify-end gap-1">'
-        . '<a class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ink/60 hover:bg-ink/5 hover:text-ink"'
+        . '<a class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ink/70 hover:bg-ink/5 hover:text-ink"'
         . ' href="' . ($isHome ? '/' : '/' . e($row['slug'])) . '" target="_blank" rel="noopener noreferrer"'
         . ' aria-label="Открыть страницу «' . e($title) . '»" title="Открыть страницу">'
         . '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
@@ -81,16 +81,16 @@ $bulkForm = '<form id="bulk-form" method="post" action="/admin/pages">' . csrfFi
 $bulkBar = $rows === []
     ? ''
     : $bulkForm . '<div class="flex flex-wrap items-center gap-2 rounded-lg border border-ink/10 bg-white p-3">'
-        . '<span class="text-sm text-ink/60">С отмеченными страницами:</span>'
+        . '<span class="text-sm text-ink/70">С отмеченными страницами:</span>'
         . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" type="submit" form="bulk-form" name="op" value="bulk-publish">Опубликовать</button>'
         . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" type="submit" form="bulk-form" name="op" value="bulk-unpublish">Снять с публикации</button>'
         . '<button class="inline-flex min-h-[44px] items-center rounded-lg px-3 py-1.5 text-sm text-bad hover:bg-bad/10" type="submit" form="bulk-form" name="op" value="bulk-trash">Убрать в корзину</button>'
         . '</div>';
 
 $table = $rows === []
-    ? '<p class="text-sm text-ink/60">Страниц ещё нет — создайте первую формой ниже.</p>'
-    : '<div class="overflow-x-auto rounded-lg border border-ink/10 bg-white">'
-        . '<table class="w-full min-w-[44rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/60">'
+    ? '<p class="text-sm text-ink/70">Страниц ещё нет — создайте первую формой ниже.</p>'
+    : '<div class="relative overflow-x-auto rounded-lg border border-ink/10 bg-white">'
+        . '<table class="w-full min-w-[44rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/70">'
         . '<th class="py-2 pr-2 pl-4 font-medium"><span class="sr-only">Выбрать</span></th>'
         . '<th class="py-2 pr-3 font-medium">Заголовок</th><th class="py-2 pr-3 font-medium">Адрес</th>'
         . '<th class="py-2 pr-3 font-medium">Статус</th><th class="py-2 pr-3 font-medium">Скрыта от поиска</th>'
@@ -113,7 +113,7 @@ $form = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="title" required></label>'
     . '<label class="block text-sm"><span class="block font-medium">Адрес</span>'
     . '<input class="min-h-[44px] ' . e($input) . ' font-mono" type="text" name="slug" required>'
-    . '<span class="mt-1.5 block text-ink/60">Латиницей, без «/» — из него строится ссылка /адрес.</span></label>'
+    . '<span class="mt-1.5 block text-ink/70">Латиницей, без «/» — из него строится ссылка /адрес.</span></label>'
     . '<label class="block text-sm"><span class="block font-medium">Описание</span>'
     . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="description"></label>'
     . '<label class="block text-sm"><span class="block font-medium">Статус</span>'

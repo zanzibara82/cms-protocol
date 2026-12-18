@@ -60,7 +60,7 @@ $barForm = '<form class="mt-3 space-y-3 rounded-lg border border-ink/10 p-3" met
     . '<div class="grid gap-2 sm:grid-cols-2">' . $elementRows . '</div>'
     . '<label class="block text-sm"><span class="block font-medium">Ссылки (языки и другие)</span>'
     . '<textarea class="min-h-[44px] ' . e($input) . '" name="site_links" rows="4" maxlength="2000">' . e($siteLinksRaw) . '</textarea>'
-    . '<span class="mt-1.5 block text-ink/60">Одна строка на ссылку: «Подпись | адрес». Внутренний путь, https-адрес, почта или телефон.</span></label>'
+    . '<span class="mt-1.5 block text-ink/70">Одна строка на ссылку: «Подпись | адрес». Внутренний путь, https-адрес, почта или телефон.</span></label>'
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">Сохранить полосу</button>'
     . '</form>';
 
@@ -84,7 +84,7 @@ $actionForm = static function (string $op, array $hidden, string $label, string 
 $itemCard = static function (array $row) use ($input, $field, $actionForm, $tab): string {
     $id = (string) $row['id'];
     $visible = (int) $row['visible'] === 1;
-    $state = $visible ? '' : '<span class="text-sm text-ink/50">— скрыт</span>';
+    $state = $visible ? '' : '<span class="text-sm text-ink/70">— скрыт</span>';
 
     $actions = $actionForm('move-item', ['item' => $id, 'dir' => 'up'], 'Выше', 'border border-ink/20 hover:bg-ink/5')
         . ' ' . $actionForm('move-item', ['item' => $id, 'dir' => 'down'], 'Ниже', 'border border-ink/20 hover:bg-ink/5')
@@ -103,7 +103,7 @@ $itemCard = static function (array $row) use ($input, $field, $actionForm, $tab)
         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="label" value="' . e((string) $row['label']) . '"></label>'
         . '<label class="block text-sm"><span class="block font-medium">Адрес</span>'
         . '<input class="min-h-[44px] ' . e($input) . ' font-mono" type="text" name="href" value="' . e((string) $row['href']) . '">'
-        . '<span class="mt-1.5 block text-ink/60">Якорь (#место), раздел сайта (/news), внешняя ссылка, почта или телефон.</span></label>'
+        . '<span class="mt-1.5 block text-ink/70">Якорь (#место), раздел сайта (/news), внешняя ссылка, почта или телефон.</span></label>'
         . '</div>'
         . adminCheckbox('blank', 'Открыть в новом окне', '1', (int) $row['blank'] === 1)
         . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">Сохранить пункт</button>'
@@ -120,7 +120,7 @@ $addForm = static function (string $slot) use ($input, $field, $tab): string {
     $sectionField = $slot === 'FOOTER'
         ? '<label class="block text-sm"><span class="block font-medium">Колонка</span>'
             . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="section" value="">'
-            . '<span class="mt-1.5 block text-ink/60">Подпись колонки подвала; пусто — запасная «Ссылки».</span></label>'
+            . '<span class="mt-1.5 block text-ink/70">Подпись колонки подвала; пусто — запасная «Ссылки».</span></label>'
         : '';
 
     return '<form class="mt-3 space-y-3 border-t border-ink/10 pt-3" method="post" action="/admin/menu">' . csrfField()
@@ -130,12 +130,12 @@ $addForm = static function (string $slot) use ($input, $field, $tab): string {
         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="label" required></label>'
         . '<label class="block text-sm"><span class="block font-medium">Адрес</span>'
         . '<input class="min-h-[44px] ' . e($input) . ' font-mono" type="text" name="href" required>'
-        . '<span class="mt-1.5 block text-ink/60">Якорь (#место), раздел сайта (/news), внешняя ссылка, почта или телефон.</span></label>'
+        . '<span class="mt-1.5 block text-ink/70">Якорь (#место), раздел сайта (/news), внешняя ссылка, почта или телефон.</span></label>'
         . $sectionField
         . '</div>'
         . adminCheckbox('blank', 'Открыть в новом окне')
         . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">Добавить пункт</button>'
-        . '<span class="text-sm text-ink/60">Новый пункт встанет в конец слота «' . e($slotName) . '».</span>'
+        . '<span class="text-sm text-ink/70">Новый пункт встанет в конец слота «' . e($slotName) . '».</span>'
         . '</form>';
 };
 
@@ -150,7 +150,7 @@ foreach ($rows as $row) {
     $itemsHtml .= $itemCard($row);
 }
 
-$empty = $rows === [] ? '<p class="text-sm text-ink/60">Пунктов ещё нет — добавьте первый формой ниже.</p>' : '';
+$empty = $rows === [] ? '<p class="text-sm text-ink/70">Пунктов ещё нет — добавьте первый формой ниже.</p>' : '';
 
 $stickyForm = '';
 if ($tab === 'header') {
@@ -158,7 +158,7 @@ if ($tab === 'header') {
         . '<input type="hidden" name="op" value="save-sticky">'
         . '<h3 class="text-base font-semibold">Поведение полосы</h3>'
         . adminCheckbox('sticky', 'Липкое меню', '1', $menuSticky)
-        . '<p class="text-sm text-ink/60">Включённая полоса остаётся на экране при прокрутке.</p>'
+        . '<p class="text-sm text-ink/70">Включённая полоса остаётся на экране при прокрутке.</p>'
         . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">Сохранить поведение</button>'
         . '</form>';
 }

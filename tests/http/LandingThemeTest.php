@@ -98,7 +98,7 @@ final class LandingThemeTest extends TestCase
         self::assertStringNotContainsString('py-', $main);
 
         $hero = $this->sectionHtml($body, 'pervyy-ekran');
-        self::assertStringContainsString('min-h-screen', $hero);
+        self::assertStringContainsString('min-h-svh', $hero);
         self::assertStringContainsString('src="/assets/demo/themashina/iphone-hero-04.png"', $hero);
         self::assertStringContainsString('absolute inset-0 size-full object-cover', $hero);
         self::assertStringContainsString('bg-linear-to-r', $hero);

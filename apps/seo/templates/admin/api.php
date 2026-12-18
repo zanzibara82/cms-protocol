@@ -26,7 +26,7 @@ foreach ($keys as $key) {
         . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-xs hover:bg-ink/5"'
         . ' type="submit">Отозвать</button></form>';
 
-    $rows .= '<tr class="' . ($revoked ? 'text-ink/50' : '') . '">'
+    $rows .= '<tr class="' . ($revoked ? 'text-ink/70' : '') . '">'
         . '<td class="border-b border-ink/10 px-2 py-3 font-medium">' . e($key['label']) . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3 font-mono text-sm">' . e($key['prefix']) . '…</td>'
         . '<td class="border-b border-ink/10 px-2 py-3 text-sm text-ink/70">' . e($key['created_at']) . '</td>'
@@ -55,10 +55,10 @@ $createForm = '<form class="space-y-3 rounded-xl border border-ink/10 bg-white p
     . csrfField()
     . '<input type="hidden" name="op" value="key_create">'
     . '<label class="block" for="api_key_label">'
-    . '<span class="text-sm text-ink/60">Подпись ключа</span>'
+    . '<span class="text-sm text-ink/70">Подпись ключа</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" type="text"'
     . ' id="api_key_label" name="label" maxlength="190" required>'
-    . '<span class="mt-1.5 block text-sm text-ink/60">Например «Кабинет отчётов» — подпись видна только вам.</span>'
+    . '<span class="mt-1.5 block text-sm text-ink/70">Например «Кабинет отчётов» — подпись видна только вам.</span>'
     . '</label>'
     . '<div class="mt-1">'
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-5 py-2 text-sm font-medium text-cream hover:bg-ink/90"'
@@ -73,13 +73,12 @@ $createdBlock = $created === null ? '' : '<section class="space-y-4 rounded-xl b
     . '<code class="block break-all rounded-lg border border-ink/10 bg-white p-4 font-mono text-sm">'
     . e($created['key'])
     . '</code>'
-    . '<p class="text-sm text-ink/60">В читателе отчётов ключ передаётся заголовком.'
+    . '<p class="text-sm text-ink/70">В читателе отчётов ключ передаётся заголовком.'
     . '<br><code class="font-mono text-xs">Authorization: Bearer &lt;ключ&gt;</code></p>'
     . '</section>';
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">API-ключи</h1>'
     . '<p class="text-sm text-ink/70">Ключ открывает машинные адреса /seo/api/v1/*: агрегаты обзора, '
     . 'страниц, источников и целей. Ключ передаётся заголовком «Authorization: Bearer …», хранится'
     . ' только хешем и показывается ровно один раз — после создания. Не работает — отзовите и заведите '
@@ -90,7 +89,7 @@ $content = $nav
     . '<section class="space-y-2">'
     . '<h2 class="text-lg font-semibold">Список ключей</h2>'
     . $table
-    . '<p class="text-xs text-ink/60">Полный ключ нигде не хранится открытым текстом: в базе лежит хеш. '
+    . '<p class="text-xs text-ink/70">Полный ключ нигде не хранится открытым текстом: в базе лежит хеш. '
     . 'Потерянный ключ не восстанавливается — только отзыв и новый.</p>'
     . '</section>';
 

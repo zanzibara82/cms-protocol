@@ -37,7 +37,7 @@ $anchor = (string) $section['anchor'];
                         <?php endif; ?>
                         <blockquote class="text-ink/80"><?= e($review['text']) ?></blockquote>
                         <?php if ($review['name'] !== '' || $review['note'] !== ''): ?>
-                            <figcaption class="mt-4 text-sm text-ink/50">
+                            <figcaption class="mt-4 text-sm text-ink/70">
                                 <?php if ($review['name'] !== ''): ?>
                                     <span class="font-semibold text-ink"><?= e($review['name']) ?></span>
                                 <?php endif; ?>

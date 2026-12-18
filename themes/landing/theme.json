@@ -10,7 +10,7 @@
   "colors": {
     "paper": "#fdf6ec",
     "ink": "#2b2118",
-    "accent": "#d97706"
+    "accent": "#a84a0a"
   },
   "layouts": ["landing", "blank"],
   "supports": ["preview", "custom-layouts"]

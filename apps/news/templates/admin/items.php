@@ -54,7 +54,7 @@ $search = '<form class="flex flex-wrap items-end gap-2" method="get" action="' .
     . ($filters['categoryId'] !== ''
         ? '<input type="hidden" name="cat" value="' . e($filters['categoryId']) . '">' : '')
     . '<label class="block min-w-0 flex-1 sm:max-w-xs" for="q">'
-    . '<span class="text-sm text-ink/60">Поиск по заголовку, лиду или адресу</span>'
+    . '<span class="text-sm text-ink/70">Поиск по заголовку, лиду или адресу</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm" id="q" name="q" '
     . 'maxlength="' . e((string) SEARCH_MAX_LENGTH) . '" value="' . e($filters['query']) . '" placeholder="осенний бал">'
     . '</label>'
@@ -63,7 +63,7 @@ $search = '<form class="flex flex-wrap items-end gap-2" method="get" action="' .
 // Сброс ведёт на чистый адрес списка: ссылка, которая сохранила бы хотя бы один фильтр, была бы
 // вторым способом сказать «показать всё» — и люди бы не нашли его.
 if ($filters['query'] !== '' || $filters['categoryId'] !== '' || $filters['status'] !== 'all') {
-    $search .= '<a class="inline-flex min-h-[44px] items-center px-2 py-2 text-sm text-ink/60 underline underline-offset-4 hover:text-ink" href="'
+    $search .= '<a class="inline-flex min-h-[44px] items-center px-2 py-2 text-sm text-ink/70 underline underline-offset-4 hover:text-ink" href="'
         . e(NEWS_ADMIN_ITEMS_PATH) . '">Сбросить</a>';
 }
 
@@ -101,7 +101,7 @@ foreach ($listing['items'] as $item) {
     }
 
     if ($buttons === '') {
-        $buttons = '<span class="text-sm text-ink/50">Действий нет</span>';
+        $buttons = '<span class="text-sm text-ink/70">Действий нет</span>';
     }
 
     // Ссылка «Править» ведёт на форму задачи 18 и несёт обратный адрес: вернувшись из сохранения,
@@ -143,7 +143,7 @@ foreach ($listing['items'] as $item) {
         . '<a class="inline-flex min-h-[44px] items-center rounded-lg px-2 py-1 font-medium hover:underline" href="' . e($publicHref) . '">'
         . e((string) $item['title']) . '</a>'
         . '<span class="' . e($badge) . '">' . e((string) $item['statusLabel']) . '</span></div>'
-        . '<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink/60">' . $meta . '</div>'
+        . '<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink/70">' . $meta . '</div>'
         . '<div class="mt-2 flex flex-wrap gap-2">' . $buttons . '</div></li>';
 }
 
@@ -163,7 +163,7 @@ if ($listing['pages'] > 1) {
     $pager = '<nav aria-label="Страницы материалов"><ul class="flex flex-wrap gap-2">' . $numbers . '</ul></nav>';
 }
 
-$empty = '<div class="rounded-lg border border-ink/10 bg-white py-10 text-center text-ink/60">'
+$empty = '<div class="rounded-lg border border-ink/10 bg-white py-10 text-center text-ink/70">'
     . '<p class="text-sm">Под эти условия материалов нет.</p>'
     . '<p class="mt-2"><a class="inline-flex min-h-[44px] items-center text-sm underline underline-offset-4 hover:text-ink" href="'
     . e(NEWS_ADMIN_ITEMS_PATH) . '">Сбросить фильтры</a></p></div>';
@@ -177,7 +177,7 @@ $heading = '<div class="flex flex-wrap items-end justify-between gap-3"><div cla
 
 $alert = newsPinnedSkewAlert($pinned);
 
-$foot = '<p class="text-sm text-ink/60">На странице ' . e((string) ADMIN_NEWS_PER_PAGE) . ' материалов. '
+$foot = '<p class="text-sm text-ink/70">На странице ' . e((string) ADMIN_NEWS_PER_PAGE) . ' материалов. '
     . 'Текст, рубрику и теги правят в форме материала; «На печать» выходит с тем сроком, что стоит в поле, '
     . 'а снятие оставляет строку в черновиках со сроком.</p>';
 

@@ -422,7 +422,7 @@ final class AdminFormSpacingTest extends TestCase
     {
         $tokens = preg_split('~[\n\r\t ]+~', $class) ?: [];
 
-        foreach (['text-ink/60', 'text-ink/50', 'text-bad', 'text-red-700'] as $hint) {
+        foreach (['text-ink/70', 'text-ink/60', 'text-ink/50', 'text-bad', 'text-red-700'] as $hint) {
             if (in_array($hint, $tokens, true)) {
                 return in_array('block', $tokens, true) || in_array('text-sm', $tokens, true);
             }

@@ -25,7 +25,7 @@ $featured = $featuredUntil !== null && $featuredUntil > nowUtc();
         <?php if ((string) ($listing['image'] ?? '') !== ''): ?>
             <img class="h-full w-full object-cover" src="<?= e((string) $listing['image']) ?>" alt="" loading="lazy">
         <?php else: ?>
-            <span class="flex h-full items-center justify-center text-sm text-ink/40">Без фото</span>
+            <span class="flex h-full items-center justify-center text-sm text-ink/70">Без фото</span>
         <?php endif; ?>
     </a>
     <div class="<?= e($list ? 'flex flex-1 flex-col gap-1 py-1' : 'flex flex-1 flex-col gap-1 p-4') ?>">
@@ -36,7 +36,7 @@ $featured = $featuredUntil !== null && $featuredUntil > nowUtc();
         <?php if ($featured): ?>
             <p><span class="rounded bg-accent/20 px-2 py-0.5 text-xs font-medium">Выделено</span></p>
         <?php endif; ?>
-        <p class="mt-auto flex flex-wrap gap-x-3 text-sm text-ink/60">
+        <p class="mt-auto flex flex-wrap gap-x-3 text-sm text-ink/70">
             <?php if ((string) ($listing['location'] ?? '') !== ''): ?>
                 <span><?= e((string) $listing['location']) ?></span>
             <?php endif; ?>

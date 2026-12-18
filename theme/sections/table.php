@@ -31,21 +31,21 @@ $note = (string) $section['note'];
     <section class="py-12"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
         <?= partial('partials/section-open', ['section' => $section]) ?>
             <?= partial('sections/head', ['section' => $section, 'tag' => 'h2']) ?>
-            <div class="mt-8 overflow-x-auto rounded-xl border border-ink/10 bg-cream">
+            <div class="relative mt-8 overflow-x-auto rounded-xl border border-ink/10 bg-cream">
                 <table class="w-full text-left text-sm">
                     <tbody class="divide-y divide-ink/10">
                         <?php foreach ($rows as $row): ?>
                             <tr class="align-top">
                                 <th class="p-4 font-semibold" scope="row"><?= e($row['title']) ?></th>
                                 <td class="p-4 text-ink/80"><?= e($row['text']) ?></td>
-                                <td class="p-4 text-ink/60"><?= e($row['note']) ?></td>
+                                <td class="p-4 text-ink/70"><?= e($row['note']) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

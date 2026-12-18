@@ -10,7 +10,7 @@ declare(strict_types=1);
 $tag = (string) ($tag ?? 'h2');
 ?>
 <?php if ((string) $section['badge'] !== ''): ?>
-    <p class="text-sm font-semibold uppercase tracking-widest text-ink/55"><?= e((string) $section['badge']) ?></p>
+    <p class="text-sm font-semibold uppercase tracking-widest text-ink/70"><?= e((string) $section['badge']) ?></p>
 <?php endif; ?>
 <?php if ((string) $section['title'] !== ''): ?>
     <<?= e($tag) ?> class="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl"><?= e((string) $section['title']) ?></<?= e($tag) ?>>

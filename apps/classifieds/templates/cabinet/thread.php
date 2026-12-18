@@ -23,7 +23,7 @@ foreach ($thread['messages'] as $message) {
         : 'rounded-xl border border-ink/10 bg-accent/10 p-4';
 
     $rows .= '<li class="' . $bubbleClass . '">'
-        . '<p class="text-sm text-ink/60">' . e($author) . ($date !== '' ? ' · ' . e($date) : '') . '</p>'
+        . '<p class="text-sm text-ink/70">' . e($author) . ($date !== '' ? ' · ' . e($date) : '') . '</p>'
         . '<p class="mt-1 whitespace-pre-line text-ink/80">' . e((string) $message['body']) . '</p>'
         . '</li>';
 }

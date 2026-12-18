@@ -20,8 +20,8 @@
   --color-paper: #fdf6ec;
   --color-cream: #fff9ef;
   --color-ink: #2b2118;
-  --color-accent: #d97706;
-  --color-good: #16a34a;
+  --color-accent: #a84a0a;
+  --color-good: #166534;
   --color-bad: #dc2626;
 }
 
@@ -41,6 +41,24 @@ section[id] {
 }
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+a,
+button,
+input,
+select,
+textarea,
+summary,
+[role='button'] {
+  touch-action: manipulation;
+}
+@media (pointer: coarse), (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 /* Кот-талисман: в покое дышит, при наведении машет лапой */
@@ -63,8 +81,18 @@ a:focus-visible .cat-idle {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .cat-idle {
     animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -75,6 +103,23 @@ body {
   background-color: var(--color-paper);
   color: var(--color-ink);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: color-mix(in oklab, var(--color-ink) 70%, transparent);
+  opacity: 1;
+}
+
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--color-accent);
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-cream);
 }
 
 /* Свёрнутый блок конструктора: маркер браузера скрыт, стрелка поворачивается по состоянию details. */

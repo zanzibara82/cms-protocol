@@ -38,7 +38,7 @@ $form .= '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . ($isNew
         ? '<input class="min-h-[44px] ' . e($input) . ' font-mono" type="text" name="slug" value="' . e((string) $values['slug']) . '">'
         : '<input class="min-h-[44px] ' . e($input) . ' font-mono" type="text" value="' . e((string) $values['slug']) . '" readonly>')
-    . '<span class="mt-1.5 block text-ink/60">' . ($isNew
+    . '<span class="mt-1.5 block text-ink/70">' . ($isNew
         ? 'Латиницей, от трёх символов. По этому адресу конструктор страниц вставляет блок.'
         : 'Адрес блока менять нельзя: по нему его вставляют в страницы.') . '</span></label>'
     . '</div>'
@@ -46,7 +46,7 @@ $form .= '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="subtitle" value="' . e((string) $values['subtitle']) . '"></label>'
     . '<label class="mt-3 block text-sm"><span class="block font-medium">Текст</span>'
     . '<textarea class="min-h-[44px] ' . e($input) . '" rows="8" name="text">' . e((string) $values['text']) . '</textarea>'
-    . '<span class="mt-1.5 block text-ink/60">Абзацы разделяйте пустой строкой, выделение — **звёздочками**.</span></label>'
+    . '<span class="mt-1.5 block text-ink/70">Абзацы разделяйте пустой строкой, выделение — **звёздочками**.</span></label>'
     . '</section>'
 
     . '<section class="rounded-lg border border-ink/10 bg-white p-4">'
@@ -92,7 +92,7 @@ if (!$isNew) {
         . '<form method="post" action="' . e($target) . '">' . csrfField()
         . '<input type="hidden" name="op" value="' . e($op) . '">'
         . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 bg-white px-3 py-1.5 text-sm hover:bg-ink/5" type="submit">' . e($label) . '</button>'
-        . '<p class="mt-1.5 text-sm text-ink/60">Архивный блок перестаёт печататься в страницах, но остаётся в базе вместе с историей.</p>'
+        . '<p class="mt-1.5 text-sm text-ink/70">Архивный блок перестаёт печататься в страницах, но остаётся в базе вместе с историей.</p>'
         . '</form></section>';
 }
 

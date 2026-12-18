@@ -32,7 +32,7 @@ $severityClass = static function (string $severity): string {
 
 $card = static function (string $label, int $value): string {
     return '<div class="rounded-xl border border-ink/10 bg-white p-4">'
-        . '<p class="text-sm text-ink/60">' . e($label) . '</p>'
+        . '<p class="text-sm text-ink/70">' . e($label) . '</p>'
         . '<p class="mt-1 text-2xl font-bold">' . e((string) $value) . '</p>'
         . '</div>';
 };
@@ -80,7 +80,7 @@ foreach ($issues as $issue) {
 $table = $rows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Находок пока нет — '
         . 'проверка не запускалась или всё в порядке.</p>'
-    : '<div class="overflow-x-auto"><table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Важность</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Адрес</th>'
@@ -91,7 +91,6 @@ $table = $rows === ''
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">Аудит</h1>'
     . '<p class="text-sm text-ink/70">Проверка идёт по нашим данным: справочник метаданных и карта сайта. '
     . 'Внешний обход сайта не делается, содержимое чужих разделов не разбирается — замечание о чужой '
     . 'странице было бы догадкой, а не проверкой.</p>'
@@ -100,7 +99,7 @@ $content = $nav
     . '<section class="space-y-2">'
     . '<h2 class="text-lg font-semibold">Проверка</h2>'
     . '<div class="flex flex-wrap gap-2">' . $runForm . '</div>'
-    . '<p class="text-xs text-ink/60">Открытых замечаний: ' . e((string) $summary['open'])
+    . '<p class="text-xs text-ink/70">Открытых замечаний: ' . e((string) $summary['open'])
     . ', исправленных: ' . e((string) $summary['resolved'])
     . '. Проверка ничего не меняет на сайте — она только пересчитывает замечания по данным, которые уже есть, '
     . 'и обновляет их историю.</p>'

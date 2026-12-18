@@ -42,23 +42,23 @@ foreach ($rows as $row) {
     $rowsHtml .= '<tr class="border-b border-ink/10 align-top">'
         . '<td class="py-3 pr-3 pl-4 whitespace-nowrap text-sm text-ink/70">' . e(formatRuDateTime(fromDb((string) $row['created_at']))) . '</td>'
         . '<td class="py-3 pr-3"><p class="break-all text-sm font-medium">' . e($subject) . '</p>'
-        . ($source !== '' ? '<p class="break-all font-mono text-xs text-ink/50">' . e($source) . '</p>' : '')
+        . ($source !== '' ? '<p class="break-all font-mono text-xs text-ink/70">' . e($source) . '</p>' : '')
         . '</td>'
         . '<td class="py-3 pr-3 text-sm">' . e((string) $row['kind']) . '</td>'
-        . '<td class="py-3 pr-3 whitespace-nowrap font-mono text-xs text-ink/60">' . e((string) $row['text_version']) . '</td>'
-        . '<td class="py-3 pr-3 font-mono text-xs text-ink/50">' . e((string) $row['ip']) . '</td>'
-        . '<td class="py-3 pr-4"><p class="max-w-[22rem] break-words text-xs text-ink/50">' . e($agent !== '' ? $agent : '—') . '</p></td>'
+        . '<td class="py-3 pr-3 whitespace-nowrap font-mono text-xs text-ink/70">' . e((string) $row['text_version']) . '</td>'
+        . '<td class="py-3 pr-3 font-mono text-xs text-ink/70">' . e((string) $row['ip']) . '</td>'
+        . '<td class="py-3 pr-4"><p class="max-w-[22rem] break-words text-xs text-ink/70">' . e($agent !== '' ? $agent : '—') . '</p></td>'
         . '</tr>';
 }
 
 $table = $rows === []
-    ? '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/60">'
+    ? '<p class="rounded-lg border border-ink/10 bg-white p-6 text-sm text-ink/70">'
         . ($query !== ''
             ? 'Ни одно согласие не подходит под запрос «' . e($query) . '».'
             : 'Согласий пока нет: запись появится после первой заявки с публичной формы.')
         . '</p>'
-    : '<div class="overflow-x-auto rounded-lg border border-ink/10 bg-white">'
-        . '<table class="w-full min-w-[56rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/60">'
+    : '<div class="relative overflow-x-auto rounded-lg border border-ink/10 bg-white">'
+        . '<table class="w-full min-w-[56rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/70">'
         . '<th class="py-2 pr-3 pl-4 font-medium">Когда</th><th class="py-2 pr-3 font-medium">Контакт</th>'
         . '<th class="py-2 pr-3 font-medium">Вид</th><th class="py-2 pr-3 font-medium">Версия текста</th>'
         . '<th class="py-2 pr-3 font-medium">IP</th><th class="py-2 pr-4 font-medium">Браузер</th>'
@@ -68,7 +68,7 @@ $pager = '';
 
 if ($pages > 1) {
     $pager = '<div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">'
-        . '<span class="text-ink/60">Страница ' . e((string) $page) . ' из ' . e((string) $pages)
+        . '<span class="text-ink/70">Страница ' . e((string) $page) . ' из ' . e((string) $pages)
         . ' · всего ' . e((string) $total) . '</span>'
         . '<div class="flex gap-2">';
 

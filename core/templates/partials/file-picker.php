@@ -79,7 +79,7 @@ $rowClass = 'mt-1.5 flex h-11 w-full min-w-0 items-center gap-2 rounded-lg borde
 // иконке нельзя. Внутри подписи нет других контролов, поэтому разметка допустимая. Иконка
 // нарисована здесь, а не переменной: страж проверяет исходник и за переменной svg не видит.
 $placeholderRow = '<label class="' . $rowClass . ' cursor-pointer" for="' . e($fieldId) . '">'
-    . '<span class="min-w-0 flex-1 truncate text-ink/60" data-file-placeholder>'
+    . '<span class="min-w-0 flex-1 truncate text-ink/70" data-file-placeholder>'
     . ($multiple ? 'Файлы не выбраны' : 'Файл не выбран') . '</span>'
     . '<span class="inline-flex h-9 w-11 shrink-0 items-center justify-center text-ink/70" aria-hidden="true">'
     . '<svg width="20" height="20" viewBox="0 0 24 24" fill="none">'
@@ -121,7 +121,7 @@ $main = $caption
     . '<input class="sr-only" id="' . e($fieldId) . '" type="file" name="' . e($fileKey) . '"'
     . ' accept="' . e($accept) . '"' . ($multiple ? ' multiple' : '') . ($required ? ' required' : '') . '>'
     . ($name === '' ? $placeholderRow : $textRow)
-    . ($hint !== '' ? '<span class="mt-1.5 block text-ink/60">' . $hint . '</span>' : '');
+    . ($hint !== '' ? '<span class="mt-1.5 block text-ink/70">' . $hint . '</span>' : '');
 
 // В настройках картинка стоит слева, а поле — справа от неё: так строка не расползается на
 // всю ширину формы и повторяет карточку блока конструктора. В остальных формах превью под полем.

@@ -27,7 +27,7 @@ $anchor = (string) $section['anchor'];
                             <img class="mb-5 aspect-[16/10] w-full rounded-2xl object-cover" src="<?= e($image) ?>" alt="" aria-hidden="true">
                         <?php endif; ?>
                         <?php if ($note !== ''): ?>
-                            <p class="text-xs font-semibold uppercase tracking-widest text-ink/50"><?= e($note) ?></p>
+                            <p class="text-xs font-semibold uppercase tracking-widest text-ink/70"><?= e($note) ?></p>
                         <?php endif; ?>
                         <?php if ($title !== ''): ?>
                             <?php if ($href !== ''): ?>

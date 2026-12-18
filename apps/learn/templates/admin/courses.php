@@ -37,7 +37,7 @@ foreach ($tree as $levelEntry) {
             . '<span class="text-sm font-medium text-ink">' . e((string) $course['title']) . '</span>'
             . '<span class="' . e($statusChip((string) $course['status'])) . '">' . e($statusLabel((string) $course['status'])) . '</span>'
             . '</div>'
-            . '<p class="mt-1 text-sm text-ink/60">' . e((string) $course['description']) . '</p>';
+            . '<p class="mt-1 text-sm text-ink/70">' . e((string) $course['description']) . '</p>';
 
         if ($courseEntry['modules'] !== []) {
             $courseHtml .= '<ul class="mt-2 space-y-1">';
@@ -49,7 +49,7 @@ foreach ($tree as $levelEntry) {
             }
             $courseHtml .= '</ul>';
         } else {
-            $courseHtml .= '<p class="mt-1 text-sm text-ink/50">Модулей пока нет — добавьте новый ниже.</p>';
+            $courseHtml .= '<p class="mt-1 text-sm text-ink/70">Модулей пока нет — добавьте новый ниже.</p>';
         }
 
         $courseHtml .= '</div>';
@@ -59,7 +59,7 @@ foreach ($tree as $levelEntry) {
     $treeHtml .= $levelHtml . '</section>';
 }
 
-$content = '<p class="text-sm text-ink/60">Уровни — строки, под каждым — курсы, под курсом — модули. '
+$content = '<p class="text-sm text-ink/70">Уровни — строки, под каждым — курсы, под курсом — модули. '
     . 'Действия — отдельными формами на строку: создание, правка, перестановка («выше/ниже»), удаление.</p>'
     . $treeHtml
     . '<h2 class="mt-6 font-semibold">Добавить уровень</h2>'

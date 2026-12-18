@@ -11,7 +11,7 @@ $links = function_exists('menuHeaderLinks') ? menuHeaderLinks() : [];
 ?>
 <?php if ($links !== []): ?>
 <nav class="rounded-xl border border-ink/10 bg-white p-4" aria-label="Разделы сайта">
-    <p class="text-sm font-semibold uppercase tracking-wide text-ink/60">Разделы</p>
+    <p class="text-sm font-semibold uppercase tracking-wide text-ink/70">Разделы</p>
     <ul class="mt-3 space-y-1">
         <?php foreach ($links as $link): ?>
             <li>

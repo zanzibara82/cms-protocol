@@ -31,10 +31,10 @@ foreach ($categories as $key => $label) {
 $cards = '';
 foreach ($patterns as $pattern) {
     $cards .= '<article class="flex flex-col rounded-lg border border-ink/10 bg-white p-4">'
-        . '<p class="text-xs font-medium uppercase tracking-wide text-ink/40">' . e($pattern['categoryName']) . '</p>'
+        . '<p class="text-xs font-medium uppercase tracking-wide text-ink/70">' . e($pattern['categoryName']) . '</p>'
         . '<h2 class="mt-1 text-base font-semibold">' . e($pattern['name']) . '</h2>'
         . '<p class="mt-1 flex-1 text-sm text-ink/70">' . e($pattern['description']) . '</p>'
-        . '<p class="mt-3 text-xs text-ink/50">Блоков: ' . e((string) $pattern['sections'])
+        . '<p class="mt-3 text-xs text-ink/70">Блоков: ' . e((string) $pattern['sections'])
         . ' · ключ <code>' . e($pattern['key']) . '</code></p>'
         . '</article>';
 }

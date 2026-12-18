@@ -32,7 +32,7 @@ foreach ($sources as $source) {
 
 $sourcesTable = $sourceRows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">За этот период трафика не было.</p>'
-    : '<table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Источник</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Ключ</th>'
@@ -40,7 +40,7 @@ $sourcesTable = $sourceRows === ''
         . '<th class="px-2 py-2 text-left font-semibold">Сессии</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Посетители</th>'
         . '</tr></thead>'
-        . '<tbody>' . $sourceRows . '</tbody></table>';
+        . '<tbody>' . $sourceRows . '</tbody></table></div>';
 
 $hourRows = '';
 
@@ -58,13 +58,13 @@ foreach ($hourly as $hour) {
 
 $hourTable = $hourRows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Часов с трафиком не было.</p>'
-    : '<table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Час</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Просмотры</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Сессии</th>'
         . '</tr></thead>'
-        . '<tbody>' . $hourRows . '</tbody></table>';
+        . '<tbody>' . $hourRows . '</tbody></table></div>';
 
 $campaignRows = '';
 
@@ -79,18 +79,17 @@ foreach ($campaigns as $campaign) {
 
 $campaignsTable = $campaignRows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Кампаний с метками UTM не было.</p>'
-    : '<table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Кампания</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Источник</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Носитель</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Просмотры</th>'
         . '</tr></thead>'
-        . '<tbody>' . $campaignRows . '</tbody></table>';
+        . '<tbody>' . $campaignRows . '</tbody></table></div>';
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">Источники</h1>'
     . '<p class="text-sm text-ink/70">Откуда пришли гости. Поисковик, соцсеть или почта узнаются по хосту, '
     . 'с которого пришли; размеченная ссылка — по меткам UTM в адресе; всё остальное — «не разобрано», '
     . 'и это честнее, чем угадывать.</p>'
@@ -103,7 +102,7 @@ $content = $nav
     . '<section class="space-y-2">'
     . '<h2 class="text-lg font-semibold">Когда приходит трафик</h2>'
     . $hourTable
-    . '<p class="text-xs text-ink/60">Часы — по московскому времени, сутки начинаются в полночь.</p>'
+    . '<p class="text-xs text-ink/70">Часы — по московскому времени, сутки начинаются в полночь.</p>'
     . '</section>'
     . '<section class="space-y-2">'
     . '<h2 class="text-lg font-semibold">Кампании</h2>'

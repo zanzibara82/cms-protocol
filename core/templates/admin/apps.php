@@ -38,7 +38,7 @@ $appButtons = static function (array $app): string {
         $out[] = $form('enable', 'Включить', 'bg-ink text-cream hover:opacity-90');
     }
 
-    return $out === [] ? '<span class="text-sm text-ink/50">Действий нет</span>' : implode(' ', $out);
+    return $out === [] ? '<span class="text-sm text-ink/70">Действий нет</span>' : implode(' ', $out);
 };
 
 $labels = appStateLabels();
@@ -55,7 +55,7 @@ foreach ($apps as $app) {
         . '<td class="py-3 pr-3 text-sm text-ink/70">' . e($labels[$app['state']] ?? $app['state']) . '</td>'
         . '<td class="py-3 pr-3 text-sm text-ink/70">' . e($app['dbVersion'] === '' ? '—' : $app['dbVersion'])
         . ' / ' . e($app['manifestVersion']) . '</td>'
-        . '<td class="py-3 pr-3 text-sm text-ink/60">' . e($reason) . '</td>'
+        . '<td class="py-3 pr-3 text-sm text-ink/70">' . e($reason) . '</td>'
         . '<td class="py-3 pr-4 text-right"><div class="flex flex-wrap justify-end gap-2">' . $appButtons($app) . '</div></td>'
         . '</tr>';
 }
@@ -65,7 +65,7 @@ $core = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<p class="mt-1 text-sm text-ink/70">Версия в сборке: ' . e($coreVersion) . '.</p>';
 
 if ($corePending === []) {
-    $core .= '<p class="mt-2 text-sm text-ink/60">Обновлений ядра нет.</p>';
+    $core .= '<p class="mt-2 text-sm text-ink/70">Обновлений ядра нет.</p>';
 } else {
     $core .= '<p class="mt-2 text-sm text-ink/70">Ждут применения: ' . e(implode(', ', $corePending)) . '.</p>'
         . '<form class="mt-3" method="post" action="/admin/apps">' . csrfField()
@@ -75,8 +75,8 @@ if ($corePending === []) {
 
 $core .= '</section>';
 
-$table = '<div class="overflow-x-auto rounded-lg border border-ink/10 bg-white">'
-    . '<table class="w-full min-w-[40rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/60">'
+$table = '<div class="relative overflow-x-auto rounded-lg border border-ink/10 bg-white">'
+    . '<table class="w-full min-w-[40rem] text-sm"><thead><tr class="border-b border-ink/10 text-left text-ink/70">'
     . '<th class="py-2 pr-3 pl-4 font-medium">Раздел</th><th class="py-2 pr-3 font-medium">Состояние</th>'
     . '<th class="py-2 pr-3 font-medium">Версия в базе / в сборке</th><th class="py-2 pr-3 font-medium">Пояснение</th>'
     . '<th class="py-2 pr-4 text-right font-medium">Действия</th></tr></thead><tbody>' . $rows . '</tbody></table></div>';

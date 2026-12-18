@@ -51,7 +51,7 @@ $row = static function (array $field, array $values, array $errors) use ($INPUT)
 
     return '<div class="space-y-1.5"><label class="block text-sm" for="f-' . e($name) . '">'
         . '<span class="font-medium">' . e((string) $field['label']) . '</span>' . $control . '</label>'
-        . '<p class="' . e($error === '' ? 'text-sm text-ink/60' : 'text-sm text-bad') . '"' . $alert . '>'
+        . '<p class="' . e($error === '' ? 'text-sm text-ink/70' : 'text-sm text-bad') . '"' . $alert . '>'
         . e($hint) . '</p></div>';
 };
 
@@ -69,7 +69,7 @@ $check = static function (array $field, array $values, array $errors): string {
         . '<input class="min-h-[44px] h-5 w-5 shrink-0 rounded border border-ink/20 bg-white" type="checkbox" id="f-' . e($name) . '"'
         . ' name="' . e($name) . '" value="on"' . ($values[$name] === 'on' ? ' checked' : '') . '>'
         . '<span><span class="font-medium">' . e((string) $field['label']) . '</span>'
-        . '<span class="block ' . e($error === '' ? 'text-ink/60' : 'text-bad') . '"'
+        . '<span class="block ' . e($error === '' ? 'text-ink/70' : 'text-bad') . '"'
         . ($error === '' ? '' : ' role="alert"') . '>'
         . e($error !== '' ? $error : (string) $field['hint']) . '</span></span></label>';
 };
@@ -98,7 +98,7 @@ $fields .= $two(
         . '<option value="">Выберите рубрику</option>'
         . $categoryOptionsHtml
         . '</select></label>'
-        . '<p class="' . e(isset($errors['categoryId']) ? 'text-sm text-bad' : 'text-sm text-ink/60') . '"'
+        . '<p class="' . e(isset($errors['categoryId']) ? 'text-sm text-bad' : 'text-sm text-ink/70') . '"'
         . (isset($errors['categoryId']) ? ' role="alert"' : '') . '>'
         . e((string) ($errors['categoryId'] ?? 'Рубрики заводят в справочнике раздела.')) . '</p></div>'
 );
@@ -137,7 +137,7 @@ $fields .= $two(
         . '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
         . '<span class="sr-only">Выбрать картинку с компьютера</span></label>'
         . '</div>'
-        . '<p class="' . e($coverError === '' ? 'text-sm text-ink/60' : 'text-sm text-bad') . '"'
+        . '<p class="' . e($coverError === '' ? 'text-sm text-ink/70' : 'text-sm text-bad') . '"'
         . ($coverError === '' ? '' : ' role="alert"') . '>'
         . e($coverError !== '' ? $coverError : 'Путь картинки этого сайта. ' . $textHint
             . ' Или выберите файл: jpg, png или webp до ' . NEWS_IMAGE_MAX_MB . ' МБ.') . '</p></div>'
@@ -153,7 +153,7 @@ $publish .= $check([
     'hint' => 'Материал идёт перед остальными в ленте, в рубрике и в подборке тегов.',
 ], $values, $errors);
 
-$seo = '<p class="text-sm text-ink/60">Всё это можно оставить пустым: карточка соберёт заголовок и описание из лида.</p>'
+$seo = '<p class="text-sm text-ink/70">Всё это можно оставить пустым: карточка соберёт заголовок и описание из лида.</p>'
     . $row([
         'name' => 'seoTitle', 'label' => 'Заголовок в поисковике', 'type' => 'text', 'max' => NEWS_FORM_MAX['seoTitle'],
         'hint' => 'До ' . NEWS_FORM_MAX['seoTitle'] . ' символов.',
@@ -193,9 +193,9 @@ foreach ($buttons as $button) {
 // Строка состояния над формой: человек, который правит опубликованный материал, обязан видеть, что
 // он уже на сайте, до того как нажмёт кнопку.
 $status = $isNew
-    ? '<p class="text-sm text-ink/60">Новый материал. «Сохранить черновик» оставит его у вас в списке, '
+    ? '<p class="text-sm text-ink/70">Новый материал. «Сохранить черновик» оставит его у вас в списке, '
         . '«На печать» покажет его в ленте сразу или по сроку.</p>'
-    : '<p class="text-sm text-ink/60">Статус: <span class="font-medium text-ink">' . e($statusLabel) . '</span>'
+    : '<p class="text-sm text-ink/70">Статус: <span class="font-medium text-ink">' . e($statusLabel) . '</span>'
         . ' · изменён: ' . e($updated)
         . ($oldSlugs > 0 ? ' · прежних адресов: ' . e((string) $oldSlugs) : '')
         . ' · <a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-ink" href="'

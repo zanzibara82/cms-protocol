@@ -65,7 +65,7 @@ $hasContent = (string) $section['badge'] !== '' || (string) $section['title'] !=
                 </p>
             <?php endif; ?>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

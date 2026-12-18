@@ -15,7 +15,7 @@ $note = trim((string) $section['note']);
 <section class="w-full bg-cream py-16 sm:py-24"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
     <?= partial('partials/section-open', ['section' => $section, 'align' => 'text-center']) ?>
         <?php if ($badge !== ''): ?>
-            <p class="text-sm font-semibold uppercase tracking-widest text-ink/55"><?= e($badge) ?></p>
+            <p class="text-sm font-semibold uppercase tracking-widest text-ink/70"><?= e($badge) ?></p>
         <?php endif; ?>
         <?php if ($title !== ''): ?>
             <h2 class="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl"><?= e($title) ?></h2>

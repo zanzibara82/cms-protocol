@@ -28,7 +28,7 @@ $discounted = $couponDiscountCents > 0 || $promoDiscountCents > 0;
     <ul class="space-y-3">
         <?php foreach ($items as $item): ?>
             <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/10 bg-white p-4">
-                <span class="font-medium"><?= e((string) $item['title']) ?> <span class="text-sm text-ink/50">· <?= e((string) $item['sku']) ?></span></span>
+                <span class="font-medium"><?= e((string) $item['title']) ?> <span class="text-sm text-ink/70">· <?= e((string) $item['sku']) ?></span></span>
                 <span class="text-sm text-ink/70"><?= e((string) $item['qty']) ?> × <?= e(commerceFormatMoney(commerceCents((float) $item['unit_price']), (string) $item['currency'])) ?></span>
             </li>
         <?php endforeach; ?>
@@ -43,26 +43,26 @@ $discounted = $couponDiscountCents > 0 || $promoDiscountCents > 0;
     <?php endif; ?>
 
     <dl class="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-        <dt class="font-medium text-ink/60">Получатель</dt>
+        <dt class="font-medium text-ink/70">Получатель</dt>
         <dd><?= e((string) $order['customer_name']) ?></dd>
         <?php if ((string) ($order['customer_phone'] ?? '') !== ''): ?>
-            <dt class="font-medium text-ink/60">Телефон</dt>
+            <dt class="font-medium text-ink/70">Телефон</dt>
             <dd><?= e((string) $order['customer_phone']) ?></dd>
         <?php endif; ?>
         <?php if ((string) ($order['address'] ?? '') !== ''): ?>
-            <dt class="font-medium text-ink/60">Адрес</dt>
+            <dt class="font-medium text-ink/70">Адрес</dt>
             <dd><?= e((string) $order['address']) ?></dd>
         <?php endif; ?>
         <?php if ((string) ($order['comment'] ?? '') !== ''): ?>
-            <dt class="font-medium text-ink/60">Комментарий</dt>
+            <dt class="font-medium text-ink/70">Комментарий</dt>
             <dd><?= e((string) $order['comment']) ?></dd>
         <?php endif; ?>
-        <dt class="font-medium text-ink/60">Статус</dt>
+        <dt class="font-medium text-ink/70">Статус</dt>
         <dd><?= e((string) (COMMERCE_ORDER_STATUS_LABELS[(string) $order['status']] ?? $order['status'])) ?></dd>
     </dl>
 
     <a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 py-2 text-sm hover:bg-ink/5" href="/shop">Вернуться в каталог</a>
-    <p class="text-sm text-ink/60">
+    <p class="text-sm text-ink/70">
         Эта страница привязана к оформлению на этом устройстве. Позже заказ открывается
         по номеру и e-mail на экране
         <a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-ink" href="/shop/order">«Состояние заказа»</a>.

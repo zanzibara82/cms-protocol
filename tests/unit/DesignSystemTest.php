@@ -23,7 +23,7 @@ final class DesignSystemTest extends TestCase
 
         self::assertSame('#fdf6ec', $colors['paper']);
         self::assertSame('#2b2118', $colors['ink']);
-        self::assertSame('#d97706', $colors['accent']);
+        self::assertSame('#a84a0a', $colors['accent']);
     }
 
     public function testЧужойЦветНеПроходитИОстаётсяПрежний(): void
@@ -38,7 +38,7 @@ final class DesignSystemTest extends TestCase
 
         self::assertSame('#fdf6ec', $colors['paper']);
         self::assertSame('#2b2118', $colors['ink']);
-        self::assertSame('#d97706', $colors['accent']);
+        self::assertSame('#a84a0a', $colors['accent']);
     }
 
     public function testКороткаяЗаписьЦветаПриводитсяКПолной(): void
@@ -107,6 +107,16 @@ final class DesignSystemTest extends TestCase
         // контраст, чтобы экран мог предупредить человека.
         self::assertGreaterThan(7.0, designContrast('#2b2118', '#fdf6ec'));
         self::assertLessThan(2.0, designContrast('#ffffff', '#fdf6ec'));
+    }
+
+    public function testАкцентИУспехЧитаютсяНаСветломФоне(): void
+    {
+        // Цвета по умолчанию используются для ссылок, плашек и статусов на бумаге и карточках;
+        // обычный текст требует не меньше 4.5:1, поэтому палитра не должна уходить в бледный.
+        foreach (['paper', 'cream'] as $surface) {
+            self::assertGreaterThanOrEqual(4.5, designContrast(DESIGN_COLOR_DEFAULTS['accent'], DESIGN_COLOR_DEFAULTS[$surface]));
+            self::assertGreaterThanOrEqual(4.5, designContrast(DESIGN_COLOR_DEFAULTS['good'], DESIGN_COLOR_DEFAULTS[$surface]));
+        }
     }
 
     public function testТипографикаПоУмолчаниюПустая(): void

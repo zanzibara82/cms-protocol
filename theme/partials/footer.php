@@ -35,7 +35,7 @@ $showCopyright = in_array('copyright', $elements, true);
             <?php if ($showBrand): ?>
                 <div class="flex shrink-0 flex-col items-start gap-2">
                     <?php if ($footerLogo !== ''): ?>
-                        <img class="h-8 w-auto" src="<?= e($footerLogo) ?>" alt="">
+                        <img class="h-8 w-auto" src="<?= e($footerLogo) ?>" alt="" width="32" height="32">
                     <?php endif; ?>
                     <?php if ($footerText !== ''): ?>
                         <p><?= e($footerText) ?></p>
@@ -46,7 +46,7 @@ $showCopyright = in_array('copyright', $elements, true);
                 <div class="flex flex-1 flex-wrap gap-x-4 gap-y-2">
                     <?php foreach ($columns as $section): ?>
                         <div class="space-y-2">
-                            <h3 class="font-semibold"><?= e((string) $section['title']) ?></h3>
+                            <h2 class="font-semibold"><?= e((string) $section['title']) ?></h2>
                             <nav class="flex flex-col">
                                 <?php foreach ($section['links'] as $link): ?>
                                     <a class="inline-flex min-h-[44px] items-center hover:underline" href="<?= e((string) $link['href']) ?>"<?php if ((bool) $link['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e((string) $link['label']) ?></a>
@@ -75,6 +75,6 @@ $showCopyright = in_array('copyright', $elements, true);
         </div>
     </div>
     <?php if ($showCopyright && $footerCopyright !== ''): ?>
-        <div class="pb-6 text-center text-xs text-ink/60"><?= e($footerCopyright) ?></div>
+        <div class="pb-6 text-center text-xs text-ink/70"><?= e($footerCopyright) ?></div>
     <?php endif; ?>
 </footer>

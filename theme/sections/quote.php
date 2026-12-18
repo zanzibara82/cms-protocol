@@ -38,7 +38,7 @@ $anchor = (string) $section['anchor'];
                         <?php endif; ?>
                         <blockquote class="text-xl italic text-ink/80"><?= e($quote['text']) ?></blockquote>
                         <?php if ($quote['author'] !== '' || $quote['note'] !== ''): ?>
-                            <figcaption class="mt-3 text-sm text-ink/50">
+                            <figcaption class="mt-3 text-sm text-ink/70">
                                 <?php if ($quote['author'] !== ''): ?>
                                     <span class="font-semibold text-ink"><?= e($quote['author']) ?></span>
                                 <?php endif; ?>

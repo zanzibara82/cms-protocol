@@ -23,7 +23,7 @@ $cards = '';
 $builtinActive = $active === '';
 $builtinState = $builtinActive
     ? '<span class="rounded-full bg-good/10 px-2 py-1 text-xs font-medium text-good">Активная</span>'
-    : '<span class="rounded-full bg-ink/5 px-2 py-1 text-xs text-ink/60">Доступна</span>';
+    : '<span class="rounded-full bg-ink/5 px-2 py-1 text-xs text-ink/70">Доступна</span>';
 $builtinAction = $builtinActive
     ? ''
     : '<form method="post" action="/admin/themes">' . csrfField()
@@ -33,7 +33,7 @@ $builtinAction = $builtinActive
 $cards .= '<article class="' . $card . '">'
     . '<div class="flex flex-wrap items-start justify-between gap-3">'
     . '<div><h2 class="text-base font-semibold">Встроенная тема</h2>'
-    . '<p class="mt-1 text-sm text-ink/60">Каталог <code>theme/</code>. Работает без установки и всегда доступна как запасной вариант.</p></div>'
+    . '<p class="mt-1 text-sm text-ink/70">Каталог <code>theme/</code>. Работает без установки и всегда доступна как запасной вариант.</p></div>'
     . $builtinState . '</div>'
     . ($builtinAction === '' ? '' : '<div class="mt-3">' . $builtinAction . '</div>')
     . '</article>';
@@ -51,7 +51,7 @@ foreach ($themes as $theme) {
 
     $state = $isActive
         ? '<span class="rounded-full bg-good/10 px-2 py-1 text-xs font-medium text-good">Активная</span>'
-        : '<span class="rounded-full bg-ink/5 px-2 py-1 text-xs text-ink/60">Установлена</span>';
+        : '<span class="rounded-full bg-ink/5 px-2 py-1 text-xs text-ink/70">Установлена</span>';
 
     $meta = 'Версия ' . e($version);
     if ($author !== '') {
@@ -81,7 +81,7 @@ foreach ($themes as $theme) {
     $cards .= '<article class="' . $card . '">' . $previewHtml
         . '<div class="flex flex-wrap items-start justify-between gap-3">'
         . '<div><h2 class="text-base font-semibold">' . e($name) . '</h2>'
-        . '<p class="mt-1 text-xs text-ink/50">' . $meta . '</p>'
+        . '<p class="mt-1 text-xs text-ink/70">' . $meta . '</p>'
         . ($description === '' ? '' : '<p class="mt-2 text-sm text-ink/70">' . e($description) . '</p>')
         . '</div>' . $state . '</div>'
         . ($action === '' ? '' : '<div class="mt-3">' . $action . '</div>')
@@ -106,14 +106,14 @@ if ($broken !== []) {
 }
 
 $empty = $themes === []
-    ? '<p class="text-sm text-ink/60">Собственных тем пока нет. Положите каталог с <code>theme.json</code> и <code>layout.php</code> в <code>themes/</code> — он появится здесь.</p>'
+    ? '<p class="text-sm text-ink/70">Собственных тем пока нет. Положите каталог с <code>theme.json</code> и <code>layout.php</code> в <code>themes/</code> — он появится здесь.</p>'
     : '';
 
 $help = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<h2 class="text-base font-semibold">Как устроена тема</h2>'
     . '<p class="mt-1 text-sm text-ink/70">Каталог темы содержит манифест <code>theme.json</code> (slug, название, версия, цвета, макеты) и каркас <code>layout.php</code>. '
     . 'Остальные файлы тема перекрывает по обычной иерархии шаблонов: её <code>page.php</code>, <code>partials/</code> и <code>sections/</code> имеют приоритет над встроенными.</p>'
-    . '<p class="mt-2 text-sm text-ink/60">PHP темы не выполняется в редакторе: активация — это выбор каталога, а не запуск загруженного кода.</p>'
+    . '<p class="mt-2 text-sm text-ink/70">PHP темы не выполняется в редакторе: активация — это выбор каталога, а не запуск загруженного кода.</p>'
     . '</section>';
 
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);
@@ -130,7 +130,7 @@ $transfer = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
     . '<input type="hidden" name="op" value="export">'
     . '<input type="hidden" name="slug" value="' . e($active) . '">'
     . '<p class="text-sm font-medium">Выгрузить оформление</p>'
-    . '<p class="mt-1 text-xs text-ink/50">Активная тема: ' . ($active === '' ? 'встроенная' : e($active)) . '</p>'
+    . '<p class="mt-1 text-xs text-ink/70">Активная тема: ' . ($active === '' ? 'встроенная' : e($active)) . '</p>'
     . '<button class="mt-2 inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 text-sm hover:bg-ink/5" type="submit">Скачать JSON</button>'
     . '</form>'
     . '<form class="rounded-lg border border-ink/10 p-3" method="post" action="/admin/themes" enctype="multipart/form-data">' . csrfField()

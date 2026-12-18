@@ -52,7 +52,7 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . csrfField()
     . '<input type="hidden" name="op" value="' . e($op) . '">'
     . '<label class="block" for="webhook_url">'
-    . '<span class="text-sm text-ink/60">Адрес приёмника (http:// или https://)</span>'
+    . '<span class="text-sm text-ink/70">Адрес приёмника (http:// или https://)</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('url') . ' px-3 py-2"'
     . ' id="webhook_url" name="url" maxlength="' . e((string) COMMERCE_WEBHOOK_URL_MAX) . '"'
     . ' placeholder="https://пример.рф/nova-commerce"'
@@ -60,7 +60,7 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . $fieldError('url')
     . '</label>'
     . '<label class="block" for="webhook_secret">'
-    . '<span class="text-sm text-ink/60">Секрет подписи (не короче ' . e((string) COMMERCE_WEBHOOK_SECRET_MIN) . ')</span>'
+    . '<span class="text-sm text-ink/70">Секрет подписи (не короче ' . e((string) COMMERCE_WEBHOOK_SECRET_MIN) . ')</span>'
     . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('secret') . ' px-3 py-2"'
     . ' id="webhook_secret" name="secret" maxlength="' . e((string) COMMERCE_WEBHOOK_SECRET_MAX) . '"'
     . ' value="' . e($value('secret')) . '">'
@@ -118,7 +118,6 @@ $table = $rows === ''
 
 $content = $nav
     . '<header class="space-y-2">'
-    . '<h1 class="text-2xl font-bold">Webhooks</h1>'
     . '<p class="text-sm text-ink/70">События заказов: приёмнику уходит POST с JSON-телом и подписью X-Commerce-Signature '
     . '(HMAC-SHA256 по телу, ключ — секрет вебхука). Транспорт можно подменить подпиской на фильтр commerce_webhook_transport.</p>'
     . '</header>'
