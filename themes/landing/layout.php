@@ -9,6 +9,11 @@ declare(strict_types=1);
 //
 // Шапка и подвал, как и в других темах, управляются флагами pageLayoutPlan(): макеты `landing`
 // и `blank` снимают обвязку, остальные оставляют её по описанию ядра.
+//
+// Страницы приложений и служебные экраны (новости, магазин, доска, вход, ошибки) рассчитаны
+// на контейнер встроенного каркаса: у секций страниц он свой в каждом шаблоне, а у этих
+// шаблонов своего контейнера нет. Поэтому для них внутри `main` печатается ограничитель
+// ширины — иначе в теме «Лендинг» они прилипают к левому краю экрана.
 /** @var string $title */
 /** @var string $description */
 /** @var string $content */
@@ -23,6 +28,9 @@ $plan = pageLayoutPlan($layout ?? PAGE_LAYOUT_DEFAULT);
 $showHeader = $chrome && $plan['header'];
 $showFooter = $chrome && $plan['footer'];
 $variant = (string) ($themeLayoutVariant ?? '');
+$templateName = (string) ($template ?? '');
+$ownContainerTemplates = ['page', 'home', 'content-type', 'content-entry'];
+$wrapContent = !$plan['blank'] && !in_array($templateName, $ownContainerTemplates, true);
 ?>
 <!doctype html>
 <html lang="<?= e(localizationCurrent()) ?>">
@@ -48,7 +56,13 @@ $variant = (string) ($themeLayoutVariant ?? '');
 <a class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:px-4 focus:py-2" href="#main"><?= e(loc('skip', 'К содержимому')) ?></a>
 <?php if ($showHeader): ?><?= partial('partials/header') /* @safe html */ ?><?php endif; ?>
 <main id="main" class="w-full">
-    <?= $content /* @safe html */ ?>
+    <?php if ($wrapContent): ?>
+        <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+            <?= $content /* @safe html */ ?>
+        </div>
+    <?php else: ?>
+        <?= $content /* @safe html */ ?>
+    <?php endif; ?>
 </main>
 <?php if ($showFooter): ?><?= partial('partials/footer') /* @safe html */ ?><?php endif; ?>
 <?= $footer /* @safe html */ ?>

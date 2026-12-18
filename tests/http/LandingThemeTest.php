@@ -196,6 +196,19 @@ final class LandingThemeTest extends TestCase
         self::assertMatchesRegularExpression('~<main id="main" class="w-full">~', $ordinary['body']);
     }
 
+    public function testСтраницыПриложенийВТемеЛендингаПолучаютКонтейнер(): void
+    {
+        $login = Kernel::get('/login');
+
+        self::assertSame(200, $login['status']);
+        self::assertMatchesRegularExpression(
+            '~<main id="main" class="w-full">\s*<div class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">~',
+            $login['body'],
+            'шаблоны без собственного контейнера получают ограничитель ширины внутри main'
+        );
+        self::assertStringContainsString('Вход для редактора', $login['body']);
+    }
+
     public function testШиринаСекцийВТемеЛендинга(): void
     {
         $page = $this->page('landing', 'tema-shirina');
