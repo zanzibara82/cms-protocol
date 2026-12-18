@@ -56,6 +56,7 @@ final class CatalogBlocksTest extends TestCase
             'kind' => 'coverage_map',
             'anchor' => 'geografiya',
             'title' => 'География',
+            'note' => 'Примечание карты покрытия',
             'image' => '/assets/demo/themashina/geo.png',
             'image_alt' => 'Карта России',
             'items' => [['title' => 'Москва', 'text' => 'Каждый день', 'note' => '']],
@@ -66,6 +67,123 @@ final class CatalogBlocksTest extends TestCase
         self::assertSame(200, $response['status']);
         self::assertStringContainsString('geo.png', $response['body']);
         self::assertStringContainsString('Москва', $response['body']);
+        self::assertStringContainsString('Примечание карты покрытия', $response['body'], 'примечание карты напечатано');
+    }
+
+    public function testПримечанияСекцийПечатаютсяВоВсехВидах(): void
+    {
+        $page = $this->page('primechaniya-sekciy');
+        $cases = [
+            [
+                'kind' => 'cards_slider',
+                'anchor' => 'podborki',
+                'note' => 'Примечание карусели карточек',
+                'items' => [
+                    ['image' => '/assets/demo/themashina/best-1.png', 'title' => 'Карточка', 'text' => 'Текст', 'href' => '/', 'note' => 'Надпись'],
+                ],
+            ],
+            [
+                'kind' => 'promo',
+                'anchor' => 'promo',
+                'note' => 'Примечание промо',
+                'items' => [
+                    ['title' => 'ЛЕТО', 'text' => '2027-01-01T00:00', 'note' => 'Скидка'],
+                ],
+            ],
+            [
+                'kind' => 'press_carousel',
+                'anchor' => 'pressa',
+                'note' => 'Примечание карусели публикаций',
+                'items' => [
+                    ['image' => '/assets/demo/themashina/logo-vedomosti.png', 'title' => 'Издание', 'text' => 'Цитата', 'href' => 'https://example.com/'],
+                ],
+            ],
+            [
+                'kind' => 'steps',
+                'anchor' => 'shagi',
+                'note' => 'Примечание шагов',
+                'items' => [
+                    ['image' => '', 'title' => 'Шаг', 'text' => 'Текст шага'],
+                ],
+            ],
+        ];
+
+        foreach ($cases as $case) {
+            $created = createSection((string) $page['id'], [
+                'kind' => $case['kind'],
+                'anchor' => $case['anchor'],
+                'badge' => '',
+                'title' => 'Заголовок',
+                'lead_text' => '',
+                'note' => $case['note'],
+                'image' => '',
+                'image_alt' => '',
+                'buttons' => [],
+                'items' => $case['items'],
+                'settings' => [],
+                'visible' => true,
+            ]);
+            self::assertTrue($created['ok'], (string) $created['error']);
+        }
+
+        $response = Kernel::get('/primechaniya-sekciy');
+        self::assertSame(200, $response['status']);
+
+        foreach ($cases as $case) {
+            self::assertStringContainsString($case['note'], $response['body'], 'примечание вида ' . $case['kind'] . ' напечатано');
+        }
+    }
+
+    public function testГлобальныйБлокПечатаетШапкуСекцииИПримечание(): void
+    {
+        $moment = utcStamp(nowUtc());
+        insert('global_block', [
+            'id' => newId(),
+            'slug' => 'spravka-sekcii',
+            'title' => 'Заголовок глобального блока',
+            'subtitle' => 'Подзаголовок блока',
+            'text' => 'Текст глобального блока.',
+            'image' => '/assets/demo/themashina/best-1.png',
+            'image_alt' => 'Картинка глобального блока',
+            'link' => '/o-nas',
+            'link_label' => 'Кнопка глобального блока',
+            'layout' => 'media-left',
+            'active' => 1,
+            'created_at' => $moment,
+            'updated_at' => $moment,
+        ]);
+
+        $page = $this->page('global-block-sekciya');
+        self::assertTrue(createSection((string) $page['id'], [
+            'kind' => 'global_block',
+            'anchor' => 'blok',
+            'badge' => 'Справка',
+            'title' => 'Заголовок секции',
+            'lead_text' => "Первый абзац лида.\n\nВторой абзац лида.",
+            'note' => 'Примечание секции глобального блока',
+            'settings' => ['block' => 'spravka-sekcii'],
+        ])['ok']);
+
+        $response = Kernel::get('/global-block-sekciya');
+        self::assertSame(200, $response['status']);
+        $body = $response['body'];
+
+        foreach ([
+            'Справка',
+            'Заголовок секции',
+            'Первый абзац лида.',
+            'Второй абзац лида.',
+            'Заголовок глобального блока',
+            'Подзаголовок блока',
+            'Текст глобального блока.',
+            'Кнопка глобального блока',
+            'Примечание секции глобального блока',
+        ] as $text) {
+            self::assertStringContainsString($text, $body);
+        }
+        self::assertStringContainsString('src="/assets/demo/themashina/best-1.png"', $body);
+        self::assertStringContainsString('alt="Картинка глобального блока"', $body);
+        self::assertStringContainsString('href="/o-nas"', $body);
     }
 
     public function testЧекбоксАвтопрокруткиСохраняетсяИВключаетСкрипт(): void

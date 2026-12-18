@@ -12,6 +12,7 @@ $items = array_values(array_filter(
     static fn (array $row): bool => trim((string) ($row['title'] ?? '')) !== ''
 ));
 $anchor = (string) $section['anchor'];
+$note = trim((string) ($section['note'] ?? ''));
 $last = count($items) - 1;
 ?>
 <section class="py-12"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
@@ -40,6 +41,9 @@ $last = count($items) - 1;
                     </li>
                 <?php endforeach; ?>
             </ol>
+        <?php endif; ?>
+        <?php if ($note !== ''): ?>
+            <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
         <?php endif; ?>
     </div>
 </section>

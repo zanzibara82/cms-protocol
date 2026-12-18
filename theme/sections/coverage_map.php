@@ -22,6 +22,7 @@ foreach (pagesItemsOf($section['items'] ?? null) as $row) {
 $image = trim((string) ($section['image'] ?? ''));
 $buttons = pagesButtonsOf($section['buttons'] ?? null);
 $anchor = (string) $section['anchor'];
+$note = trim((string) ($section['note'] ?? ''));
 ?>
 <?php if ($regions !== [] || $image !== ''): ?>
     <section class="py-12"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
@@ -58,6 +59,9 @@ $anchor = (string) $section['anchor'];
                     <?php endif; ?>
                 </div>
             </div>
+            <?php if ($note !== ''): ?>
+                <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+            <?php endif; ?>
         </div>
     </section>
 <?php endif; ?>

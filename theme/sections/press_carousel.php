@@ -21,6 +21,7 @@ foreach (pagesItemsOf($section['items'] ?? null) as $row) {
 }
 
 $anchor = (string) $section['anchor'];
+$note = trim((string) ($section['note'] ?? ''));
 $autoplay = (string) (($section['settings']['autoplay'] ?? '')) === '1';
 
 if ($items !== []) {
@@ -58,6 +59,9 @@ if ($items !== []) {
                     </div>
                 <?php endif; ?>
             </div>
+            <?php if ($note !== ''): ?>
+                <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+            <?php endif; ?>
         </div>
     </section>
 <?php endif; ?>

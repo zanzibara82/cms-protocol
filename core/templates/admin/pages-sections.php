@@ -143,8 +143,9 @@ $buttonsRows = static function (array $rows) use ($input): string {
  * @param list<array<string, mixed>> $rows
  * @param list<array{key: string, label: string}> $fields
  * @param string $sectionId id блока: делает id поля картинки уникальным среди всех блоков
+ * @param string $kind вид секции: у вкладок text хранит абзацы через пустую строку
  */
-$itemsRows = static function (array $rows, array $fields, string $sectionId) use ($input): string {
+$itemsRows = static function (array $rows, array $fields, string $sectionId, string $kind = '') use ($input): string {
     $empty = [];
     foreach ($fields as $field) {
         $empty[$field['key']] = '';
@@ -193,8 +194,14 @@ $itemsRows = static function (array $rows, array $fields, string $sectionId) use
                     continue;
                 }
 
-                $rowsHtml .= '<label class="block text-sm"><span class="block font-medium">' . $label . '</span>'
-                    . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="items[' . e((string) $index) . '][' . e($key) . ']" value="' . e($value) . '"></label>';
+                if ($key === 'text' && $kind === 'tabs') {
+                    $rowsHtml .= '<label class="block text-sm"><span class="block font-medium">' . $label . '</span>'
+                        . '<textarea class="min-h-[44px] ' . e($input) . '" name="items[' . e((string) $index) . '][' . e($key) . ']" rows="4">' . e($value) . '</textarea>'
+                        . '<span class="mt-1.5 block text-ink/60">Абзацы разделяются пустой строкой.</span></label>';
+                } else {
+                    $rowsHtml .= '<label class="block text-sm"><span class="block font-medium">' . $label . '</span>'
+                        . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="items[' . e((string) $index) . '][' . e($key) . ']" value="' . e($value) . '"></label>';
+                }
             }
 
             $rowsHtml .= '</div>';
@@ -312,7 +319,8 @@ $sectionForm = static function (array $section) use ($input, $target, $kindSelec
         ? '<div class="space-y-2"><h4 class="text-sm font-medium">Строки</h4>' . $itemsRows(
             $exists ? pagesItemsOf($section['items'] ?? null) : [],
             pagesKindItemFieldsOf($currentKind),
-            (string) ($section['id'] ?? '')
+            (string) ($section['id'] ?? ''),
+            $currentKind
         ) . '</div>'
         : '';
     $layoutBlock = $allows('layout') ? $layoutSelect($section) : '';

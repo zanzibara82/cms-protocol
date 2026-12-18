@@ -354,6 +354,70 @@ final class PagesAdminTest extends TestCase
         self::assertStringContainsString('id="novoe-nazvanie"', $public['body'], 'якорь секции печатается');
     }
 
+    public function testВкладкиПоказываютАбзацыВМногострочномПоле(): void
+    {
+        $page = createPage([
+            'title' => 'Вкладки с абзацами',
+            'slug' => 'vkladki-abzacy',
+            'description' => '',
+            'status' => 'PUBLISHED',
+            'noindex' => '0',
+        ], nowUtc());
+
+        $text = "Первый абзац вкладки.\n\nВторой абзац вкладки.";
+        $section = createSection((string) $page['id'], [
+            'kind' => 'tabs',
+            'anchor' => 'vkladki',
+            'badge' => '',
+            'title' => 'Вкладки',
+            'lead_text' => '',
+            'note' => '',
+            'image' => '',
+            'image_alt' => '',
+            'buttons' => [],
+            'items' => [['title' => 'Первая', 'text' => $text]],
+            'settings' => [],
+            'visible' => true,
+        ], nowUtc());
+        self::assertTrue($section['ok'], $section['error']);
+
+        $this->login();
+        $screen = Kernel::get('/admin/pages/' . (string) $page['id']);
+
+        self::assertSame(200, $screen['status']);
+        self::assertMatchesRegularExpression(
+            '~<textarea[^>]*name="items\[0\]\[text\]"[^>]*>Первый абзац вкладки\.\n\nВторой абзац вкладки\.</textarea>~s',
+            $screen['body'],
+            'абзацы вкладки не теряются в поле формы'
+        );
+
+        $token = Kernel::tokenFrom($screen['body']);
+        $saved = Kernel::post('/admin/pages/' . (string) $page['id'], [
+            '_token' => $token,
+            'op' => 'save-section',
+            'section' => (string) $section['id'],
+            'kind' => 'tabs',
+            'anchor' => 'vkladki',
+            'badge' => '',
+            'title' => 'Вкладки',
+            'lead_text' => '',
+            'note' => '',
+            'image' => '',
+            'image_alt' => '',
+            'items[0][title]' => 'Первая',
+            'items[0][text]' => $text,
+            'visible' => '1',
+        ]);
+
+        self::assertSame(302, $saved['status']);
+        $stored = sectionById((string) $section['id']);
+        self::assertSame($text, (string) ($stored['items'][0]['text'] ?? ''), 'абзацы вкладки сохраняются как есть');
+
+        $public = Kernel::get('/vkladki-abzacy');
+        self::assertStringContainsString('Первый абзац вкладки.', $public['body']);
+        self::assertStringContainsString('Второй абзац вкладки.', $public['body']);
+    }
+
     public function testУдалениеСтраницыИзСпискаУноситАдрес(): void
     {
         $page = createPage([
@@ -625,7 +689,7 @@ final class PagesAdminTest extends TestCase
             'hero' => ['media' => ['note', 'image', 'image_alt', 'image_file'], 'buttons' => true, 'items' => []],
             'band' => ['media' => ['note'], 'buttons' => false, 'items' => []],
             'cards' => ['media' => [], 'buttons' => false, 'items' => ['image', 'title', 'text', 'href', 'note']],
-            'steps' => ['media' => [], 'buttons' => false, 'items' => ['image', 'title', 'text']],
+            'steps' => ['media' => ['note'], 'buttons' => false, 'items' => ['image', 'title', 'text']],
             'prose' => ['media' => ['note'], 'buttons' => false, 'items' => []],
             'split' => ['media' => ['note', 'image', 'image_alt', 'image_file'], 'buttons' => true, 'items' => ['title', 'text']],
             'quote' => ['media' => [], 'buttons' => false, 'items' => ['text', 'title', 'note', 'image']],
@@ -635,10 +699,28 @@ final class PagesAdminTest extends TestCase
             'related' => ['media' => [], 'buttons' => false, 'items' => ['href', 'title', 'text']],
             'table' => ['media' => ['note'], 'buttons' => false, 'items' => ['title', 'text', 'note']],
             'tabs' => ['media' => [], 'buttons' => false, 'items' => ['title', 'text']],
+            'banner' => ['media' => ['note', 'image', 'image_alt', 'image_file'], 'buttons' => true, 'items' => ['note', 'text']],
+            'video' => ['media' => [], 'buttons' => true, 'items' => ['video', 'image', 'title', 'text']],
+            'slider' => ['media' => [], 'buttons' => false, 'items' => ['image', 'title', 'text', 'note'], 'settings' => ['autoplay']],
+            'review' => ['media' => [], 'buttons' => false, 'items' => ['image', 'title', 'text', 'note']],
+            'float' => ['media' => ['note', 'image', 'image_alt', 'image_file'], 'buttons' => true, 'items' => ['title', 'text'], 'layout' => true],
+            'files' => ['media' => ['note'], 'buttons' => false, 'items' => ['badge', 'href', 'title', 'text', 'note'], 'layout' => true],
+            'contacts' => ['media' => ['note'], 'buttons' => false, 'items' => ['title', 'href', 'text', 'note']],
+            'chain' => ['media' => [], 'buttons' => false, 'items' => ['title']],
             'cta' => ['media' => [], 'buttons' => true, 'items' => []],
             'faq' => ['media' => [], 'buttons' => false, 'items' => ['title', 'text']],
+            'lead' => ['media' => ['note'], 'buttons' => false, 'items' => ['text']],
             'partners' => ['media' => ['note'], 'buttons' => false, 'items' => ['image', 'title', 'href', 'note']],
             'share' => ['media' => [], 'buttons' => false, 'items' => []],
+            'cards_slider' => ['media' => ['note'], 'buttons' => false, 'items' => ['image', 'title', 'text', 'href', 'note'], 'settings' => ['autoplay']],
+            'promo' => ['media' => ['note', 'image', 'image_alt', 'image_file'], 'buttons' => true, 'items' => ['title', 'text', 'note']],
+            'page_nav' => ['media' => [], 'buttons' => false, 'items' => []],
+            'coverage_map' => ['media' => ['note', 'image', 'image_alt', 'image_file'], 'buttons' => true, 'items' => ['title', 'text', 'note']],
+            'press_carousel' => ['media' => ['note'], 'buttons' => false, 'items' => ['image', 'title', 'text', 'href'], 'settings' => ['autoplay']],
+            'global_block' => ['media' => ['note'], 'buttons' => false, 'items' => [], 'settings' => ['block']],
+            'popular_entries' => ['media' => ['note'], 'buttons' => false, 'items' => [], 'settings' => ['source', 'limit']],
+            'news_feed' => ['media' => ['note'], 'buttons' => false, 'items' => [], 'settings' => ['count', 'category', 'layout']],
+            'learn_levels' => ['media' => ['note'], 'buttons' => false, 'items' => [], 'settings' => ['count', 'cta_label', 'cta_href']],
         ];
 
         $page = createPage([
@@ -666,6 +748,13 @@ final class PagesAdminTest extends TestCase
             ], nowUtc());
         }
 
+        if (!isAppActive('news')) {
+            installApp('news');
+        }
+        if (!isAppActive('learn')) {
+            installApp('learn');
+        }
+
         $this->login();
         $body = Kernel::get('/admin/pages/' . (string) $page['id'])['body'];
 
@@ -691,7 +780,7 @@ final class PagesAdminTest extends TestCase
 
             self::assertNotSame('', $form, 'форма блока ' . $kind . ' найдена');
 
-            preg_match_all('#name="((?:anchor|badge|title|lead_text|note|image_file|image_alt|image|buttons\[\d+\]\[[a-z]+\]|items\[\d+\]\[[a-z]+\]))"#', $form, $names);
+            preg_match_all('#name="((?:anchor|badge|title|lead_text|note|image_file|image_alt|image|layout|buttons\[\d+\]\[[a-z]+\]|items\[\d+\]\[[a-z]+\]|settings\[[a-z_]+\]))"#', $form, $names);
 
             $actual = array_values(array_unique($names[1]));
             sort($actual);
@@ -701,6 +790,14 @@ final class PagesAdminTest extends TestCase
 
             if ($expected[$kind]['buttons']) {
                 $fields = array_merge($fields, ['buttons[0][blank]', 'buttons[0][href]', 'buttons[0][label]']);
+            }
+
+            if (($expected[$kind]['layout'] ?? false) === true) {
+                $fields[] = 'layout';
+            }
+
+            foreach (($expected[$kind]['settings'] ?? []) as $key) {
+                $fields[] = 'settings[' . $key . ']';
             }
 
             foreach ($expected[$kind]['items'] as $key) {

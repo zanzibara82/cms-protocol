@@ -13,6 +13,7 @@ $endsAt = trim((string) ($first['text'] ?? ''));
 $codeNote = trim((string) ($first['note'] ?? ''));
 $buttons = pagesButtonsOf($section['buttons'] ?? null);
 $anchor = (string) $section['anchor'];
+$note = trim((string) ($section['note'] ?? ''));
 $image = trim((string) ($section['image'] ?? ''));
 
 $remaining = '';
@@ -66,6 +67,9 @@ if ($endsAt !== '') {
                     </div>
                 <?php endif; ?>
             </div>
+            <?php if ($note !== ''): ?>
+                <p class="mt-6 text-sm text-ink/50"><?= e($note) ?></p>
+            <?php endif; ?>
         </div>
     </section>
 <?php endif; ?>

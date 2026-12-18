@@ -92,6 +92,10 @@ function checkSettingsFor(string $kind): array
         return ['source', 'limit'];
     }
 
+    if (in_array($kind, ['slider', 'cards_slider', 'press_carousel'], true)) {
+        return ['autoplay'];
+    }
+
     return [];
 }
 
@@ -283,6 +287,7 @@ function checkAllContent(): array
             'lead_text' => 'Мы пишем материалы сами — под программу и под реальные вопросы учеников.',
             'note' => 'Каждый материал можно открыть в личном кабинете ученика.',
             'buttons' => [['label' => 'Открыть все материалы', 'href' => '/learn', 'blank' => '']],
+            'settings' => ['autoplay' => '1'],
             'items' => [
                 ['image' => '/assets/longread/illo-learn.png', 'title' => 'Урок с нуля', 'text' => 'Первые фразы, алфавит и правила чтения — без зубрёжки.', 'note' => 'Pre-A1'],
                 ['image' => '/assets/longread/illo-listen.png', 'title' => 'Аудирование', 'text' => 'Записи носителей с разной скоростью речи и акцентами.', 'note' => 'A2–B1'],
@@ -417,6 +422,7 @@ function checkAllContent(): array
             'lead_text' => 'Листайте карточки: памятки, разборы и тренировки для самостоятельной работы.',
             'note' => 'Новые подборки появляются каждый месяц.',
             'buttons' => [['label' => 'Открыть все материалы', 'href' => '/learn', 'blank' => '']],
+            'settings' => ['autoplay' => '1'],
             'items' => [
                 ['image' => '/assets/longread/shot-word-card.png', 'title' => 'Карточки слов', 'text' => 'Пятьдесят самых частых слов уровня A1 с примерами и озвучкой.', 'href' => '/learn', 'note' => 'A1'],
                 ['image' => '/assets/longread/shot-quiz.png', 'title' => 'Проверочный тест', 'text' => 'Короткая проверка после модуля: грамматика, лексика и аудирование.', 'href' => '/placement-test', 'note' => 'любой уровень'],
@@ -433,8 +439,6 @@ function checkAllContent(): array
             'buttons' => [['label' => 'Записаться со скидкой', 'href' => '#check-lead', 'blank' => '']],
             'items' => [
                 ['title' => 'SPEAK20', 'text' => '2027-06-30T23:59', 'note' => '20 % на первый месяц в мини-группе'],
-                ['title' => 'FRIEND15', 'text' => '2027-06-30T23:59', 'note' => '15 % второму члену семьи'],
-                ['title' => 'CLUB10', 'text' => '2027-06-30T23:59', 'note' => '10 % на разговорный клуб'],
             ],
         ],
         'page_nav' => [
@@ -463,6 +467,7 @@ function checkAllContent(): array
             'lead_text' => 'Подборка публикаций и отзывов о методике и результатах учеников.',
             'note' => 'Материалы внешних изданий открываются в новой вкладке.',
             'buttons' => [['label' => 'Читать новости школы', 'href' => '/news', 'blank' => '']],
+            'settings' => ['autoplay' => ''],
             'items' => [
                 ['image' => '/assets/longread/illo-learn.png', 'title' => 'Городской образовательный журнал', 'text' => '«Мини-группы и разговорная практика с первого урока — подход, который даёт результат».', 'href' => 'https://example.com/press/1'],
                 ['image' => '/assets/longread/illo-speak.png', 'title' => 'Радио «Школа»', 'text' => '«Преподаватели школы объясняют, как перестать бояться ошибок в английском».', 'href' => 'https://example.com/press/2'],
@@ -470,8 +475,8 @@ function checkAllContent(): array
             ],
         ],
         'global_block' => [
-            'badge' => 'Полезная памятка',
-            'title' => 'Памятка перед первым занятием',
+            'badge' => 'Глобальный блок',
+            'title' => 'Памятка на любой странице',
             'lead_text' => 'Блок хранится отдельно от страницы и прикрепляется к ней настройкой global_block.',
             'note' => 'Глобальный блок можно показать на любой странице сайта.',
             'settings' => ['block' => 'test-vse-bloki-block'],
