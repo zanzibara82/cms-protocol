@@ -258,7 +258,9 @@ docker compose -f docker-compose.dev.yml up -d
 `scripts/seed-template-pages.php`: сначала пробег без записи, затем тот же вызов с `--write`.
 Страницы опубликованы, но помечены `noindex`; демо-контент скрипт не трогает. Все 35 видов блоков
 (31 ядро и 4 вклада приложений) со всеми полями проверяет `scripts/check-all-blocks.php --write` —
-он собирает страницу `/test-vse-bloki` и печатает маркеры для проверки публичной отдачи.
+он собирает страницу `/test-vse-bloki` с содержательными данными школы английского языка (основа —
+контент главной, остальные виды собраны в том же стиле), обновляет глобальный блок
+`test-vse-bloki-block` и проверяет полноту полей перед публичной отдачей.
 Лендинг-пример по структуре themashina.ru создаёт `scripts/seed-landing-themashina.php --write` —
 страница `/test-themashina`. Страницу о NovaCMS на теме `landing` создаёт
 `scripts/seed-landing-cms.php --write` — `/test-novacms`; её скриншоты лежат в `public/assets/cms/`

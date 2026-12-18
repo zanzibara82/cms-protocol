@@ -50,7 +50,7 @@ $videosClass = 'w-full' . ($hasHead ? ' mt-10' : '') . (count($clips) > 1 ? ' sp
         <div class="<?= e($videosClass) ?>">
             <?php foreach ($clips as $clip): ?>
                 <figure class="w-full">
-                    <video class="block w-full bg-ink" controls preload="metadata" src="<?= e($clip['src']) ?>"<?php if ($clip['poster'] !== ''): ?> poster="<?= e($clip['poster']) ?>"<?php endif; ?>></video>
+                    <video class="block aspect-video w-full bg-ink object-contain" controls preload="metadata" src="<?= e($clip['src']) ?>"<?php if ($clip['poster'] !== ''): ?> poster="<?= e($clip['poster']) ?>"<?php endif; ?>></video>
                     <?php if ($clip['caption'] !== ''): ?>
                         <figcaption class="mx-auto w-full max-w-5xl px-4 py-3 text-sm text-ink/60 sm:px-6"><?= e($clip['caption']) ?></figcaption>
                     <?php endif; ?>

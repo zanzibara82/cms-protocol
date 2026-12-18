@@ -35,8 +35,8 @@ $imageClass = $layout === 'full'
 ?>
 <?php if ($image !== '' || $paragraphs !== []): ?>
     <section class="py-12"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
-        <?= partial('sections/head', ['section' => $section, 'tag' => 'h2']) ?>
         <?= partial('partials/section-open', ['section' => $section]) ?>
+        <?= partial('sections/head', ['section' => $section, 'tag' => 'h2']) ?>
         <div class="mt-8 flow-root">
             <?php if ($image !== ''): ?>
                 <img class="aspect-[4/3] w-full rounded-xl border border-ink/10 bg-cream object-cover shadow-sm <?= e($imageClass) ?>" src="<?= e($image) ?>" alt="<?= e($imageAlt) ?>">
@@ -72,5 +72,6 @@ $imageClass = $layout === 'full'
                 <?php endforeach; ?>
             </p>
         <?php endif; ?>
+        </div>
     </section>
 <?php endif; ?>

@@ -2616,7 +2616,7 @@ function contentGlobalBlockSectionHtml(string $html, array $settings, array $hea
 
     $block = globalBlockBySlug($slug, true);
 
-    return $block === null ? $html : globalBlockHtml($block);
+    return $block === null ? $html : partial('sections/global_block', ['block' => $block, 'head' => $head]);
 }
 
 /** @param list<array<string, mixed>> $urls

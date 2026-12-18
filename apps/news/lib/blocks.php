@@ -724,7 +724,9 @@ function newsPagesFeedHtml(string $html, array $settings, array $head): string
         return $html;
     }
 
-    $title = trim((string) ($head['title'] ?? ''));
+    if (trim((string) ($head['title'] ?? '')) === '') {
+        $head['title'] = 'Новости';
+    }
 
-    return $html . partial('news/partials/block', ['title' => $title !== '' ? $title : 'Новости', 'cards' => $cards]);
+    return $html . partial('sections/news_feed', ['head' => $head, 'cards' => $cards]);
 }

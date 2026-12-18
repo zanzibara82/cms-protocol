@@ -50,8 +50,8 @@ $listClass = $layout === 'cards'
 ?>
 <?php if ($files !== []): ?>
     <section class="py-12"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
-        <?= partial('sections/head', ['section' => $section, 'tag' => 'h2']) ?>
         <?= partial('partials/section-open', ['section' => $section]) ?>
+        <?= partial('sections/head', ['section' => $section, 'tag' => 'h2']) ?>
         <ul class="<?= e($listClass) ?>">
             <?php foreach ($files as $file): ?>
                 <?php if ($layout === 'cards'): ?>
