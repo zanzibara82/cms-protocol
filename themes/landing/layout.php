@@ -31,7 +31,11 @@ $variant = (string) ($themeLayoutVariant ?? '');
 $templateName = (string) ($template ?? '');
 $ownContainerTemplates = ['page', 'home', 'content-type', 'content-entry'];
 $wrapContent = !$plan['blank'] && !in_array($templateName, $ownContainerTemplates, true);
-$themeColor = function_exists('designSystemCurrent') ? (string) (designSystemCurrent()['colors']['paper'] ?? '#fdf6ec') : '#fdf6ec';
+// Установщик рисует каркас до появления таблиц опций: чтение оформления уронило бы экран
+// шага 1 в 500, поэтому там всегда цвет по умолчанию (та же защита, что у siteFaviconHref()).
+$themeColor = !defined('SETUP_FLOW') && function_exists('designSystemCurrent')
+    ? (string) (designSystemCurrent()['colors']['paper'] ?? '#fdf6ec')
+    : '#fdf6ec';
 ?>
 <!doctype html>
 <html lang="<?= e(localizationCurrent()) ?>">

@@ -22,7 +22,11 @@ $sidebar = $plan['sidebar'];
 // Боковая панель печатается только если тема объявила поддержку: у темы без partials/sidebar
 // пустой aside был бы дырой в вёрстке. Встроенная тема поддерживает её всегда.
 $hasSidebar = $sidebar !== 'none' && (!function_exists('themeSupports') || themeSupports('sidebar'));
-$themeColor = function_exists('designSystemCurrent') ? (string) (designSystemCurrent()['colors']['paper'] ?? '#fdf6ec') : '#fdf6ec';
+// Установщик рисует каркас до появления таблиц опций: чтение оформления уронило бы экран
+// шага 1 в 500, поэтому там всегда цвет по умолчанию (та же защита, что у siteFaviconHref()).
+$themeColor = !defined('SETUP_FLOW') && function_exists('designSystemCurrent')
+    ? (string) (designSystemCurrent()['colors']['paper'] ?? '#fdf6ec')
+    : '#fdf6ec';
 
 // Сетка и контейнер каркаса. Классы живут здесь, в теме, а не в ядре: сборка стилей читает
 // только каталоги разметки, и класс, написанный в core/, не попал бы в артефакт.

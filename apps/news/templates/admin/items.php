@@ -168,7 +168,7 @@ $empty = '<div class="rounded-lg border border-ink/10 bg-white py-10 text-center
     . '<p class="mt-2"><a class="inline-flex min-h-[44px] items-center text-sm underline underline-offset-4 hover:text-ink" href="'
     . e(NEWS_ADMIN_ITEMS_PATH) . '">Сбросить фильтры</a></p></div>';
 
-$heading = '<div class="flex flex-wrap items-end justify-between gap-3"><div class="space-y-1">'
+$heading = '<div class="flex flex-wrap items-end justify-between gap-3"><div>'
     . '<p class="text-sm text-ink/70">' . e((string) $listing['total']) . ' ' . e(plural((int) $listing['total'], $itemForms))
     // Число рядом со словом «на сайте» читается по правилу ленты: материал скрытой рубрики
     // опубликован, но посетитель его не видит.
