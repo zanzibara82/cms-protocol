@@ -398,6 +398,7 @@ function contentRevisionProductSnapshot(string $key): array
         'sku' => (string) $row['sku'],
         'title' => (string) $row['title'],
         'lead_text' => (string) ($row['lead_text'] ?? ''),
+        'cover' => (string) ($row['cover'] ?? ''),
         'body' => is_array($body) ? $body : [],
         'brand' => (string) ($row['brand'] ?? ''),
         'barcode' => (string) ($row['barcode'] ?? ''),
@@ -1119,7 +1120,7 @@ function contentRevisionApplyProduct(string $key, array $payload, ?DateTimeImmut
     }
 
     run(
-        'UPDATE ' . t('commerce_product') . ' SET slug = ?, sku = ?, title = ?, lead_text = ?, body = ?, brand = ?,'
+        'UPDATE ' . t('commerce_product') . ' SET slug = ?, sku = ?, title = ?, lead_text = ?, cover = ?, body = ?, brand = ?,'
         . ' barcode = ?, price_retail = ?, price_promo = ?, price_cost = ?, currency = ?, stock = ?, status = ?,'
         . ' seo_title = ?, seo_description = ?, noindex = ?, updated_at = ? WHERE id = ?',
         [
@@ -1127,6 +1128,7 @@ function contentRevisionApplyProduct(string $key, array $payload, ?DateTimeImmut
             (string) ($payload['sku'] ?? ''),
             (string) ($payload['title'] ?? ''),
             (string) ($payload['lead_text'] ?? '') !== '' ? (string) $payload['lead_text'] : null,
+            (string) ($payload['cover'] ?? '') !== '' ? (string) $payload['cover'] : null,
             contentRevisionJsonColumn($payload['body'] ?? [], '[]'),
             (string) ($payload['brand'] ?? '') !== '' ? (string) $payload['brand'] : null,
             (string) ($payload['barcode'] ?? '') !== '' ? (string) $payload['barcode'] : null,

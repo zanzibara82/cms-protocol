@@ -280,6 +280,42 @@ function commerceProductEdit(array $params = []): void
 }
 
 /**
+ * Отказ формы товара: возвращает набранное, выбранные рубрики и причину отказа.
+ *
+ * @param array<string, mixed>|null $product
+ * @param array<string, string> $errors
+ * @param array<string, mixed> $values
+ */
+function commerceRenderProductFormFailure(?array $product, array $errors, array $values): void
+{
+    $input = formValues($_POST, ['title', 'slug', 'sku', 'lead_text', 'cover', 'brand', 'barcode', 'currency', 'status', 'stock', 'seo_title', 'seo_description']);
+    $chosen = array_values(array_map('strval', (array) ($values['categories'] ?? [])));
+
+    render('commerce/admin/product-form', array_merge([
+        'nav' => commerceAdminNav(requestPath()),
+        'mode' => $product === null ? 'new' : 'edit',
+        'product' => $product,
+        'form' => $input,
+        'formBody' => commercePostedBody($_POST),
+        'errors' => $errors,
+        'values' => $values,
+        'categories' => commerceCategories(),
+        'chosen' => $chosen,
+        'attributes' => commerceAttributeFields(
+            (string) ($product['id'] ?? ''),
+            $chosen,
+            $_POST
+        ),
+        'heading' => $product === null ? 'Новый товар' : 'Правка товара',
+        'notice' => '',
+    ], commerceAdminAlert()), [
+        'title' => 'Форма товара — магазин',
+        'noindex' => true,
+        'head' => ADMIN_TEXT_EDITOR_HEAD,
+    ]);
+}
+
+/**
  * Общий обработчик формы товара: создание и правка отличаются наличием параметра адреса.
  *
  * @param array<string, string> $params
@@ -309,31 +345,30 @@ function commerceProductSaveAction(array $params = []): void
     );
 
     if ($check['errors'] !== []) {
-        $input = formValues($_POST, ['title', 'slug', 'sku', 'lead_text', 'brand', 'barcode', 'currency', 'status', 'stock', 'seo_title', 'seo_description']);
-
-        render('commerce/admin/product-form', array_merge([
-            'nav' => commerceAdminNav(requestPath()),
-            'mode' => $product === null ? 'new' : 'edit',
-            'product' => $product,
-            'form' => $input,
-            'formBody' => commercePostedBody($_POST),
-            'errors' => $check['errors'],
-            'values' => $check['values'],
-            'categories' => commerceCategories(),
-            'chosen' => $check['values']['categories'],
-            'attributes' => commerceAttributeFields(
-                (string) ($product['id'] ?? ''),
-                $check['values']['categories'],
-                $_POST
-            ),
-            'heading' => $product === null ? 'Новый товар' : 'Правка товара',
-        ], commerceAdminAlert()), [
-            'title' => 'Форма товара — магазин',
-            'noindex' => true,
-            'head' => ADMIN_TEXT_EDITOR_HEAD,
-        ]);
+        commerceRenderProductFormFailure($product, $check['errors'], $check['values']);
 
         return;
+    }
+
+    $uploadedHref = '';
+    $file = uploadedFile('cover_file');
+
+    if ($file !== null) {
+        $stored = pageImageStore($file);
+
+        if (($stored['ok'] ?? false) !== true) {
+            commerceRenderProductFormFailure(
+                $product,
+                ['cover' => (string) ($stored['error'] ?? 'Картинку не удалось принять — попробуйте ещё раз.')],
+                $check['values']
+            );
+
+            return;
+        }
+
+        // Загруженный файл важнее текстового поля: имя и формат решил сервер.
+        $uploadedHref = (string) $stored['href'];
+        $check['values']['fields']['cover'] = $uploadedHref;
     }
 
     if ($product === null) {
@@ -350,6 +385,9 @@ function commerceProductSaveAction(array $params = []): void
             $check['values']['categories'],
             $_POST
         );
+    } elseif ($uploadedHref !== '') {
+        // Файл уже на диске, но товар не сохранился: осиротевшую картинку не оставляем.
+        pageImageDelete($uploadedHref);
     }
 
     $notice = (string) ($saved['notice'] ?? '');

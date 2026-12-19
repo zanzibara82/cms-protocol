@@ -7,6 +7,35 @@ declare(strict_types=1);
 // отказ сохранения обязан вернуть человеку набранный текст.
 
 /**
+ * Путь к картинке товара: от корня сайта (без выхода из каталога) или внешний http(s)-адрес.
+ * Пустая строка — картинки нет.
+ */
+function commerceCoverPath(string $raw): string
+{
+    $value = trim($raw);
+
+    if ($value === '' || mb_strlen($value) > COMMERCE_COVER_MAX) {
+        return '';
+    }
+
+    if (preg_match('#[\x00-\x1f\x7f\\\\]#', $value) === 1 || str_starts_with($value, '//')) {
+        return '';
+    }
+
+    if (str_starts_with($value, '/')) {
+        foreach (explode('/', $value) as $segment) {
+            if (in_array(strtolower($segment), ['.', '..', '%2e', '%2e%2e'], true)) {
+                return '';
+            }
+        }
+
+        return $value;
+    }
+
+    return preg_match('#^https?://[^\s]+$#iu', $value) === 1 ? $value : '';
+}
+
+/**
  * Числовые поля товара приходят из формы строками: приём «строка → число» сосредоточен
  * здесь, а контроллер получает уже проверенные значения.
  *
@@ -22,11 +51,13 @@ declare(strict_types=1);
 function commerceValidateProduct(array $post, string $currentSlug, array $categoryOptions, callable $slugTaken, string $currentId = ''): array
 {
     $errors = [];
+    $coverRaw = trim((string) ($post['cover'] ?? ''));
     $fields = [
         'title' => str_replace("\r", '', trim((string) ($post['title'] ?? ''))),
         'slug' => trim((string) ($post['slug'] ?? '')),
         'sku' => trim((string) ($post['sku'] ?? '')),
         'lead_text' => str_replace("\r", '', trim((string) ($post['lead_text'] ?? ''))),
+        'cover' => commerceCoverPath($coverRaw),
         'brand' => trim((string) ($post['brand'] ?? '')),
         'barcode' => trim((string) ($post['barcode'] ?? '')),
         'price_retail' => trim((string) ($post['price_retail'] ?? '')),
@@ -121,6 +152,11 @@ function commerceValidateProduct(array $post, string $currentSlug, array $catego
     }
     if (mb_strlen($fields['lead_text']) > COMMERCE_LEAD_MAX) {
         $errors['lead_text'] = 'Краткое описание не длиннее ' . COMMERCE_LEAD_MAX . ' символов.';
+    }
+    if ($coverRaw !== '' && mb_strlen($coverRaw) > COMMERCE_COVER_MAX) {
+        $errors['cover'] = 'Путь к картинке не длиннее ' . COMMERCE_COVER_MAX . ' символов.';
+    } elseif ($coverRaw !== '' && $fields['cover'] === '') {
+        $errors['cover'] = 'Путь к картинке — от корня сайта, например /uploads/images/…, или адрес http(s)://.';
     }
     if (mb_strlen($fields['seo_title']) > 120) {
         $errors['seo_title'] = 'SEO-заголовок не длиннее 120 символов.';

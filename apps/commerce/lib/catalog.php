@@ -455,7 +455,7 @@ function commerceCreateProduct(array $values, ?DateTimeImmutable $now = null, ar
                 'sku' => (string) $fields['sku'],
                 'title' => (string) $fields['title'],
                 'lead_text' => (string) $fields['lead_text'] !== '' ? (string) $fields['lead_text'] : null,
-                'cover' => null,
+                'cover' => (string) ($fields['cover'] ?? '') !== '' ? (string) $fields['cover'] : null,
                 'body' => $values['body'] !== [] ? json_encode($values['body'], JSON_UNESCAPED_UNICODE) : null,
                 'brand' => (string) $fields['brand'] !== '' ? (string) $fields['brand'] : null,
                 'barcode' => (string) $fields['barcode'] !== '' ? (string) $fields['barcode'] : null,
@@ -533,15 +533,18 @@ function commerceUpdateProduct(string $id, array $values, string $previousSlug, 
 
     $revisionMeta = contentRevisionMeta($meta);
     contentRevisionEnsureBaseline('product', $id, $moment);
+    $cover = array_key_exists('cover', $fields)
+        ? ((string) $fields['cover'] !== '' ? (string) $fields['cover'] : null)
+        : ($row['cover'] !== null ? (string) $row['cover'] : null);
 
     // Правка и чужое сохранение могут претендовать на один слаг или артикул: проигравший
     // UPDATE получает отказ уникального ключа. Причина разыменовывается перечитыванием —
     // человеку видна формулировка о том поле, которое действительно занято.
     try {
-        tx(static function () use ($id, $slug, $values, $fields, $prices, $moment, $revisionMeta): void {
+        tx(static function () use ($id, $slug, $values, $fields, $prices, $moment, $revisionMeta, $cover): void {
             contentRevisionGuard('product', $id, $revisionMeta, $moment);
             run(
-                'UPDATE ' . t('commerce_product') . ' SET slug = ?, sku = ?, title = ?, lead_text = ?, body = ?,'
+                'UPDATE ' . t('commerce_product') . ' SET slug = ?, sku = ?, title = ?, lead_text = ?, cover = ?, body = ?,'
                 . ' brand = ?, barcode = ?, price_retail = ?, price_promo = ?, price_cost = ?, currency = ?,'
                 . ' stock = ?, status = ?, seo_title = ?, seo_description = ?, noindex = ?, updated_at = ?'
                 . ' WHERE id = ?',
@@ -550,6 +553,7 @@ function commerceUpdateProduct(string $id, array $values, string $previousSlug, 
                     (string) $fields['sku'],
                     (string) $fields['title'],
                     (string) $fields['lead_text'] !== '' ? (string) $fields['lead_text'] : null,
+                    $cover,
                     $values['body'] !== [] ? json_encode($values['body'], JSON_UNESCAPED_UNICODE) : null,
                     (string) $fields['brand'] !== '' ? (string) $fields['brand'] : null,
                     (string) $fields['barcode'] !== '' ? (string) $fields['barcode'] : null,

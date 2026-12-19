@@ -320,6 +320,41 @@ final class CommerceCatalogTest extends CommerceDbTestCase
         self::assertSame([], $good['errors']);
     }
 
+    public function testПутьККартинкеТовараПроверяетсяИСохраняется(): void
+    {
+        $base = [
+            'title' => 'Товар',
+            'slug' => '',
+            'sku' => 'PIC-1',
+            'price_retail' => '100',
+            'currency' => 'RUB',
+            'status' => 'DRAFT',
+            'stock' => '1',
+        ];
+        $noSlug = static fn (string $s): bool => false;
+
+        $badScheme = commerceValidateProduct($base + ['cover' => 'javascript:alert(1)'], '', [], $noSlug);
+        self::assertArrayHasKey('cover', $badScheme['errors']);
+
+        $badPath = commerceValidateProduct($base + ['cover' => '/uploads/../secret.png'], '', [], $noSlug);
+        self::assertArrayHasKey('cover', $badPath['errors']);
+
+        $good = commerceValidateProduct($base + ['cover' => '/assets/img/tovar.png'], '', [], $noSlug);
+        self::assertSame([], $good['errors']);
+        self::assertSame('/assets/img/tovar.png', $good['values']['fields']['cover']);
+
+        $values = $good['values'];
+        $values['slug'] = 'tovar-s-kartinkoj';
+        $saved = commerceCreateProduct($values);
+        self::assertTrue($saved['ok'], $saved['error']);
+        self::assertSame('/assets/img/tovar.png', (string) commerceProductById($saved['id'])['cover']);
+
+        $values['fields']['cover'] = '';
+        $updated = commerceUpdateProduct($saved['id'], $values, 'tovar-s-kartinkoj');
+        self::assertTrue($updated['ok'], $updated['error']);
+        self::assertNull(commerceProductById($saved['id'])['cover']);
+    }
+
     /**
      * Заказ с одной позицией, чтобы проверка удаления товара держалась на заказе.
      */

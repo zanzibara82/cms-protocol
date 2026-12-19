@@ -1017,6 +1017,74 @@ final class CommerceShopTest extends TestCase
         self::assertStringNotContainsString('второй.example.dev', $list['body']);
     }
 
+    public function testТоварЗагружаетКартинку(): void
+    {
+        $this->ensureEditor();
+        $this->login();
+        $before = self::uploadFiles();
+
+        try {
+            $form = Kernel::get('/commerce/admin/products/' . CommerceHttpSetup::$productId);
+            self::assertSame(200, $form['status']);
+            self::assertStringContainsString('enctype="multipart/form-data"', $form['body']);
+            self::assertStringContainsString('name="cover_file"', $form['body']);
+            self::assertStringContainsString('name="cover"', $form['body']);
+
+            $png = dirname(__DIR__, 2) . '/public/assets/img/brand/og-default.png';
+            $save = Kernel::post('/commerce/admin/products/' . CommerceHttpSetup::$productId, [
+                '_token' => $this->token($form['body']),
+                'title' => 'Кофемашина',
+                'sku' => 'COFFEE-1',
+                'slug' => 'kofemashina',
+                'cover' => '',
+                'brand' => 'HomeMade',
+                'barcode' => '',
+                'lead_text' => 'Кофе для дома и офиса.',
+                'price_retail' => '2800,00',
+                'price_promo' => '2240,00',
+                'price_cost' => '',
+                'currency' => 'RUB',
+                'stock' => '35',
+                'status' => 'PUBLISHED',
+                'seo_title' => '',
+                'seo_description' => '',
+                'noindex' => '0',
+                'body_title' => [],
+                'body_text' => [],
+                'categories' => [],
+                'cover_file' => new CURLFile($png, 'image/png', 'tovar.png'),
+            ]);
+
+            self::assertSame(302, $save['status'], $save['body']);
+
+            $cover = (string) value(
+                'SELECT cover FROM ' . t('commerce_product') . ' WHERE id = ?',
+                [CommerceHttpSetup::$productId]
+            );
+            self::assertMatchesRegularExpression('#^/uploads/images/[0-9a-z]{26}\.png$#', $cover);
+            self::assertFileExists(dirname(__DIR__, 2) . '/public' . $cover);
+            self::assertStringContainsString('src="' . $cover . '"', Kernel::get('/shop/kofemashina')['body']);
+        } finally {
+            foreach (array_diff(self::uploadFiles(), $before) as $file) {
+                @unlink($file);
+            }
+        }
+    }
+
+    /** @return list<string> */
+    private static function uploadFiles(): array
+    {
+        $out = [];
+
+        foreach (['png', 'jpg', 'jpeg', 'webp'] as $ext) {
+            foreach (glob(dirname(__DIR__, 2) . '/public/uploads/images/*.' . $ext) ?: [] as $file) {
+                $out[] = $file;
+            }
+        }
+
+        return $out;
+    }
+
     public function testСводка30ДнейКраситЧестнымиЧислами(): void
     {
         $this->ensureEditor();

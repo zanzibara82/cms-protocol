@@ -113,8 +113,19 @@ $textField = static function (string $id, string $label, string $name, string $m
 
 $isError = static fn (string $field): string => (string) ($errors[$field] ?? '') !== '' ? ' border-red-400' : ' border-ink/20';
 
+$coverBlock = partial('partials/file-picker', [
+    'name' => 'cover',
+    'fileKey' => 'cover_file',
+    'value' => $value('cover'),
+    'label' => '<span class="font-normal text-ink/70">Картинка товара</span>',
+    'hint' => 'Необязательно: jpg, png или webp до 5 МБ. Можно вписать путь на сайте.',
+    'preview' => adminImagePreview($value('cover'), 'Картинка товара'),
+    'maxLength' => COMMERCE_COVER_MAX,
+    'buttonTitle' => 'Выбрать картинку товара',
+]) . $fieldError('cover');
+
 $formHead = '<form class="space-y-6 rounded-xl border border-ink/10 bg-white p-6" method="post" action="'
-    . e($action) . '">'
+    . e($action) . '" enctype="multipart/form-data">'
     . csrfField()
     . '<div class="grid gap-4 sm:grid-cols-2">'
     . $textField('title', 'Название', 'title', (string) COMMERCE_TITLE_MAX)
@@ -275,6 +286,7 @@ $content = $nav
             . e($action . '/variants') . '">Варианты товара</a></header>'
         : '')
     . $formHead
+    . $coverBlock
     . $formPrices
     . $fieldset
     . $attributesBlock
