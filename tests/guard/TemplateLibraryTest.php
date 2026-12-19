@@ -101,6 +101,48 @@ final class TemplateLibraryTest extends TestCase
         self::assertSame([], $violations, 'Шаблон не укладывается в пределы конструктора');
     }
 
+    public function testПутиАссетовВШаблонахСуществуют(): void
+    {
+        $public = dirname(__DIR__, 2) . '/public';
+        $missing = [];
+
+        foreach ($this->catalog() as $key => $template) {
+            foreach ($this->assetPaths($template) as $relative) {
+                if (!is_file($public . $relative)) {
+                    $missing[] = $key . ': ' . $relative;
+                }
+            }
+        }
+
+        self::assertSame(
+            [],
+            $missing,
+            'Шаблон ссылается на несуществующий файл: картинка или вложение напечатается битым — '
+            . implode(', ', $missing)
+        );
+    }
+
+    /**
+     * Пути `/assets/...` из любого поля шаблона: списки строк и кнопок вложены друг в друга.
+     *
+     * @param array<mixed> $value
+     * @return list<string>
+     */
+    private function assetPaths(array $value): array
+    {
+        $paths = [];
+
+        foreach ($value as $item) {
+            if (is_array($item)) {
+                $paths = array_merge($paths, $this->assetPaths($item));
+            } elseif (is_string($item) && str_starts_with($item, '/assets/')) {
+                $paths[] = $item;
+            }
+        }
+
+        return array_values(array_unique($paths));
+    }
+
     public function testКатегорииИМакетыОбъявлены(): void
     {
         $violations = [];
