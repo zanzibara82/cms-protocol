@@ -164,11 +164,7 @@ $autoSelect = static function (string $id, string $label, string $name, array $c
         . '</label>';
 };
 
-$autoFields = '<div class="space-y-4 rounded-lg border border-ink/10 bg-cream/40 p-4">'
-    . '<div>'
-    . '<p class="text-sm font-medium">Автомобиль</p>'
-    . '<p class="mt-1 text-sm text-ink/70">Заполните для объявления о продаже автомобиля: характеристики появятся в карточке и помогут покупателю подобрать машину.</p>'
-    . '</div>'
+$autoBody = '<div class="space-y-4">'
     . '<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">'
     . $autoInput('make', 'Марка', 'make', (string) CLASSIFIEDS_MAKE_MAX, '', 'Например, Toyota')
     . $autoInput('model', 'Модель', 'model', (string) CLASSIFIEDS_MODEL_MAX, '', 'Например, Camry')
@@ -193,6 +189,13 @@ $autoFields = '<div class="space-y-4 rounded-lg border border-ink/10 bg-cream/40
     . '<span>Возможен обмен или trade-in</span>'
     . '</label>'
     . '</div>';
+
+$autoFields = adminCollapseBlock(
+    'listing-auto',
+    'Автомобиль',
+    $autoBody,
+    'Заполните для объявления о продаже автомобиля: характеристики появятся в карточке и помогут покупателю подобрать машину.'
+);
 
 $galleryHtml = '';
 

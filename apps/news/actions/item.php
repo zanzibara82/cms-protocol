@@ -44,31 +44,45 @@ function newsItemSaveAction(array $params = []): void
     }
 
     $data = $parsed['data'];
-    $file = uploadedFile('cover_file');
-    $href = '';
+    $storedHrefs = [];
+    $uploads = [
+        'cover_file' => 'cover',
+        'og_image_file' => 'ogImage',
+    ];
 
-    if ($file !== null) {
+    foreach ($uploads as $uploadKey => $field) {
+        $file = uploadedFile($uploadKey);
+
+        if ($file === null) {
+            continue;
+        }
+
         $stored = newsImageStore($file);
 
         if (($stored['ok'] ?? false) !== true) {
-            renderNewsItemForm($item, $raw, ['cover' => (string) $stored['error']], $back);
+            foreach ($storedHrefs as $storedHref) {
+                newsImageDelete($storedHref);
+            }
+
+            renderNewsItemForm($item, $raw, [$field => (string) $stored['error']], $back);
 
             return;
         }
 
-        // Присланный файл важнее текстового поля: сервер решил имя и формат, а путь из `cover`
-        // человек мог вписать старый.
+        // Присланный файл важнее текстового поля: сервер решил имя и формат, а путь человек
+        // мог вписать старый.
         $href = (string) $stored['href'];
-        $data['cover'] = $href;
+        $storedHrefs[] = $href;
+        $data[$field] = $href;
     }
 
     $result = $id === '' ? createItem($data, $editor) : updateItem($id, $data, $editor);
 
     if (($result['ok'] ?? false) !== true) {
-        if ($href !== '') {
+        foreach ($storedHrefs as $storedHref) {
             // Файл уже на диске, но на него никто не сослался: удалить дешевле, чем оставить
             // осиротевшую картинку, которую никто не найдёт.
-            newsImageDelete($href);
+            newsImageDelete($storedHref);
         }
 
         renderNewsItemForm($item, $raw, [], $back, (string) $result['error']);

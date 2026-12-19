@@ -76,7 +76,7 @@ function newsImageInspect(array $file): array
     $ext = NEWS_IMAGE_MIME_EXT[$mime] ?? '';
 
     if ($ext === '') {
-        return ['ext' => '', 'error' => 'Обложкой может быть только jpg, png или webp — этот файл читается как другой формат.'];
+        return ['ext' => '', 'error' => 'Картинкой может быть только jpg, png или webp — этот файл читается как другой формат.'];
     }
 
     return ['ext' => $ext, 'error' => ''];

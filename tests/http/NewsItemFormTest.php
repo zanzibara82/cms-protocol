@@ -632,4 +632,163 @@ final class NewsItemFormTest extends TestCase
         self::assertStringContainsString('src="/uploads/images/staraya-oblozhka.png"', $page['body']);
         self::assertStringContainsString('alt="Обложка материала"', $page['body']);
     }
+
+    public function testУКартинкиДляСсылокЕстьИконкаВыбораФайла(): void
+    {
+        $this->login();
+        $page = Kernel::get(NEWS_ITEM_NEW_PATH);
+
+        self::assertStringContainsString(
+            'class="sr-only" id="f-ogImage_file" name="og_image_file" type="file"',
+            $page['body'],
+            'Нативный выбор файла для картинки ссылки скрыт, но остаётся в форме'
+        );
+        self::assertStringContainsString(
+            'for="f-ogImage_file" title="Выбрать картинку с компьютера"',
+            $page['body'],
+            'Иконка папки открывает выбор файла для картинки ссылки'
+        );
+        self::assertMatchesRegularExpression(
+            '/class="inline-flex min-h-\[44px\] min-w-\[44px\][^"]*"[^>]*for="f-ogImage_file"/',
+            $page['body'],
+            'Зона нажатия иконки картинки ссылки не меньше 44 px'
+        );
+    }
+
+    public function testКартинкаДляСсылокПоказываетсяПревьюНадПолем(): void
+    {
+        $this->login();
+        $id = (string) createItem(self::data('Материал с картинкой ссылки', 'material-s-og-preview', [
+            'ogImage' => '/uploads/images/staraya-og.png',
+        ]), self::EDITOR)['id'];
+
+        $page = Kernel::get(NEWS_ADMIN_ITEMS_PATH . '/' . rawurlencode($id));
+
+        self::assertSame(200, $page['status']);
+
+        $preview = strpos($page['body'], 'data-admin-image-preview');
+        $field = strpos($page['body'], 'id="f-ogImage"');
+
+        self::assertIsInt($preview, 'у картинки для ссылок есть превью');
+        self::assertIsInt($field, 'поле пути картинки для ссылок на месте');
+        self::assertLessThan($field, $preview, 'превью стоит над полем картинки для ссылок');
+        self::assertStringContainsString('src="/uploads/images/staraya-og.png"', $page['body']);
+        self::assertStringContainsString('alt="Картинка для ссылок"', $page['body']);
+    }
+
+    public function testКартинкаДляСсылокЛожитсяВКаталогЗагрузок(): void
+    {
+        $this->login();
+        $png = dirname(__DIR__, 2) . '/public/assets/img/brand/og-default.png';
+
+        $response = Kernel::post(NEWS_ITEM_NEW_PATH, $this->fields([
+            'title' => 'Материал с картинкой для ссылок',
+            'slug' => 'material-s-og-kartinkoj',
+            'og_image_file' => new CURLFile($png, 'image/png', 'og.png'),
+            'intent' => 'publish',
+        ]));
+
+        self::assertSame(302, $response['status']);
+        $id = (string) value('SELECT id FROM ' . t('news_item') . ' WHERE slug = ?', ['material-s-og-kartinkoj']);
+        $ogImage = (string) itemForForm($id)['ogImage'];
+
+        self::assertMatchesRegularExpression('#^/uploads/images/[0-9a-z]{26}\.png$#', $ogImage);
+        self::assertFileExists(dirname(__DIR__, 2) . '/public' . $ogImage);
+        self::assertSame(200, Kernel::get($ogImage)['status']);
+    }
+
+    public function testНоваяКартинкаДляСсылокПеретираетПуть(): void
+    {
+        $this->login();
+        $id = (string) createItem(self::data('Материал с картинкой ссылки на правке', 'material-s-og-edit', [
+            'ogImage' => '/uploads/images/staraya-og.png',
+        ]), self::EDITOR)['id'];
+
+        $response = Kernel::post(NEWS_ADMIN_ITEMS_PATH . '/' . rawurlencode($id), $this->editFields($id, [
+            'title' => 'Материал с картинкой ссылки на правке',
+            'slug' => 'material-s-og-edit',
+            'og_image_file' => new CURLFile(
+                dirname(__DIR__, 2) . '/public/assets/img/brand/og-default.png',
+                'image/png',
+                'novaya-og.png'
+            ),
+        ]));
+
+        self::assertSame(302, $response['status']);
+        self::assertMatchesRegularExpression(
+            '#^/uploads/images/[0-9a-z]{26}\.png$#',
+            (string) itemForForm($id)['ogImage']
+        );
+    }
+
+    public function testОтказСлояДанныхУбираетУжеЗалитуюКартинкуДляСсылок(): void
+    {
+        $this->login();
+        $before = count(self::uploadFiles());
+
+        $response = Kernel::post(NEWS_ITEM_NEW_PATH, $this->fields([
+            'title' => 'Картинка ссылки без рубрики',
+            'slug' => 'og-kartinka-bez-rubriki',
+            'categoryId' => 'net-takoj-rubriki',
+            'og_image_file' => new CURLFile(
+                dirname(__DIR__, 2) . '/public/assets/img/brand/og-default.png',
+                'image/png',
+                'izbyshok-og.png'
+            ),
+        ]));
+
+        self::assertSame(200, $response['status']);
+        self::assertStringContainsString('Рубрики, в которую вы кладёте материал, уже нет', $response['body']);
+        self::assertCount($before, self::uploadFiles(), 'Отказ слоя данных не оставляет картинки для ссылок на диске');
+        self::assertNull(value('SELECT id FROM ' . t('news_item') . ' WHERE slug = ?', ['og-kartinka-bez-rubriki']));
+    }
+
+    public function testОтказКартинкиДляСсылокУбираетУжеЗалитуюОбложку(): void
+    {
+        $this->login();
+        $before = count(self::uploadFiles());
+        $fake = tempnam(sys_get_temp_dir(), 'cms-fake-') . '.php.png';
+        file_put_contents($fake, "<?php echo 'привет';");
+
+        $response = Kernel::post(NEWS_ITEM_NEW_PATH, $this->fields([
+            'title' => 'Обложка и мнимая картинка ссылки',
+            'slug' => 'oblozhka-i-mimaya-og',
+            'cover_file' => new CURLFile(
+                dirname(__DIR__, 2) . '/public/assets/img/brand/og-default.png',
+                'image/png',
+                'oblozhka.png'
+            ),
+            'og_image_file' => new CURLFile($fake, 'image/png', 'mimaya.php.png'),
+        ]));
+        unlink($fake);
+
+        self::assertSame(200, $response['status']);
+        self::assertStringContainsString('jpg, png или webp', $response['body']);
+        self::assertCount($before, self::uploadFiles(), 'Отказ второй картинки убирает уже залитую первую');
+        self::assertNull(value('SELECT id FROM ' . t('news_item') . ' WHERE slug = ?', ['oblozhka-i-mimaya-og']));
+    }
+
+    public function testЛевоеМенюАдминкиСворачиваетсяИПодключаетСкрипт(): void
+    {
+        $this->login();
+        $page = Kernel::get(NEWS_ITEM_NEW_PATH);
+
+        self::assertStringContainsString('data-admin-sidebar', $page['body']);
+        self::assertStringContainsString('data-admin-sidebar-toggle', $page['body']);
+        self::assertStringContainsString('aria-controls="admin-sections-nav"', $page['body']);
+        self::assertStringContainsString('src="/assets/js/admin-collapse.js"', $page['body']);
+    }
+
+    public function testСкриптСворачиванияЗапоминаетСостояние(): void
+    {
+        $script = Kernel::get('/assets/js/admin-collapse.js');
+
+        self::assertSame(200, $script['status']);
+        self::assertStringContainsString('data-collapse-id', $script['body']);
+        self::assertStringContainsString('localStorage', $script['body']);
+        self::assertStringContainsString("addEventListener('toggle'", $script['body']);
+        self::assertStringContainsString('cms-admin-collapsed:', $script['body']);
+        self::assertStringContainsString('cms-admin-sidebar-collapsed', $script['body']);
+        self::assertStringContainsString('data-admin-sidebar', $script['body']);
+    }
 }

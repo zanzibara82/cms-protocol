@@ -122,7 +122,7 @@ input[type='range'] {
   color: var(--color-cream);
 }
 
-/* Свёрнутый блок конструктора: маркер браузера скрыт, стрелка поворачивается по состоянию details. */
+/* Свёрнутый блок форм админки: маркер браузера скрыт, стрелка поворачивается по состоянию details. */
 .section-summary {
   list-style: none;
 }
@@ -131,6 +131,25 @@ input[type='range'] {
 }
 details[open] .section-chevron {
   transform: rotate(180deg);
+}
+
+/* Левое меню админки: на широком экране сворачивается в узкую полосу с одной кнопкой. */
+@media (min-width: 64rem) {
+  .admin-sidebar[data-collapsed='1'] {
+    width: 3rem;
+  }
+  .admin-sidebar[data-collapsed='1'] .admin-sidebar-nav,
+  .admin-sidebar[data-collapsed='1'] .admin-sidebar-label {
+    display: none;
+  }
+  .admin-sidebar[data-collapsed='1'] .admin-sidebar-toggle {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .admin-sidebar[data-collapsed='1'] .admin-sidebar-toggle-icon {
+    transform: rotate(180deg);
+  }
 }
 
 /* Вопросы на лендинге: маркер браузера скрыт, плюс при раскрытии становится крестиком. */

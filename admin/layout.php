@@ -38,6 +38,8 @@ const THEME_SECTION_TABS = [
 // сохранения должна работать без перезагрузки на каждое изменение.
 const ADMIN_SECTIONS_HEAD = '<script src="/assets/js/admin-sections.js" defer></script>'
     . '<script src="/assets/js/admin-section-dnd.js" defer></script>';
+// Сворачиваемые карточки форм и левое меню админки: состояние переживает перезагрузку.
+const ADMIN_COLLAPSE_HEAD = '<script src="/assets/js/admin-collapse.js" defer></script>';
 // Визуальный редактор больших текстовых полей (новости, контент, блоки страниц, магазин).
 const ADMIN_TEXT_EDITOR_HEAD = '<script src="/assets/js/admin-text-editor.js" defer></script>';
 // Template Studio: перетаскивание блоков в карточке сохранённого шаблона.
@@ -223,6 +225,28 @@ function adminProfileHtml(): string
         . '</form></div></div>';
 }
 
+/**
+ * Сворачиваемая карточка админки в духе секций конструктора страниц: заголовок с подсказкой
+ * остаётся в строке summary, тело раскрывается по клику. Состояние запоминает
+ * admin-collapse.js по data-collapse-id и адресу экрана; без JavaScript карточка открыта.
+ */
+function adminCollapseBlock(string $id, string $title, string $body, string $hint = '', bool $open = true): string
+{
+    $collapseId = trim((string) preg_replace('/[^a-z0-9_-]+/i', '-', $id), '-');
+    $hintHtml = $hint !== ''
+        ? '<span class="mt-0.5 block text-sm font-normal text-ink/70">' . e($hint) . '</span>'
+        : '';
+
+    return '<details class="rounded-lg border border-ink/10 bg-white" data-collapse-id="' . e($collapseId) . '"' . ($open ? ' open' : '') . '>'
+        . '<summary class="section-summary flex min-h-[44px] cursor-pointer items-center justify-between gap-3 px-4 py-3">'
+        . '<span class="min-w-0"><span class="block font-semibold">' . e($title) . '</span>' . $hintHtml . '</span>'
+        . '<svg class="section-chevron h-5 w-5 shrink-0 text-ink/70 transition-transform" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
+        . '<path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        . '</summary>'
+        . '<div class="border-t border-ink/10 p-4">' . $body . '</div>'
+        . '</details>';
+}
+
 // Админка печатается внутри каркаса темы, но без сайтовой шапки и подвала: render() снимает
 // обвязку для вошедшего сотрудника, навигация живёт в левом столбце, профиль — справа вверху.
 function adminShell(string $heading, string $content, ?string $notice = null): string
@@ -238,10 +262,23 @@ function adminShell(string $heading, string $content, ?string $notice = null): s
         . '</summary>'
         . '<div class="border-t border-ink/10 p-2">' . $nav . '</div></details>';
 
+    // Кнопка сворачивания меню рисуется только когда её обработает admin-collapse.js: без
+    // скрипта она была бы мёртвой, а меню осталось бы открытым.
+    $sidebarToggle = '<button class="admin-sidebar-toggle flex min-h-[44px] w-full items-center gap-2 rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm font-medium text-ink/70 hover:bg-ink/5"'
+        . ' type="button" hidden data-admin-sidebar-toggle aria-controls="admin-sections-nav" aria-expanded="true"'
+        . ' aria-label="Свернуть меню" title="Свернуть меню">'
+        . '<svg class="admin-sidebar-toggle-icon h-5 w-5 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+        . '<path d="M14 7l-5 5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+        . '</svg>'
+        . '<span class="admin-sidebar-label truncate" data-admin-sidebar-label>Свернуть меню</span>'
+        . '</button>';
+
     return '<div class="flex w-full flex-col gap-6 px-2 py-6 sm:px-3 lg:flex-row">'
-        . '<aside class="w-full shrink-0 space-y-3 lg:w-56">'
+        . '<aside class="admin-sidebar w-full shrink-0 space-y-3 lg:w-56" data-admin-sidebar>'
         . $mobileNav
-        . '<div class="hidden lg:block">' . $nav . '</div>'
+        . '<div class="hidden lg:block">' . $sidebarToggle
+        . '<div class="admin-sidebar-nav mt-2" id="admin-sections-nav">' . $nav . '</div>'
+        . '</div>'
         . '</aside>'
         . '<div class="min-w-0 flex-1 space-y-4">'
         . '<header class="flex flex-wrap items-start justify-between gap-3">'
@@ -250,5 +287,6 @@ function adminShell(string $heading, string $content, ?string $notice = null): s
         . adminNotice($notice)
         . themeSectionTabsHtml(requestPath())
         . '<div class="space-y-4">' . $content . '</div>'
-        . '</div></div>';
+        . '</div></div>'
+        . ADMIN_COLLAPSE_HEAD;
 }

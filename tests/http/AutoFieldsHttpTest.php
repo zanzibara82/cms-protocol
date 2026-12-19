@@ -110,6 +110,8 @@ final class AutoFieldsHttpTest extends TestCase
 
         self::assertSame(200, $form['status']);
         self::assertStringContainsString('name="oem"', $form['body']);
+        self::assertStringContainsString('data-collapse-id="product-auto"', $form['body'], 'Автомобильные поля товара сворачиваются');
+        self::assertStringContainsString('src="/assets/js/admin-collapse.js"', $form['body'], 'Состояние блоков запоминает скрипт');
         self::assertStringContainsString('name="part_condition"', $form['body']);
         self::assertStringContainsString('name="car_make"', $form['body']);
         self::assertStringContainsString('name="fitment_notes"', $form['body']);
@@ -165,6 +167,8 @@ final class AutoFieldsHttpTest extends TestCase
         $form = Kernel::get('/classifieds/cabinet/new?category=' . rawurlencode(self::$classifiedsChildId));
 
         self::assertSame(200, $form['status']);
+        self::assertStringContainsString('data-collapse-id="listing-auto"', $form['body'], 'Автомобильные поля объявления сворачиваются');
+        self::assertStringContainsString('src="/assets/js/admin-collapse.js"', $form['body'], 'Состояние блоков запоминает скрипт');
         foreach (['make', 'model', 'year', 'mileage', 'engine_volume', 'fuel', 'transmission', 'drive', 'body_type', 'condition_type', 'vin', 'seller_type', 'salon_name'] as $field) {
             self::assertStringContainsString('name="' . $field . '"', $form['body'], 'В форме нет поля ' . $field);
         }

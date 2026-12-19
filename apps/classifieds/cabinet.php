@@ -468,7 +468,7 @@ function classifiedsListingNewPage(array $params = []): void
         'attributes' => $attributes,
         'gallery' => [],
         'action' => '/classifieds/cabinet/new',
-    ], ['head' => FILE_FIELD_HEAD, 'title' => 'Новое объявление — доска', 'noindex' => true]);
+    ], ['head' => FILE_FIELD_HEAD . ADMIN_COLLAPSE_HEAD, 'title' => 'Новое объявление — доска', 'noindex' => true]);
 }
 
 /** @param array<string, string> $params */
@@ -501,7 +501,7 @@ function classifiedsListingEditPage(array $params = []): void
         'attributes' => $attributes,
         'gallery' => classifiedsListingImages($id),
         'action' => '/classifieds/cabinet/' . rawurlencode($id),
-    ], ['head' => FILE_FIELD_HEAD, 'title' => 'Правка объявления — доска', 'noindex' => true]);
+    ], ['head' => FILE_FIELD_HEAD . ADMIN_COLLAPSE_HEAD, 'title' => 'Правка объявления — доска', 'noindex' => true]);
 }
 
 /**
@@ -604,7 +604,7 @@ function classifiedsListingSaveAction(array $params = []): void
             'attributes' => $attributes,
             'gallery' => $galleryExisting,
             'action' => $action,
-        ], ['head' => FILE_FIELD_HEAD, 'title' => 'Форма объявления — доска', 'noindex' => true]);
+        ], ['head' => FILE_FIELD_HEAD . ADMIN_COLLAPSE_HEAD, 'title' => 'Форма объявления — доска', 'noindex' => true]);
 
         return;
     }

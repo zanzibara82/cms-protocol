@@ -165,12 +165,29 @@ $seo = '<p class="text-sm text-ink/70">Всё это можно оставить
         'hint' => 'До ' . NEWS_FORM_MAX['seoDescription'] . ' символов.',
     ], $values, $errors);
 
+$ogError = (string) ($errors['ogImage'] ?? '');
+$ogField = '<div class="space-y-1.5" data-file-picker data-file-picker-layout="above">'
+    . '<label class="block text-sm" for="f-ogImage"><span class="font-medium">Картинка для ссылок</span></label>'
+    . adminImagePreview($values['ogImage'], 'Картинка для ссылок')
+    . '<div class="mt-1 flex items-start gap-2">'
+    . '<input class="min-h-[44px] min-w-0 flex-1 rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm font-mono"'
+    . ' id="f-ogImage" name="ogImage" type="text" maxlength="' . e((string) NEWS_FORM_MAX['ogImage']) . '"'
+    . ' value="' . e($values['ogImage']) . '"' . ($ogError === '' ? '' : ' aria-invalid="true"')
+    . ' placeholder="/uploads/images/…">'
+    . '<input class="sr-only" id="f-ogImage_file" name="og_image_file" type="file"'
+    . ' accept="image/jpeg,image/png,image/webp">'
+    . '<label class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-ink/20 bg-white hover:bg-ink/5"'
+    . ' for="f-ogImage_file" title="Выбрать картинку с компьютера">'
+    . '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+    . '<span class="sr-only">Выбрать картинку с компьютера</span></label>'
+    . '</div>'
+    . '<p class="' . e($ogError === '' ? 'text-sm text-ink/70' : 'text-sm text-bad') . '"'
+    . ($ogError === '' ? '' : ' role="alert"') . '>'
+    . e($ogError !== '' ? $ogError : 'Путь этого сайта. ' . $textHint . ' Пустая — возьмётся обложка.'
+        . ' Или выберите файл: jpg, png или webp до ' . NEWS_IMAGE_MAX_MB . ' МБ.') . '</p></div>';
+
 $seo .= $two(
-    $row([
-        'name' => 'ogImage', 'label' => 'Картинка для ссылок', 'type' => 'text', 'max' => NEWS_FORM_MAX['ogImage'],
-        'mono' => true,
-        'hint' => 'Путь этого сайта. ' . $textHint . ' Пустая — возьмётся обложка.',
-    ], $values, $errors),
+    $ogField,
     $check([
         'name' => 'noindex', 'label' => 'Не показывать поисковикам',
         'hint' => 'Для служебных материалов: адрес остаётся по ссылке, но в поиск не попадает.',
