@@ -132,7 +132,7 @@ function renderNewsItemForm(array $item, array $raw, array $errors, string $back
         'title' => ($isNew ? 'Новый материал' : 'Правка материала') . ' — админка',
         'noindex' => true,
         // Адрес подставляется из заголовка внешним скриптом: CSP запрещает инлайновый код.
-        'head' => '<script src="/assets/js/news-slug.js" defer></script>' . ADMIN_TEXT_EDITOR_HEAD,
+        'head' => '<script src="/assets/js/news-slug.js" defer></script>' . ADMIN_TEXT_EDITOR_HEAD . FILE_FIELD_HEAD,
     ]);
 }
 

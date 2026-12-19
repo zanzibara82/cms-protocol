@@ -242,7 +242,7 @@ function commerceProductNew(array $params = []): void
     ], commerceAdminAlert()), [
         'title' => 'Новый товар — магазин',
         'noindex' => true,
-        'head' => ADMIN_TEXT_EDITOR_HEAD,
+        'head' => ADMIN_TEXT_EDITOR_HEAD . FILE_FIELD_HEAD,
     ]);
 }
 
@@ -275,7 +275,7 @@ function commerceProductEdit(array $params = []): void
     ], commerceAdminAlert()), [
         'title' => 'Правка товара — магазин',
         'noindex' => true,
-        'head' => ADMIN_TEXT_EDITOR_HEAD,
+        'head' => ADMIN_TEXT_EDITOR_HEAD . FILE_FIELD_HEAD,
     ]);
 }
 
@@ -311,7 +311,7 @@ function commerceRenderProductFormFailure(?array $product, array $errors, array 
     ], commerceAdminAlert()), [
         'title' => 'Форма товара — магазин',
         'noindex' => true,
-        'head' => ADMIN_TEXT_EDITOR_HEAD,
+        'head' => ADMIN_TEXT_EDITOR_HEAD . FILE_FIELD_HEAD,
     ]);
 }
 

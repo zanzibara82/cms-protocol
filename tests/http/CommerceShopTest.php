@@ -1029,6 +1029,8 @@ final class CommerceShopTest extends TestCase
             self::assertStringContainsString('enctype="multipart/form-data"', $form['body']);
             self::assertStringContainsString('name="cover_file"', $form['body']);
             self::assertStringContainsString('name="cover"', $form['body']);
+            self::assertStringContainsString('data-file-picker', $form['body']);
+            self::assertStringContainsString('src="/assets/js/file-picker.js"', $form['body']);
 
             $png = dirname(__DIR__, 2) . '/public/assets/img/brand/og-default.png';
             $save = Kernel::post('/commerce/admin/products/' . CommerceHttpSetup::$productId, [

@@ -197,7 +197,7 @@ function seoAdminPage(array $params = []): void
             'in_sitemap' => $row !== null ? (int) $row['in_sitemap'] : 0,
         ],
         'errors' => [],
-    ], seoAdminAlert()), ['title' => 'Метаданные — SEO', 'noindex' => true]);
+    ], seoAdminAlert()), ['head' => FILE_FIELD_HEAD, 'title' => 'Метаданные — SEO', 'noindex' => true]);
 }
 
 /**

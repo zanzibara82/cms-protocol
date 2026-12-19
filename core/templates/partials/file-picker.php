@@ -126,7 +126,8 @@ $main = $caption
 // В настройках картинка стоит слева, а поле — справа от неё: так строка не расползается на
 // всю ширину формы и повторяет карточку блока конструктора. В остальных формах превью под полем.
 $content = $layout === 'side'
-    ? '<div class="flex items-start gap-3">' . $preview . '<div class="min-w-0 flex-1">' . $main . '</div></div>'
-    : '<div>' . $main . $preview . '</div>';
+    ? '<div class="flex items-start gap-3" data-file-picker data-file-picker-layout="side">' . $preview
+        . '<div class="min-w-0 flex-1" data-file-picker-main>' . $main . '</div></div>'
+    : '<div data-file-picker>' . $main . $preview . '</div>';
 ?>
 <?= $content /* @safe html */ ?>

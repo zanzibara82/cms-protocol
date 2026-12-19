@@ -52,8 +52,9 @@ const ADMIN_CONTENT_CONDITIONS_HEAD = '<script src="/assets/js/admin-content-con
 const ADMIN_SECURITY_HEAD = '<script src="/assets/js/admin-security-log.js" defer></script>';
 // Редакция: автосохранение полей страницы, локальный черновик, heartbeat блокировки и присутствия.
 const ADMIN_EDITORIAL_HEAD = '<script src="/assets/js/admin-editorial.js" defer></script>';
-// Поля файла: имя выбранного файла в строке-плейсхолдере рядом с кнопкой-иконкой (медиатека).
-const FILE_FIELD_HEAD = '<script src="/assets/js/file-field.js" defer></script>';
+// Поля файла: имя выбранного файла и модальный выбор «с компьютера или из медиатеки».
+const FILE_PICKER_HEAD = '<script src="/assets/js/file-picker.js" defer></script>';
+const FILE_FIELD_HEAD = '<script src="/assets/js/file-field.js" defer></script>' . FILE_PICKER_HEAD;
 
 /** @return list<array{href: string, label: string}> */
 function adminTabs(): array

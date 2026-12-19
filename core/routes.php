@@ -858,7 +858,7 @@ function coreAdminPageScreen(string $pageId): void
         render('admin/pages-home', $data, [
             'title' => 'Блоки главной — админка',
             'noindex' => true,
-            'head' => ADMIN_SECTIONS_HEAD . ADMIN_AI_HEAD . ADMIN_TEXT_EDITOR_HEAD,
+            'head' => ADMIN_SECTIONS_HEAD . ADMIN_AI_HEAD . ADMIN_TEXT_EDITOR_HEAD . FILE_FIELD_HEAD,
         ]);
 
         return;
@@ -875,7 +875,7 @@ function coreAdminPageScreen(string $pageId): void
     render('admin/pages-edit', $data, [
         'title' => 'Страницы — админка',
         'noindex' => true,
-        'head' => ADMIN_SECTIONS_HEAD . ADMIN_AI_HEAD . ADMIN_TEXT_EDITOR_HEAD,
+        'head' => ADMIN_SECTIONS_HEAD . ADMIN_AI_HEAD . ADMIN_TEXT_EDITOR_HEAD . FILE_FIELD_HEAD,
     ]);
 }
 
@@ -1387,7 +1387,7 @@ function coreAdminProfile(array $params = []): void
         'alertTitle' => adminFailureTitle($alertReason),
         'alertReason' => $alertReason,
         'user' => currentUser(),
-    ], ['title' => 'Профиль — админка', 'noindex' => true]);
+    ], ['head' => FILE_FIELD_HEAD, 'title' => 'Профиль — админка', 'noindex' => true]);
 }
 
 /** @param array<string, string> $params */
@@ -1523,7 +1523,7 @@ function coreAdminSettings(array $params = []): void
         'values' => $values,
         'tab' => $tab === 'ai' ? 'ai' : 'site',
         'aiSettings' => aiAgentSettings(),
-    ], ['head' => ADMIN_AI_HEAD, 'title' => 'Настройки — админка', 'noindex' => true]);
+    ], ['head' => ADMIN_AI_HEAD . FILE_FIELD_HEAD, 'title' => 'Настройки — админка', 'noindex' => true]);
 }
 
 /**
@@ -1955,7 +1955,7 @@ function coreAdminThemes(array $params = []): void
         'themes' => $registry['themes'],
         'broken' => $registry['broken'],
         'active' => $active,
-    ], ['title' => 'Темы — админка', 'noindex' => true]);
+    ], ['head' => FILE_FIELD_HEAD, 'title' => 'Темы — админка', 'noindex' => true]);
 }
 
 /**
@@ -2218,7 +2218,7 @@ function coreAdminTemplates(array $params = []): void
         'category' => $category,
         'pages' => templateLibraryPageOptions(),
         'studioTemplates' => templateStudioAll(),
-    ], ['head' => ADMIN_STUDIO_HEAD . ADMIN_TEXT_EDITOR_HEAD, 'title' => 'Библиотека шаблонов — админка', 'noindex' => true]);
+    ], ['head' => ADMIN_STUDIO_HEAD . ADMIN_TEXT_EDITOR_HEAD . FILE_FIELD_HEAD, 'title' => 'Библиотека шаблонов — админка', 'noindex' => true]);
 }
 
 /**
@@ -2875,9 +2875,34 @@ function coreAdminTrashAction(array $params = []): void
 /** @param array<string, string> $params */
 function coreAdminMedia(array $params = []): void
 {
-    $alertReason = takeAdminFlashReason();
     $queryRaw = queryString('q', '');
     $query = is_string($queryRaw) ? trim($queryRaw) : '';
+    $formatRaw = queryString('format', '');
+
+    // JSON для модального выбора картинки: тот же приватный маршрут медиатеки, без HTML-обвязки.
+    if ($formatRaw === 'json') {
+        $items = [];
+
+        foreach (mediaRows($query) as $row) {
+            $items[] = [
+                'id' => (string) $row['id'],
+                'path' => (string) $row['path'],
+                'title' => (string) $row['title'],
+                'alt' => (string) $row['alt'],
+                'width' => (int) $row['width'],
+                'height' => (int) $row['height'],
+                'mime' => (string) $row['mime'],
+            ];
+        }
+
+        respond(200, json_encode(['items' => $items], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), [
+            'Content-Type' => 'application/json; charset=utf-8',
+            'Cache-Control' => 'no-store',
+            'X-Robots-Tag' => 'noindex, nofollow',
+        ]);
+    }
+
+    $alertReason = takeAdminFlashReason();
     $usageRaw = queryString('usage', '');
     $usageId = is_string($usageRaw) ? $usageRaw : '';
     $usage = [];

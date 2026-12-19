@@ -45,7 +45,7 @@ function seoSchemaPage(array $params = []): void
             'date_modified' => $row !== null ? (string) ($row['date_modified'] ?? '') : '',
         ],
         'errors' => [],
-    ], seoAdminAlert()), ['title' => 'Разметка Schema.org — SEO', 'noindex' => true]);
+    ], seoAdminAlert()), ['head' => FILE_FIELD_HEAD, 'title' => 'Разметка Schema.org — SEO', 'noindex' => true]);
 }
 
 /**

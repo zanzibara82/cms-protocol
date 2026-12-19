@@ -216,6 +216,47 @@ final class Release21HttpTest extends TestCase
         );
     }
 
+    public function testМедиатекаОтдаётJsonДляМодальногоВыбора(): void
+    {
+        $moment = utcStamp(nowUtc());
+        insert('media', [
+            'id' => newId(),
+            'path' => PAGE_IMAGE_PREFIX . 'picker-http.png',
+            'title' => 'Картинка для выбора',
+            'alt' => 'Описание картинки',
+            'mime' => 'image/png',
+            'width' => 3,
+            'height' => 4,
+            'bytes' => 120,
+            'uploaded_by' => null,
+            'created_at' => $moment,
+            'updated_at' => $moment,
+        ]);
+
+        $anonymous = Kernel::get('/admin/media?format=json');
+        self::assertSame(302, $anonymous['status'], 'JSON медиатеки закрыт входом, как и сама медиатека');
+
+        $this->enter();
+        $response = Kernel::get('/admin/media?format=json&q=' . rawurlencode('выбора'));
+
+        self::assertSame(200, $response['status']);
+        self::assertStringContainsString('application/json', (string) ($response['headers']['content-type'] ?? ''));
+        self::assertSame('no-store', (string) ($response['headers']['cache-control'] ?? ''));
+        self::assertSame('noindex, nofollow', (string) ($response['headers']['x-robots-tag'] ?? ''));
+
+        $data = json_decode($response['body'], true);
+        self::assertIsArray($data);
+        self::assertCount(1, $data['items'] ?? []);
+        self::assertSame(PAGE_IMAGE_PREFIX . 'picker-http.png', $data['items'][0]['path'] ?? '');
+        self::assertSame('Картинка для выбора', $data['items'][0]['title'] ?? '');
+        self::assertSame('Описание картинки', $data['items'][0]['alt'] ?? '');
+        self::assertSame(3, $data['items'][0]['width'] ?? 0);
+        self::assertSame(4, $data['items'][0]['height'] ?? 0);
+
+        $screen = Kernel::get('/admin/media');
+        self::assertStringContainsString('src="/assets/js/file-picker.js"', $screen['body'], 'Экран с полем файла подключает модальный выбор');
+    }
+
     // --- Журнал действий ---------------------------------------------------------------------
 
     public function testЖурналПеречисляетДействияРедакции(): void

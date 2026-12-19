@@ -123,7 +123,7 @@ $fields .= $two(
         'name' => 'tags', 'label' => 'Теги', 'type' => 'text', 'max' => NEWS_FORM_MAX['tags'],
         'hint' => 'Названия через запятую, до ' . fieldLimit(TAG_FIELDS, 'perItem') . ' штук. Новое название заведётся в справочнике само.',
     ], $values, $errors),
-    '<div class="space-y-1.5"><label class="block text-sm" for="f-cover">'
+    '<div class="space-y-1.5" data-file-picker data-file-picker-layout="above"><label class="block text-sm" for="f-cover">'
         . '<span class="font-medium">Обложка</span></label>'
         . adminImagePreview($values['cover'], 'Обложка материала')
         . '<div class="mt-1 flex items-start gap-2">'
