@@ -52,4 +52,44 @@ final class TextTest extends TestCase
         self::assertSame('&lt;b onclick=&quot;x&quot;&gt;', textHtml('<b onclick="x">'));
         self::assertSame('&lt;img src=x onerror=1&gt;', textHtml('<img src=x onerror=1>'));
     }
+
+    public function testTextHtmlРазрешаетБезопасныеСсылкиИКартинки(): void
+    {
+        self::assertSame(
+            '<a href="https://example.dev/a?b=1&amp;c=2">ссылка</a>',
+            textHtml('<a href="https://example.dev/a?b=1&amp;c=2">ссылка</a>')
+        );
+        self::assertSame(
+            '<a href="/news/item">местная</a> и <a href="mailto:hi@example.dev">почта</a>',
+            textHtml('<a href="/news/item">местная</a> и <a href="mailto:hi@example.dev">почта</a>')
+        );
+        self::assertSame(
+            '<a href="https://example.dev" target="_blank" rel="noopener noreferrer">внешняя</a>',
+            textHtml('<a href="https://example.dev" target="_blank" rel="opener">внешняя</a>')
+        );
+        self::assertSame(
+            '<img src="/uploads/images/01abc.png" alt="Кот &amp; пёс">',
+            textHtml('<img src="/uploads/images/01abc.png" alt="Кот &amp; пёс">')
+        );
+        self::assertSame(
+            '<img src="/assets/img/tovar.webp" alt="a&quot;b">',
+            textHtml('<img src="/assets/img/tovar.webp" alt="a&quot;b">')
+        );
+
+        foreach ([
+            '<a href="javascript:alert(1)">x</a>',
+            '<a href="data:text/html,x">x</a>',
+            '<a href="//evil.example/x">x</a>',
+            '<a href="/uploads/../secret">x</a>',
+            '<a href="https://example.dev" onclick="alert(1)">x</a>',
+            '<img src="https://evil.example/x.png" alt="">',
+            '<img src="/uploads/../secret.png">',
+            '<img src="/uploads/images/x.png" onerror="alert(1)">',
+            '<img src="/uploads/images/x.png" srcset="//evil.example/x.png">',
+        ] as $unsafe) {
+            $html = textHtml($unsafe);
+            self::assertStringNotContainsString('<a ', $html, 'Опасная ссылка не прошла: ' . $unsafe);
+            self::assertStringNotContainsString('<img ', $html, 'Опасная картинка не прошла: ' . $unsafe);
+        }
+    }
 }

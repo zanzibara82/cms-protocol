@@ -2936,6 +2936,41 @@ function coreAdminMediaAction(array $params = []): void
 
     $op = postString('op');
 
+    // Загрузка картинки из визуального редактора: сразу в медиатеку и JSON-ответом,
+    // чтобы вставить путь в текст без перезагрузки формы.
+    if ($op === 'upload' && postString('format') === 'json') {
+        $file = uploadedFile('file');
+        $jsonHeaders = [
+            'Content-Type' => 'application/json; charset=utf-8',
+            'Cache-Control' => 'no-store',
+            'X-Robots-Tag' => 'noindex, nofollow',
+        ];
+
+        if ($file === null) {
+            respond(200, json_encode(['ok' => false, 'error' => 'Выберите файл для загрузки.'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $jsonHeaders);
+        }
+
+        $title = postString('title');
+        $stored = mediaStore($file, $title, postString('alt'));
+
+        if (($stored['ok'] ?? false) !== true) {
+            respond(200, json_encode([
+                'ok' => false,
+                'error' => (string) ($stored['error'] ?? 'Файл не принят.'),
+            ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $jsonHeaders);
+        }
+
+        $media = mediaById((string) ($stored['id'] ?? ''));
+
+        respond(200, json_encode([
+            'ok' => true,
+            'id' => (string) ($stored['id'] ?? ''),
+            'path' => (string) ($media['path'] ?? ''),
+            'title' => (string) ($media['title'] ?? ''),
+            'alt' => (string) ($media['alt'] ?? ''),
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), $jsonHeaders);
+    }
+
     if ($op === 'upload') {
         $file = uploadedFile('file');
 

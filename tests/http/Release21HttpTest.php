@@ -257,6 +257,54 @@ final class Release21HttpTest extends TestCase
         self::assertStringContainsString('src="/assets/js/file-picker.js"', $screen['body'], 'Экран с полем файла подключает модальный выбор');
     }
 
+    public function testРедакторЗагружаетКартинкуВМедиатекуЧерезJson(): void
+    {
+        $this->enter();
+        $page = Kernel::get('/admin/media');
+        $token = Kernel::tokenFrom($page['body']);
+        $png = dirname(__DIR__, 2) . '/public/assets/img/brand/og-default.png';
+        $path = '';
+
+        try {
+            $response = Kernel::post('/admin/media', [
+                '_token' => $token,
+                'op' => 'upload',
+                'format' => 'json',
+                'title' => 'Картинка из редактора',
+                'file' => new \CURLFile($png, 'image/png', 'redaktor.png'),
+            ]);
+
+            self::assertSame(200, $response['status']);
+            self::assertStringContainsString('application/json', (string) ($response['headers']['content-type'] ?? ''));
+            self::assertSame('no-store', (string) ($response['headers']['cache-control'] ?? ''));
+            self::assertSame('noindex, nofollow', (string) ($response['headers']['x-robots-tag'] ?? ''));
+
+            $data = json_decode($response['body'], true);
+            self::assertIsArray($data);
+            self::assertTrue($data['ok'] ?? false, (string) ($data['error'] ?? ''));
+            $path = (string) ($data['path'] ?? '');
+            self::assertMatchesRegularExpression('#^/uploads/images/[0-9a-z]{26}\.png$#', $path);
+            self::assertFileExists(dirname(__DIR__, 2) . '/public' . $path);
+            self::assertSame('Картинка из редактора', $data['title'] ?? '');
+            self::assertSame(1, (int) value('SELECT COUNT(*) FROM ' . t('media') . ' WHERE path = ?', [$path]));
+
+            $bad = Kernel::post('/admin/media', [
+                '_token' => $token,
+                'op' => 'upload',
+                'format' => 'json',
+                'file' => new \CURLFile(__FILE__, 'text/plain', 'fake.png'),
+            ]);
+            $badData = json_decode($bad['body'], true);
+            self::assertIsArray($badData);
+            self::assertFalse($badData['ok'] ?? true);
+            self::assertStringContainsString('jpg, png или webp', (string) ($badData['error'] ?? ''));
+        } finally {
+            if ($path !== '') {
+                pageImageDelete($path);
+            }
+        }
+    }
+
     // --- Журнал действий ---------------------------------------------------------------------
 
     public function testЖурналПеречисляетДействияРедакции(): void

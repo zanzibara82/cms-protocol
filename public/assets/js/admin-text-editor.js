@@ -18,6 +18,74 @@
     };
     var initialized = new WeakSet();
     var activeSurface = null;
+    var linkModal = null;
+    var linkState = null;
+
+    function safeLinkUrl(raw) {
+        var value = String(raw === null || raw === undefined ? '' : raw).trim();
+
+        if (value === '' || /[\u0000-\u001f\u007f\s]/.test(value) || value.indexOf('//') === 0) {
+            return '';
+        }
+
+        if (value.charAt(0) === '#') {
+            return value.length > 1 ? value : '';
+        }
+
+        if (value.charAt(0) === '/') {
+            if (value.indexOf('\\') !== -1) {
+                return '';
+            }
+
+            var parts = value.split('/');
+
+            for (var i = 0; i < parts.length; i++) {
+                var segment = parts[i].toLowerCase();
+
+                if (segment === '.' || segment === '..' || segment === '%2e' || segment === '%2e%2e') {
+                    return '';
+                }
+            }
+
+            return value;
+        }
+
+        return /^(?:https?:\/\/|mailto:|tel:)[^\s]+$/i.test(value) ? value : '';
+    }
+
+    function safeImagePath(raw) {
+        var value = String(raw === null || raw === undefined ? '' : raw).trim();
+
+        if (value === '' || /[\u0000-\u001f\u007f\s\\]/.test(value) || value.indexOf('//') === 0) {
+            return '';
+        }
+
+        if (value.indexOf('/uploads/images/') !== 0 && value.indexOf('/assets/') !== 0) {
+            return '';
+        }
+
+        var parts = value.split('/');
+
+        for (var i = 0; i < parts.length; i++) {
+            var segment = parts[i].toLowerCase();
+
+            if (segment === '.' || segment === '..' || segment === '%2e' || segment === '%2e%2e') {
+                return '';
+            }
+        }
+
+        return value;
+    }
+
+    function escapeAttribute(text) {
+        return String(text === null || text === undefined ? '' : text)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\u00A0/g, '&nbsp;')
+            .replace(/[\r\n]/g, ' ');
+    }
 
     function decodeEntities(text) {
         if (!text) {
@@ -28,6 +96,208 @@
         area.innerHTML = text.replace(/</g, '&lt;');
 
         return area.value;
+    }
+
+    function parseTagAttributes(raw) {
+        var source = String(raw || '');
+        var attrs = {};
+        var re = /([a-zA-Z][a-zA-Z0-9-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+        var last = 0;
+        var match;
+
+        while ((match = re.exec(source)) !== null) {
+            if (source.slice(last, match.index).trim() !== '') {
+                return null;
+            }
+
+            var name = match[1].toLowerCase();
+
+            if (Object.prototype.hasOwnProperty.call(attrs, name)) {
+                return null;
+            }
+
+            attrs[name] = decodeEntities(match[2] !== undefined ? match[2] : (match[3] || ''));
+            last = re.lastIndex;
+        }
+
+        if (source.slice(last).trim() !== '') {
+            return null;
+        }
+
+        return attrs;
+    }
+
+    function createSafeLink(href, text, blank) {
+        var url = safeLinkUrl(href);
+
+        if (!url) {
+            return null;
+        }
+
+        var link = document.createElement('a');
+        link.setAttribute('href', url);
+
+        if (blank) {
+            link.setAttribute('target', '_blank');
+            link.setAttribute('rel', 'noopener noreferrer');
+        }
+
+        link.textContent = text !== '' ? text : url;
+
+        return link;
+    }
+
+    function createSafeImage(src, alt) {
+        var path = safeImagePath(src);
+
+        if (!path) {
+            return null;
+        }
+
+        var image = document.createElement('img');
+        image.setAttribute('src', path);
+        image.setAttribute('alt', alt || '');
+
+        return image;
+    }
+
+    function setModalOpen(dialog) {
+        if (typeof dialog.showModal === 'function') {
+            if (!dialog.hasAttribute('open')) {
+                dialog.showModal();
+            }
+        } else {
+            dialog.setAttribute('open', '');
+        }
+    }
+
+    function ensureLinkModal() {
+        if (linkModal) {
+            return linkModal;
+        }
+
+        linkModal = document.createElement('dialog');
+        linkModal.setAttribute('data-cms-link-modal', '');
+        linkModal.setAttribute('aria-labelledby', 'cms-link-modal-title');
+        linkModal.innerHTML =
+            '<form data-cms-link-form novalidate>'
+            + '<h2 id="cms-link-modal-title" data-cms-link-title>Вставить ссылку</h2>'
+            + '<label data-cms-link-field>Текст ссылки'
+            + '<input type="text" data-cms-link-text maxlength="300" autocomplete="off" placeholder="Текст для перехода">'
+            + '</label>'
+            + '<label data-cms-link-field>Адрес ссылки'
+            + '<input type="text" data-cms-link-url maxlength="500" autocomplete="off" inputmode="url" placeholder="https://… или /адрес">'
+            + '</label>'
+            + '<label data-cms-link-check>'
+            + '<input type="checkbox" data-cms-link-blank>'
+            + '<span>Открывать в новой вкладке</span>'
+            + '</label>'
+            + '<p data-cms-link-error role="alert" hidden></p>'
+            + '<div data-cms-link-actions>'
+            + '<button type="submit" data-cms-link-submit>Вставить</button>'
+            + '<button type="button" data-cms-link-cancel>Отмена</button>'
+            + '</div>'
+            + '</form>';
+
+        document.body.appendChild(linkModal);
+
+        var form = linkModal.querySelector('[data-cms-link-form]');
+        var textInput = linkModal.querySelector('[data-cms-link-text]');
+        var urlInput = linkModal.querySelector('[data-cms-link-url]');
+        var blankInput = linkModal.querySelector('[data-cms-link-blank]');
+        var error = linkModal.querySelector('[data-cms-link-error]');
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            var url = safeLinkUrl(urlInput.value);
+
+            if (!url) {
+                error.textContent = 'Укажите адрес ссылки: https://…, mailto:…, /адрес или #якорь.';
+                error.hidden = false;
+                urlInput.focus();
+
+                return;
+            }
+
+            var state = linkState;
+            var text = textInput.value.trim();
+
+            if (text === '') {
+                text = url;
+            }
+
+            closeLinkModal();
+
+            if (state && typeof state.onSubmit === 'function') {
+                state.onSubmit({text: text, href: url, blank: blankInput.checked});
+            }
+        });
+
+        linkModal.querySelector('[data-cms-link-cancel]').addEventListener('click', function () {
+            var state = linkState;
+            closeLinkModal();
+
+            if (state && typeof state.onCancel === 'function') {
+                state.onCancel();
+            }
+        });
+
+        linkModal.addEventListener('click', function (event) {
+            if (event.target === linkModal) {
+                var state = linkState;
+                closeLinkModal();
+
+                if (state && typeof state.onCancel === 'function') {
+                    state.onCancel();
+                }
+            }
+        });
+
+        linkModal.addEventListener('close', function () {
+            linkState = null;
+        });
+
+        return linkModal;
+    }
+
+    function closeLinkModal() {
+        if (!linkModal || !linkModal.hasAttribute('open')) {
+            return;
+        }
+
+        if (typeof linkModal.close === 'function') {
+            linkModal.close();
+        } else {
+            linkModal.removeAttribute('open');
+        }
+    }
+
+    function openLinkDialog(state) {
+        ensureLinkModal();
+        linkState = state || {};
+
+        var textInput = linkModal.querySelector('[data-cms-link-text]');
+        var urlInput = linkModal.querySelector('[data-cms-link-url]');
+        var blankInput = linkModal.querySelector('[data-cms-link-blank]');
+        var error = linkModal.querySelector('[data-cms-link-error]');
+        var title = linkModal.querySelector('[data-cms-link-title]');
+        var submit = linkModal.querySelector('[data-cms-link-submit]');
+
+        title.textContent = linkState.editing ? 'Изменить ссылку' : 'Вставить ссылку';
+        submit.textContent = linkState.editing ? 'Сохранить' : 'Вставить';
+        textInput.value = linkState.text || '';
+        urlInput.value = linkState.href || '';
+        blankInput.checked = !!linkState.blank;
+        error.hidden = true;
+        error.textContent = '';
+        setModalOpen(linkModal);
+
+        if (linkState.text) {
+            urlInput.focus();
+        } else {
+            textInput.focus();
+        }
     }
 
     function appendMarkdown(parent, text) {
@@ -80,6 +350,20 @@
         var last = 0;
         var match;
 
+        function appendTokenText(token) {
+            appendTextWithBreaks(stack[stack.length - 1], decodeEntities(token));
+        }
+
+        function closeTag(name) {
+            for (var k = stack.length - 1; k >= 1; k--) {
+                if (names[k] === name) {
+                    stack.length = k;
+                    names.length = k;
+                    break;
+                }
+            }
+        }
+
         while ((match = re.exec(source)) !== null) {
             if (match.index > last) {
                 appendTextWithBreaks(stack[stack.length - 1], decodeEntities(source.slice(last, match.index)));
@@ -89,43 +373,94 @@
             var token = match[0];
             var parsed = /^<\s*(\/?)\s*(b|strong|i|em|u|s|sub|sup|br)\s*\/?\s*>$/i.exec(token);
 
-            if (!parsed) {
-                appendTextWithBreaks(stack[stack.length - 1], decodeEntities(token));
+            if (parsed) {
+                var name = parsed[2].toLowerCase();
+                var closing = parsed[1] === '/';
 
-                continue;
-            }
-
-            var name = parsed[2].toLowerCase();
-            var closing = parsed[1] === '/';
-
-            if (name === 'b') {
-                name = 'strong';
-            } else if (name === 'i') {
-                name = 'em';
-            }
-
-            if (name === 'br') {
-                stack[stack.length - 1].appendChild(document.createElement('br'));
-
-                continue;
-            }
-
-            if (closing) {
-                for (var k = stack.length - 1; k >= 1; k--) {
-                    if (names[k] === name) {
-                        stack.length = k;
-                        names.length = k;
-                        break;
-                    }
+                if (name === 'b') {
+                    name = 'strong';
+                } else if (name === 'i') {
+                    name = 'em';
                 }
 
+                if (name === 'br') {
+                    stack[stack.length - 1].appendChild(document.createElement('br'));
+
+                    continue;
+                }
+
+                if (closing) {
+                    closeTag(name);
+
+                    continue;
+                }
+
+                var element = document.createElement(name);
+                stack[stack.length - 1].appendChild(element);
+                stack.push(element);
+                names.push(name);
+
                 continue;
             }
 
-            var element = document.createElement(name);
-            stack[stack.length - 1].appendChild(element);
-            stack.push(element);
-            names.push(name);
+            var anchorToken = /^<\s*(\/?)\s*a(?:\s+([^<>]*?))?\s*>$/i.exec(token);
+
+            if (anchorToken) {
+                if (anchorToken[1] === '/') {
+                    if ((anchorToken[2] || '').trim() === '') {
+                        closeTag('a');
+                    } else {
+                        appendTokenText(token);
+                    }
+
+                    continue;
+                }
+
+                var anchorAttrs = parseTagAttributes(anchorToken[2] || '');
+                var href = anchorAttrs && typeof anchorAttrs.href === 'string' ? safeLinkUrl(anchorAttrs.href) : '';
+
+                if (!anchorAttrs || !href) {
+                    appendTokenText(token);
+
+                    continue;
+                }
+
+                var anchor = document.createElement('a');
+                anchor.setAttribute('href', href);
+
+                if (anchorAttrs.target === '_blank') {
+                    anchor.setAttribute('target', '_blank');
+                    anchor.setAttribute('rel', 'noopener noreferrer');
+                }
+
+                stack[stack.length - 1].appendChild(anchor);
+                stack.push(anchor);
+                names.push('a');
+
+                continue;
+            }
+
+            var imageToken = /^<\s*img(?:\s+([^<>]*?))?\s*\/?\s*>$/i.exec(token);
+
+            if (imageToken) {
+                var imageAttrs = parseTagAttributes(imageToken[1] || '');
+                var src = imageAttrs && typeof imageAttrs.src === 'string' ? safeImagePath(imageAttrs.src) : '';
+
+                if (!imageAttrs || !src) {
+                    appendTokenText(token);
+
+                    continue;
+                }
+
+                var image = document.createElement('img');
+                image.setAttribute('src', src);
+                image.setAttribute('alt', typeof imageAttrs.alt === 'string' ? imageAttrs.alt : '');
+                stack[stack.length - 1].appendChild(image);
+
+                continue;
+            }
+
+            appendTokenText(token);
         }
 
         if (last < source.length) {
@@ -188,7 +523,8 @@
             surface.appendChild(empty);
         }
 
-        surface.setAttribute('data-empty', (surface.textContent || '').replace(/\u00A0/g, ' ').trim() === '' ? 'true' : 'false');
+        var surfaceText = (surface.textContent || '').replace(/\u00A0/g, ' ').trim();
+        surface.setAttribute('data-empty', surfaceText === '' && !surface.querySelector('img') ? 'true' : 'false');
     }
 
     function escapeStorageText(text) {
@@ -215,10 +551,36 @@
             return '<br>';
         }
 
+        if (tag === 'img') {
+            var imgSrc = safeImagePath(node.getAttribute('src') || '');
+
+            if (!imgSrc) {
+                return '';
+            }
+
+            return '<img src="' + escapeAttribute(imgSrc) + '" alt="' + escapeAttribute(node.getAttribute('alt') || '') + '">';
+        }
+
         var inner = '';
 
         for (var child = node.firstChild; child; child = child.nextSibling) {
             inner += serializeNode(child);
+        }
+
+        if (tag === 'a') {
+            var linkHref = safeLinkUrl(node.getAttribute('href') || '');
+
+            if (!linkHref) {
+                return inner;
+            }
+
+            var linkHtml = '<a href="' + escapeAttribute(linkHref) + '"';
+
+            if (node.getAttribute('target') === '_blank') {
+                linkHtml += ' target="_blank" rel="noopener noreferrer"';
+            }
+
+            return linkHtml + '>' + inner + '</a>';
         }
 
         if (tag === 'b' || tag === 'strong') {
@@ -267,6 +629,11 @@
     function collectBlocks(root, allowHeadings) {
         var blocks = [];
 
+        function hasImage(node) {
+            return node.nodeType === 1
+                && (node.tagName === 'IMG' || (node.querySelector && node.querySelector('img') !== null));
+        }
+
         function pushInlineRun(nodes) {
             if (nodes.length === 0) {
                 return;
@@ -274,13 +641,15 @@
 
             var html = '';
             var plain = '';
+            var withImage = false;
 
             for (var i = 0; i < nodes.length; i++) {
                 html += serializeNode(nodes[i]);
                 plain += nodes[i].textContent || '';
+                withImage = withImage || hasImage(nodes[i]);
             }
 
-            if (plain.replace(/\u00A0/g, ' ').trim() !== '') {
+            if (html.trim() !== '' && (plain.replace(/\u00A0/g, ' ').trim() !== '' || withImage)) {
                 blocks.push({heading: false, html: html.trim()});
             }
         }
@@ -289,7 +658,7 @@
             var html = serializeInline(node);
             var plain = plainTextOfNode(node);
 
-            if (plain === '') {
+            if (html.trim() === '' || (plain === '' && !hasImage(node))) {
                 return;
             }
 
@@ -502,10 +871,16 @@
 
                 var state = false;
 
-                try {
-                    state = document.queryCommandState(commandName);
-                } catch (error) {
-                    state = false;
+                if (commandName === 'underline') {
+                    // queryCommandState('underline') учитывает CSS-подчёркивание ссылок,
+                    // поэтому для кнопки U смотрим только реальный тег <u>.
+                    state = findAncestor(selection.anchorNode, 'U') !== null;
+                } else {
+                    try {
+                        state = document.queryCommandState(commandName);
+                    } catch (error) {
+                        state = false;
+                    }
                 }
 
                 button.setAttribute('aria-pressed', state ? 'true' : 'false');
@@ -516,11 +891,357 @@
                 var heading = !!block && (block.tagName === 'H2' || block.tagName === 'H3');
                 editor.buttons.heading.setAttribute('aria-pressed', heading ? 'true' : 'false');
             }
+
+            if (editor.buttons.link) {
+                var link = selection.anchorNode ? findAncestor(selection.anchorNode, 'A') : null;
+                editor.buttons.link.setAttribute('aria-pressed', link ? 'true' : 'false');
+            }
         }
 
         function updateEmptyState() {
-            var empty = (surface.textContent || '').replace(/\u00A0/g, ' ').trim() === '';
+            var empty = (surface.textContent || '').replace(/\u00A0/g, ' ').trim() === ''
+                && !surface.querySelector('img');
             surface.setAttribute('data-empty', empty ? 'true' : 'false');
+        }
+
+        function showEditorError(message) {
+            if (!editor.error) {
+                return;
+            }
+
+            editor.error.textContent = message;
+            editor.error.hidden = false;
+        }
+
+        function findAncestor(node, tagName) {
+            while (node && node !== surface) {
+                if (node.nodeType === 1 && node.tagName === tagName) {
+                    return node;
+                }
+
+                node = node.parentNode;
+            }
+
+            return null;
+        }
+
+        function saveSelection() {
+            var current = currentRange(surface);
+
+            return current ? current.range.cloneRange() : null;
+        }
+
+        function restoreSelection(saved) {
+            surface.focus();
+            var selection = window.getSelection();
+
+            if (!selection) {
+                return null;
+            }
+
+            var range = null;
+
+            if (saved && saved.startContainer && surface.contains(saved.startContainer)) {
+                try {
+                    range = saved.cloneRange();
+                } catch (error) {
+                    range = null;
+                }
+            }
+
+            if (!range) {
+                range = document.createRange();
+                range.selectNodeContents(surface);
+                range.collapse(false);
+            }
+
+            selection.removeAllRanges();
+            selection.addRange(range);
+
+            return range;
+        }
+
+        function insertImageAtRange(rawPath, alt, savedRange) {
+            var src = safeImagePath(rawPath);
+
+            if (!src) {
+                showEditorError('Не удалось выбрать картинку для вставки.');
+
+                return;
+            }
+
+            var range = restoreSelection(savedRange);
+
+            if (!range) {
+                return;
+            }
+
+            var block = closestBlock(range.startContainer, surface);
+
+            if (!block) {
+                block = document.createElement('p');
+                surface.appendChild(block);
+                range = document.createRange();
+                range.selectNodeContents(block);
+                range.collapse(true);
+            }
+
+            if (block.tagName === 'H1' || block.tagName === 'H2' || block.tagName === 'H3' || block.tagName === 'H4') {
+                var nextParagraph = document.createElement('p');
+                block.parentNode.insertBefore(nextParagraph, block.nextSibling);
+                block = nextParagraph;
+                range = document.createRange();
+                range.selectNodeContents(block);
+                range.collapse(true);
+            }
+
+            if ((block.textContent || '').replace(/\u00A0/g, ' ').trim() === '' && !block.querySelector('img')) {
+                block.innerHTML = '';
+                range = document.createRange();
+                range.selectNodeContents(block);
+                range.collapse(true);
+            }
+
+            range.deleteContents();
+            var image = createSafeImage(src, alt);
+
+            if (!image) {
+                showEditorError('Не удалось выбрать картинку для вставки.');
+
+                return;
+            }
+
+            range.insertNode(image);
+
+            var caret = document.createRange();
+            caret.setStartAfter(image);
+            caret.collapse(true);
+            var selection = window.getSelection();
+
+            if (selection) {
+                selection.removeAllRanges();
+                selection.addRange(caret);
+            }
+
+            syncToTextarea();
+            updateState();
+        }
+
+        function uploadInlineImage(file) {
+            var form = textarea.closest ? textarea.closest('form') : null;
+            var tokenInput = form ? form.querySelector('input[name="_token"]') : document.querySelector('input[name="_token"]');
+            var data = new FormData();
+
+            data.append('_token', tokenInput ? tokenInput.value : '');
+            data.append('op', 'upload');
+            data.append('format', 'json');
+            data.append('file', file);
+            data.append('title', String(file.name || '').replace(/\.[^.]+$/, ''));
+
+            return fetch('/admin/media', {
+                method: 'POST',
+                body: data,
+                credentials: 'same-origin',
+                cache: 'no-store',
+                headers: {'Accept': 'application/json'}
+            }).then(function (response) {
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+
+                return response.json();
+            }).then(function (payload) {
+                if (!payload || payload.ok !== true || !payload.path) {
+                    throw new Error(payload && payload.error ? String(payload.error) : 'Не удалось загрузить картинку.');
+                }
+
+                return payload;
+            });
+        }
+
+        var uploadInput = null;
+        var pendingImageRange = null;
+
+        function pickLocalImage(savedRange) {
+            pendingImageRange = savedRange;
+
+            if (!uploadInput) {
+                uploadInput = document.createElement('input');
+                uploadInput.type = 'file';
+                uploadInput.accept = 'image/jpeg,image/png,image/webp';
+                uploadInput.hidden = true;
+                uploadInput.setAttribute('data-cms-text-editor-upload', '');
+                document.body.appendChild(uploadInput);
+
+                uploadInput.addEventListener('change', function () {
+                    var file = uploadInput.files && uploadInput.files[0];
+                    var imageButton = editor.buttons.image;
+                    var range = pendingImageRange;
+                    uploadInput.value = '';
+
+                    if (!file) {
+                        return;
+                    }
+
+                    if (imageButton) {
+                        imageButton.disabled = true;
+                        imageButton.setAttribute('data-loading', 'true');
+                        imageButton.setAttribute('aria-busy', 'true');
+                    }
+
+                    uploadInlineImage(file).then(function (payload) {
+                        if (imageButton) {
+                            imageButton.disabled = false;
+                            imageButton.removeAttribute('data-loading');
+                            imageButton.removeAttribute('aria-busy');
+                        }
+
+                        insertImageAtRange(payload.path, payload.alt || payload.title || '', range);
+                    }).catch(function (error) {
+                        if (imageButton) {
+                            imageButton.disabled = false;
+                            imageButton.removeAttribute('data-loading');
+                            imageButton.removeAttribute('aria-busy');
+                        }
+
+                        showEditorError(error && error.message ? error.message : 'Не удалось загрузить картинку.');
+                    });
+                });
+            }
+
+            uploadInput.click();
+        }
+
+        function handleLinkAction() {
+            var range = currentRange(surface);
+            var savedRange = range ? range.range.cloneRange() : null;
+
+            if (!savedRange) {
+                savedRange = document.createRange();
+                savedRange.selectNodeContents(surface);
+                savedRange.collapse(false);
+            }
+
+            var anchor = findAncestor(savedRange.commonAncestorContainer, 'A');
+
+            if (anchor) {
+                openLinkDialog({
+                    editing: true,
+                    text: anchor.textContent || '',
+                    href: anchor.getAttribute('href') || '',
+                    blank: anchor.getAttribute('target') === '_blank',
+                    onSubmit: function (values) {
+                        var url = safeLinkUrl(values.href);
+
+                        if (!url) {
+                            return;
+                        }
+
+                        anchor.setAttribute('href', url);
+
+                        if (values.blank) {
+                            anchor.setAttribute('target', '_blank');
+                            anchor.setAttribute('rel', 'noopener noreferrer');
+                        } else {
+                            anchor.removeAttribute('target');
+                            anchor.removeAttribute('rel');
+                        }
+
+                        if ((anchor.textContent || '') !== values.text) {
+                            anchor.textContent = values.text;
+                        }
+
+                        surface.focus();
+                        var caret = document.createRange();
+                        caret.setStartAfter(anchor);
+                        caret.collapse(true);
+                        var selection = window.getSelection();
+
+                        if (selection) {
+                            selection.removeAllRanges();
+                            selection.addRange(caret);
+                        }
+
+                        syncToTextarea();
+                        updateState();
+                    },
+                    onCancel: function () {
+                        restoreSelection(savedRange);
+                    }
+                });
+
+                return;
+            }
+
+            openLinkDialog({
+                editing: false,
+                text: savedRange.toString(),
+                href: '',
+                blank: false,
+                onSubmit: function (values) {
+                    var targetRange = restoreSelection(savedRange);
+
+                    if (!targetRange) {
+                        return;
+                    }
+
+                    var block = closestBlock(targetRange.startContainer, surface);
+
+                    if (!block) {
+                        block = document.createElement('p');
+                        surface.appendChild(block);
+                        targetRange = document.createRange();
+                        targetRange.selectNodeContents(block);
+                        targetRange.collapse(true);
+                    }
+
+                    var link = createSafeLink(values.href, values.text, values.blank);
+
+                    if (!link) {
+                        return;
+                    }
+
+                    targetRange.deleteContents();
+                    targetRange.insertNode(link);
+                    var caret = document.createRange();
+                    caret.setStartAfter(link);
+                    caret.collapse(true);
+                    var selection = window.getSelection();
+
+                    if (selection) {
+                        selection.removeAllRanges();
+                        selection.addRange(caret);
+                    }
+
+                    syncToTextarea();
+                    updateState();
+                },
+                onCancel: function () {
+                    restoreSelection(savedRange);
+                }
+            });
+        }
+
+        function handleImageAction() {
+            var savedRange = saveSelection();
+
+            if (window.cmsMediaPicker && typeof window.cmsMediaPicker.open === 'function') {
+                window.cmsMediaPicker.open({
+                    title: 'Вставить картинку',
+                    onPick: function (item) {
+                        insertImageAtRange(
+                            item && item.path ? item.path : '',
+                            item && (item.alt || item.title) ? (item.alt || item.title) : '',
+                            savedRange
+                        );
+                    },
+                    onComputer: function () {
+                        pickLocalImage(savedRange);
+                    }
+                });
+            } else {
+                pickLocalImage(savedRange);
+            }
         }
 
         function syncToTextarea() {
@@ -615,7 +1336,13 @@
         }
 
         function addButton(key, label, title, handler, className, pressed) {
-            var button = createButton(label, title, handler, className, pressed);
+            var isIcon = label.indexOf('<svg') === 0;
+            var button = createButton(isIcon ? '' : label, title, handler, className, pressed);
+
+            if (isIcon) {
+                button.innerHTML = label;
+            }
+
             button.setAttribute('data-cms-text-editor-action', key);
             editor.buttons[key] = button;
             toolbar.appendChild(button);
@@ -639,6 +1366,24 @@
             addButton('heading', 'H2', 'Заголовок абзаца', toggleHeading, 'cms-text-editor-btn-heading', false);
         }
 
+        addSeparator();
+        addButton(
+            'link',
+            '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.36 0l2.12-2.12a4.5 4.5 0 0 0-6.36-6.36L11 6.14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 10.5a4.5 4.5 0 0 0-6.36 0l-2.12 2.12a4.5 4.5 0 0 0 6.36 6.36l1.12-1.12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            'Вставить или изменить ссылку',
+            handleLinkAction,
+            'cms-text-editor-btn-link',
+            false
+        );
+        addButton(
+            'image',
+            '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor"/><path d="m4 17 5-5 4 4 2-2 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            'Вставить картинку',
+            handleImageAction,
+            'cms-text-editor-btn-image',
+            undefined
+        );
+        addSeparator();
         addButton('nbsp', '␣', 'Неразрывный пробел', insertNbsp, 'cms-text-editor-btn-nbsp', undefined);
         addSeparator();
         addButton('undo', '↶', 'Отменить', function () { exec('undo'); }, 'cms-text-editor-btn-undo', undefined);
@@ -730,6 +1475,13 @@
             event.stopPropagation();
         });
 
+        surface.addEventListener('click', function (event) {
+            var anchor = event.target && event.target.closest ? event.target.closest('a') : null;
+
+            if (anchor && surface.contains(anchor) && (event.ctrlKey || event.metaKey)) {
+                event.preventDefault();
+            }
+        });
         surface.addEventListener('input', syncToTextarea);
         surface.addEventListener('keyup', updateState);
         surface.addEventListener('mouseup', updateState);
@@ -805,14 +1557,14 @@
                 var nextBlock = document.createElement('p');
                 nextBlock.appendChild(fragment);
 
-                if (!nextBlock.firstChild || (nextBlock.textContent === '' && !nextBlock.querySelector('br'))) {
+                if (!nextBlock.firstChild || (nextBlock.textContent === '' && !nextBlock.querySelector('br, img'))) {
                     nextBlock.innerHTML = '';
                     nextBlock.appendChild(document.createElement('br'));
                 }
 
                 block.parentNode.insertBefore(nextBlock, block.nextSibling);
 
-                if (!block.firstChild || (block.textContent === '' && !block.querySelector('br'))) {
+                if (!block.firstChild || (block.textContent === '' && !block.querySelector('br, img'))) {
                     block.innerHTML = '';
                     block.appendChild(document.createElement('br'));
                 }
@@ -907,6 +1659,7 @@
 
                 if (editor.required && textarea.value.trim() === '') {
                     event.preventDefault();
+                    editor.error.textContent = 'Заполните поле.';
                     editor.error.hidden = false;
 
                     if (editor.sourceMode) {

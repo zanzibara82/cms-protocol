@@ -35,7 +35,7 @@ if ($subtitle !== '') {
     $caption .= '<p class="mt-1 text-sm ' . e($subtitleClass) . '">' . textHtml($subtitle) . '</p>';
 }
 if ($text !== '') {
-    $caption .= '<div class="mt-3 leading-relaxed">' . richText($text) . '</div>';
+    $caption .= '<div class="rich-text mt-3 leading-relaxed">' . richText($text) . '</div>';
 }
 if ($link !== '' && contentPublicHref($link) !== '') {
     $caption .= '<p class="mt-4"><a class="inline-flex min-h-[44px] items-center rounded-lg border border-current px-3 py-1.5 text-sm hover:opacity-80" href="'

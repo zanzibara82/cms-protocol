@@ -400,9 +400,22 @@ function richText(string $text): string
 
     foreach (explode("\n", $normalized) as $line) {
         // textHtml() раскодирует сущности и разрешает безопасные строчные теги; поверх него
-        // поддерживаем прежнее **выделение** из старых материалов.
-        $safe = textHtml($line);
-        $out[] = (string) preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', $safe);
+        // поддерживаем прежнее **выделение** из старых материалов только в тексте, не в атрибутах.
+        $parts = preg_split('/(<[^>]*>)/u', textHtml($line), -1, PREG_SPLIT_DELIM_CAPTURE);
+
+        if ($parts === false) {
+            $out[] = textHtml($line);
+
+            continue;
+        }
+
+        foreach ($parts as $index => $part) {
+            if ($index % 2 === 0) {
+                $parts[$index] = (string) preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', (string) $part);
+            }
+        }
+
+        $out[] = implode('', $parts);
     }
 
     return implode('<br>', $out);

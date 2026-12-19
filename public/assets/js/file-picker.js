@@ -282,6 +282,18 @@
                 }
 
                 var context = current;
+                var onPick = context.mode === 'callback' ? context.onPick : null;
+
+                if (context.mode === 'callback') {
+                    closeModal();
+
+                    if (typeof onPick === 'function') {
+                        onPick({path: path, title: title, alt: alt});
+                    }
+
+                    return;
+                }
+
                 applyLibraryPath(context.picker, context.input, context.pathInput, path, title);
                 closeModal();
             });
@@ -439,6 +451,15 @@
                 }
 
                 closeModal();
+
+                if (context.mode === 'callback') {
+                    if (typeof context.onComputer === 'function') {
+                        context.onComputer();
+                    }
+
+                    return;
+                }
+
                 context.input.click();
             });
         });
@@ -475,17 +496,19 @@
         return modal;
     }
 
-    function openPicker(picker, input, pathInput, trigger) {
-        ensureModal();
-        current = {
-            picker: picker,
-            input: input,
-            pathInput: pathInput,
-            trigger: trigger
-        };
+    function setModalTitle(title) {
+        if (!modal) {
+            return;
+        }
 
-        showChoiceView();
+        var heading = modal.querySelector('[data-media-picker-title]');
 
+        if (heading) {
+            heading.textContent = title;
+        }
+    }
+
+    function openModalWindow() {
         if (typeof modal.showModal === 'function') {
             if (!modal.hasAttribute('open')) {
                 modal.showModal();
@@ -499,6 +522,21 @@
         if (computer) {
             computer.focus();
         }
+    }
+
+    function openPicker(picker, input, pathInput, trigger) {
+        ensureModal();
+        current = {
+            mode: 'field',
+            picker: picker,
+            input: input,
+            pathInput: pathInput,
+            trigger: trigger
+        };
+
+        setModalTitle('Выбрать картинку');
+        showChoiceView();
+        openModalWindow();
     }
 
     function initPicker(picker) {
@@ -581,6 +619,25 @@
             }).observe(document.body || document.documentElement, {childList: true, subtree: true});
         }
     }
+
+    // Публичный вход для других редакторов (например, вставки картинки в текст):
+    // то же окно выбора, но вместо записи пути в поле вызываются переданные обработчики.
+    window.cmsMediaPicker = {
+        open: function (options) {
+            options = options || {};
+            ensureModal();
+            current = {
+                mode: 'callback',
+                onPick: typeof options.onPick === 'function' ? options.onPick : null,
+                onComputer: typeof options.onComputer === 'function' ? options.onComputer : null
+            };
+            setModalTitle(typeof options.title === 'string' && options.title !== '' ? options.title : 'Выбрать картинку');
+            showChoiceView();
+            openModalWindow();
+        },
+        close: closeModal,
+        isOpen: isModalOpen
+    };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot);

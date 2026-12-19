@@ -67,7 +67,7 @@ foreach ($fields as $field) {
         . '<h2 class="text-sm font-medium text-ink/70">' . textHtml($label) . '</h2>';
 
     if ($kind === CONTENT_FIELD_RICHTEXT) {
-        $content .= '<div class="mt-2 leading-relaxed break-words">' . richText($value) . '</div>';
+        $content .= '<div class="rich-text mt-2 leading-relaxed break-words">' . richText($value) . '</div>';
     } elseif ($kind === CONTENT_FIELD_IMAGE && (string) $field['href'] !== '') {
         $content .= '<p class="mt-2"><img class="max-h-96 w-auto max-w-full rounded-lg" src="'
             . e((string) $field['href']) . '" alt="' . e($label) . '" loading="lazy"></p>';
@@ -75,7 +75,7 @@ foreach ($fields as $field) {
         $content .= '<p class="mt-2 break-words"><a class="inline-flex min-h-[44px] items-center hover:underline" href="'
             . e((string) $field['href']) . '">' . textHtml($value) . '</a></p>';
     } elseif ($kind === CONTENT_FIELD_TEXTAREA) {
-        $content .= '<p class="mt-2 whitespace-pre-line break-words">' . textHtml($value) . '</p>';
+        $content .= '<p class="rich-text mt-2 whitespace-pre-line break-words">' . textHtml($value) . '</p>';
     } else {
         $content .= '<p class="mt-2 break-words">' . textHtml($value) . '</p>';
     }

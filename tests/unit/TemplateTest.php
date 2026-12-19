@@ -59,6 +59,21 @@ final class TemplateTest extends TestCase
         self::assertSame('половина ** не выделение', richText('половина ** не выделение'));
     }
 
+    public function testСсылкиИКартинкиПроходятЧерезRichTextБезПорчиАтрибутов(): void
+    {
+        self::assertSame(
+            '<a href="https://example.dev/**"><strong>жирное</strong></a>',
+            richText('<a href="https://example.dev/**">**жирное**</a>')
+        );
+        self::assertSame(
+            '<img src="/uploads/images/a.png" alt="схема"><br>подпись',
+            richText('<img src="/uploads/images/a.png" alt="схема">' . "\n" . 'подпись')
+        );
+        $unsafe = richText('<a href="javascript:alert(1)">x</a>');
+        self::assertStringNotContainsString('<a ', $unsafe);
+        self::assertStringContainsString('&lt;a href=&quot;javascript:alert(1)&quot;&gt;', $unsafe);
+    }
+
     public function testПереносыСтрокСтановятсяАбзацами(): void
     {
         self::assertSame('первая<br>вторая', richText("первая\nвторая"));
