@@ -31,6 +31,45 @@ const CLASSIFIEDS_TITLE_MAX = 140;
 const CLASSIFIEDS_BODY_MAX = 10000;
 const CLASSIFIEDS_LOCATION_MAX = 120;
 
+// Автомобильные поля объявления: необязательный блок «Автомобиль» для машин, запчастей
+// и объявлений автосалонов. Справочники хранятся готовыми подписями (кроме состояния и
+// типа продавца: у них есть коды NEW/USED и PRIVATE/SALON), чтобы фильтр сравнивал строку.
+const CLASSIFIEDS_MAKE_MAX = 80;
+const CLASSIFIEDS_MODEL_MAX = 80;
+const CLASSIFIEDS_COLOR_MAX = 60;
+const CLASSIFIEDS_VIN_MAX = 17;
+const CLASSIFIEDS_SALON_MAX = 160;
+const CLASSIFIEDS_YEAR_MIN = 1900;
+const CLASSIFIEDS_YEAR_MAX = 2100;
+const CLASSIFIEDS_MILEAGE_MAX = 2000000;
+const CLASSIFIEDS_ENGINE_POWER_MAX = 2000;
+const CLASSIFIEDS_ENGINE_VOLUME_MAX = 20.0;
+const CLASSIFIEDS_OWNERS_MAX = 20;
+
+/** @var list<string> */
+const CLASSIFIEDS_FUELS = ['Бензин', 'Дизель', 'Гибрид', 'Электро', 'Газ'];
+
+/** @var list<string> */
+const CLASSIFIEDS_TRANSMISSIONS = ['Автомат', 'Механика', 'Вариатор', 'Робот'];
+
+/** @var list<string> */
+const CLASSIFIEDS_DRIVES = ['Передний', 'Задний', 'Полный'];
+
+/** @var list<string> */
+const CLASSIFIEDS_BODY_TYPES = ['Седан', 'Хэтчбек', 'Универсал', 'Кроссовер', 'Внедорожник', 'Купе', 'Минивэн', 'Пикап'];
+
+/** @var array<string, string> */
+const CLASSIFIEDS_VEHICLE_CONDITIONS = [
+    'NEW' => 'Новый',
+    'USED' => 'С пробегом',
+];
+
+/** @var array<string, string> */
+const CLASSIFIEDS_SELLER_TYPES = [
+    'PRIVATE' => 'Частное лицо',
+    'SALON' => 'Автосалон',
+];
+
 // Пределы адресов. Минимум — три символа, как у новостей: адрес объявления печатается
 // в конкретных ссылках, двухбуквенные «ab» приносят больше шума, чем смысла.
 const CLASSIFIEDS_SLUG_MIN = 3;

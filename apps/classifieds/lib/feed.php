@@ -19,7 +19,7 @@ function classifiedsSearchQuery(mixed $raw): string
  * не имеет смысла — она честно превращается в сортировку по дате.
  *
  * @param array<string, mixed> $query
- * @return array{q: string, sort: string, view: string}
+ * @return array{q: string, sort: string, view: string, auto: array<string, string>}
  */
 function classifiedsFeedState(array $query): array
 {
@@ -36,7 +36,7 @@ function classifiedsFeedState(array $query): array
         $view = CLASSIFIEDS_VIEW_DEFAULT;
     }
 
-    return ['q' => $q, 'sort' => $sort, 'view' => $view];
+    return ['q' => $q, 'sort' => $sort, 'view' => $view, 'auto' => classifiedsAutoFiltersFromQuery($query)];
 }
 
 /**
@@ -48,13 +48,15 @@ function classifiedsFeedState(array $query): array
  *     owner_id?: string,
  *     q?: string,
  *     filters?: array<string, array{kind: string, value?: string, min?: string, max?: string}>,
+ *     auto?: array<string, string>,
  *     sort?: string,
  *     view?: string
  * } $options
  * @return array{
  *     rows: list<array<string, mixed>>, total: int, pages: int, current: int, perPage: int,
  *     q: string, sort: string, view: string,
- *     filters: array<string, array{kind: string, value?: string, min?: string, max?: string}>
+ *     filters: array<string, array{kind: string, value?: string, min?: string, max?: string}>,
+ *     auto: array<string, string>
  * }
  */
 function classifiedsListingFeed(array $options, int $page): array
@@ -62,6 +64,7 @@ function classifiedsListingFeed(array $options, int $page): array
     $categoryIds = $options['category_ids'] ?? [];
     $q = classifiedsSearchQuery($options['q'] ?? '');
     $filters = $options['filters'] ?? [];
+    $auto = classifiedsAutoFiltersFromQuery(['auto' => $options['auto'] ?? []]);
     $ownerId = trim((string) ($options['owner_id'] ?? ''));
     $sort = (string) ($options['sort'] ?? CLASSIFIEDS_SORT_DEFAULT);
     $view = (string) ($options['view'] ?? CLASSIFIEDS_VIEW_DEFAULT);
@@ -91,7 +94,13 @@ function classifiedsListingFeed(array $options, int $page): array
 
     if ($q !== '') {
         $like = '%' . escapeLike($q) . '%';
-        $parts[] = '(l.title LIKE ? ESCAPE ? OR l.body LIKE ? ESCAPE ?)';
+        $parts[] = '(l.title LIKE ? ESCAPE ? OR l.body LIKE ? ESCAPE ? OR l.make LIKE ? ESCAPE ? OR l.model LIKE ? ESCAPE ? OR l.vin LIKE ? ESCAPE ?)';
+        $args[] = $like;
+        $args[] = '\\';
+        $args[] = $like;
+        $args[] = '\\';
+        $args[] = $like;
+        $args[] = '\\';
         $args[] = $like;
         $args[] = '\\';
         $args[] = $like;
@@ -151,6 +160,8 @@ function classifiedsListingFeed(array $options, int $page): array
         }
     }
 
+    classifiedsAutoApplyFilters($auto, $parts, $args);
+
     $where = implode(' AND ', $parts);
     // Сортировка по дате ведёт ленту и поднятыми объявлениями: платное «поднятие» обязано
     // поднимать объявление в ленте, иначе услуга ничего не делает. Явные сортировки
@@ -199,6 +210,7 @@ function classifiedsListingFeed(array $options, int $page): array
         'sort' => $sort,
         'view' => $view,
         'filters' => $filters,
+        'auto' => $auto,
     ];
 }
 
@@ -206,7 +218,7 @@ function classifiedsListingFeed(array $options, int $page): array
  * Адрес страницы ленты с сохранением запроса, фильтров, сортировки и вида. Пустые значения
  * по умолчанию не печатаются: канонический адрес категории остаётся коротким.
  *
- * @param array{q: string, sort: string, view: string, filters: array<string, array{kind: string, value?: string, min?: string, max?: string}>} $state
+ * @param array{q: string, sort: string, view: string, filters?: array<string, array{kind: string, value?: string, min?: string, max?: string}>, auto?: array<string, string>} $state
  */
 function classifiedsFeedUrl(string $base, array $state, int $page = 1): string
 {
@@ -224,7 +236,9 @@ function classifiedsFeedUrl(string $base, array $state, int $page = 1): string
         $params['view'] = $state['view'];
     }
 
-    foreach ($state['filters'] as $id => $filter) {
+    $filters = is_array($state['filters'] ?? null) ? $state['filters'] : [];
+
+    foreach ($filters as $id => $filter) {
         $kind = (string) ($filter['kind'] ?? '');
 
         if ($kind === 'number') {
@@ -241,6 +255,14 @@ function classifiedsFeedUrl(string $base, array $state, int $page = 1): string
 
         if (($filter['value'] ?? '') !== '') {
             $params['f'][$id]['value'] = (string) $filter['value'];
+        }
+    }
+
+    $auto = is_array($state['auto'] ?? null) ? $state['auto'] : [];
+
+    foreach ($auto as $key => $value) {
+        if ((string) $value !== '') {
+            $params['auto'][$key] = (string) $value;
         }
     }
 

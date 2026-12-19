@@ -8,7 +8,7 @@ declare(strict_types=1);
 return [
     'id' => 'commerce',
     'title' => 'Интернет-магазин',
-    'version' => '1.0.0',
+    'version' => '1.1.0',
     'requiresCore' => '1.1.0',
     'themeSupports' => ['app-styles'],
     'privatePaths' => ['/commerce/admin'],

@@ -138,8 +138,8 @@ bash scripts/deploy.sh</code></pre>
 <thead><tr><th>Раздел</th><th>Версия</th><th>SQL-файлов</th><th>Что создаёт</th></tr></thead>
 <tbody>
 <tr><td>Новости</td><td>1.1.0</td><td>3</td><td>рубрики, материалы, блоки; стартовые рубрики</td></tr>
-<tr><td>Доска объявлений</td><td>1.5.0</td><td>7</td><td>категории, характеристики, объявления, избранное, вебхуки</td></tr>
-<tr><td>Интернет-магазин</td><td>1.0.0</td><td>6</td><td>каталог, заказы, варианты, купоны, поставщики, вебхуки</td></tr>
+<tr><td>Доска объявлений</td><td>1.6.0</td><td>8</td><td>категории, характеристики, объявления, автомобильные поля, избранное, вебхуки</td></tr>
+<tr><td>Интернет-магазин</td><td>1.1.0</td><td>7</td><td>каталог, поля автозапчастей, заказы, варианты, купоны, поставщики, вебхуки</td></tr>
 <tr><td>Курсы</td><td>1.0.0</td><td>3</td><td>уровни Pre-A1…C2, уроки, упражнения, прогресс, заявки</td></tr>
 <tr><td>SEO и статистика</td><td>1.5.0</td><td>6</td><td>метаданные, счётчики, монитор, поисковые запросы, цели, API</td></tr>
 </tbody>
@@ -205,7 +205,7 @@ bash scripts/deploy.sh</code></pre>
 <li><code>/setup.php</code> и <code>/setup.php?step=admin</code> отвечают 404, <code>public/install.lock</code> на месте.</li>
 <li><code>/</code>, <code>/assets/app.css</code>, <code>/robots.txt</code> и <code>/sitemap.xml</code> отвечают 200.</li>
 <li><code>/admin</code> открывается после входа; <code>/admin/layout.php</code> и служебные пути не отдают 200 (в режиме <code>root</code> особенно).</li>
-<li>В <code>/admin/apps</code> у пяти разделов стоят версии 1.1.0 / 1.5.0 / 1.0.0 / 1.0.0 / 1.5.0; в <code>/admin/themes</code> видны «Школа» и «Лендинг».</li>
+<li>В <code>/admin/apps</code> у пяти разделов стоят версии 1.1.0 / 1.6.0 / 1.1.0 / 1.0.0 / 1.5.0; в <code>/admin/themes</code> видны «Школа» и «Лендинг».</li>
 <li>Кука сессии приходит с <code>Secure</code>, <code>HttpOnly</code> и <code>SameSite=Lax</code>; HTTP перенаправляется на HTTPS.</li>
 <li>Формы без JavaScript, сброс пароля и письмо магазина доходят до почты; ответ на заявку сохраняется в <code>/admin/leads</code>.</li>
 <li><code>php bin/cron.php --dry-run</code> возвращает код 0; в <code>core/storage/errors.log</code> нет фатальных ошибок.</li>

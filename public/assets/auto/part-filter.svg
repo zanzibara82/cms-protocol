@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Фильтр салона">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a22"/><stop offset="1" stop-color="#203345"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#38bdf8" stop-opacity=".3"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" rx="36" fill="url(#bg)"/>
+  <circle cx="400" cy="275" r="250" fill="url(#glow)"/>
+  <rect x="250" y="140" width="300" height="280" rx="30" fill="#14212c" stroke="#f8fafc" stroke-width="14"/>
+  <g stroke="#94a3b8" stroke-width="10" stroke-linecap="round">
+    <path d="M300 200h200M300 245h200M300 290h200M300 335h200"/>
+  </g>
+  <path d="M320 420c40 24 120 24 160 0" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
+  <text x="400" y="520" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="3">ФИЛЬТР САЛОНА</text>
+</svg>

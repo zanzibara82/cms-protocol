@@ -67,6 +67,25 @@ const COMMERCE_TITLE_MAX = 160;
 const COMMERCE_LEAD_MAX = 300;
 const COMMERCE_COVER_MAX = 300;
 const COMMERCE_SKU_MAX = 64;
+
+// Автозапчасти: необязательные поля товара. OEM и применяемость участвуют в поиске
+// витрины, состояние NEW/USED печатается в карточке и передаётся в schema.org.
+/** @var list<string> */
+const COMMERCE_PART_CONDITIONS = ['NEW', 'USED'];
+
+/** @var array<string, string> */
+const COMMERCE_PART_CONDITION_LABELS = [
+    'NEW' => 'Новый',
+    'USED' => 'Б/у',
+];
+
+const COMMERCE_OEM_MAX = 80;
+const COMMERCE_CAR_MAKE_MAX = 80;
+const COMMERCE_CAR_MODEL_MAX = 80;
+const COMMERCE_FITMENT_MAX = 255;
+const COMMERCE_AUTO_YEAR_MIN = 1950;
+const COMMERCE_AUTO_YEAR_MAX = 2100;
+const COMMERCE_WARRANTY_MAX_MONTHS = 120;
 const COMMERCE_PRICE_MAX = 999999.99;
 const COMMERCE_QTY_MAX = 999;
 const COMMERCE_NAME_MAX = 160;

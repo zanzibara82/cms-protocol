@@ -135,6 +135,65 @@ foreach ($attributes as $attribute) {
     $attributeHtml .= $attributeFields($attribute);
 }
 
+$autoValue = static fn (string $key): string => (string) ($form[$key] ?? '');
+$inputClass = 'w-full rounded-lg border border-ink/20 bg-white px-3 py-2';
+$autoInput = static function (string $id, string $label, string $name, string $maxlength, string $inputmode, string $placeholder = '') use ($autoValue, $error, $invalid, $inputClass): string {
+    return '<label class="block" for="' . e($id) . '">'
+        . '<span class="mb-1 block text-sm text-ink/70">' . e($label) . '</span>'
+        . '<input class="min-h-[44px] ' . e($inputClass) . '" id="' . e($id) . '" name="' . e($name) . '"'
+        . ' maxlength="' . e($maxlength) . '"' . ($inputmode !== '' ? ' inputmode="' . e($inputmode) . '"' : '')
+        . ($placeholder !== '' ? ' placeholder="' . e($placeholder) . '"' : '')
+        . ' value="' . e($autoValue($name)) . '"' . $invalid($name) . '>'
+        . $error($name)
+        . '</label>';
+};
+$autoSelect = static function (string $id, string $label, string $name, array $choices) use ($autoValue, $error, $invalid, $inputClass): string {
+    $options = '<option value="">— не выбрано —</option>';
+
+    foreach ($choices as $value => $choice) {
+        $code = is_int($value) ? (string) $choice : (string) $value;
+        $options .= '<option value="' . e($code) . '"' . ($autoValue($name) === $code ? ' selected' : '') . '>'
+            . e((string) $choice) . '</option>';
+    }
+
+    return '<label class="block" for="' . e($id) . '">'
+        . '<span class="mb-1 block text-sm text-ink/70">' . e($label) . '</span>'
+        . '<select class="min-h-[44px] ' . e($inputClass) . '" id="' . e($id) . '" name="' . e($name) . '"' . $invalid($name) . '>'
+        . $options . '</select>'
+        . $error($name)
+        . '</label>';
+};
+
+$autoFields = '<div class="space-y-4 rounded-lg border border-ink/10 bg-cream/40 p-4">'
+    . '<div>'
+    . '<p class="text-sm font-medium">Автомобиль</p>'
+    . '<p class="mt-1 text-sm text-ink/70">Заполните для объявления о продаже автомобиля: характеристики появятся в карточке и помогут покупателю подобрать машину.</p>'
+    . '</div>'
+    . '<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">'
+    . $autoInput('make', 'Марка', 'make', (string) CLASSIFIEDS_MAKE_MAX, '', 'Например, Toyota')
+    . $autoInput('model', 'Модель', 'model', (string) CLASSIFIEDS_MODEL_MAX, '', 'Например, Camry')
+    . $autoInput('year', 'Год выпуска', 'year', '4', 'numeric', '2020')
+    . $autoInput('mileage', 'Пробег, км', 'mileage', '7', 'numeric', '45000')
+    . $autoInput('engine_volume', 'Объём двигателя, л', 'engine_volume', '4', 'decimal', '2.0')
+    . $autoInput('engine_power', 'Мощность, л.с.', 'engine_power', '4', 'numeric', '150')
+    . $autoSelect('condition_type', 'Состояние', 'condition_type', CLASSIFIEDS_VEHICLE_CONDITIONS)
+    . $autoSelect('fuel', 'Топливо', 'fuel', CLASSIFIEDS_FUELS)
+    . $autoSelect('transmission', 'Коробка передач', 'transmission', CLASSIFIEDS_TRANSMISSIONS)
+    . $autoSelect('drive', 'Привод', 'drive', CLASSIFIEDS_DRIVES)
+    . $autoSelect('body_type', 'Кузов', 'body_type', CLASSIFIEDS_BODY_TYPES)
+    . $autoInput('color', 'Цвет', 'color', (string) CLASSIFIEDS_COLOR_MAX, '', 'Например, чёрный')
+    . $autoInput('owners_count', 'Владельцев по ПТС', 'owners_count', '2', 'numeric', '1')
+    . $autoInput('vin', 'VIN', 'vin', (string) CLASSIFIEDS_VIN_MAX, '', '17 символов')
+    . $autoSelect('seller_type', 'Продавец', 'seller_type', CLASSIFIEDS_SELLER_TYPES)
+    . $autoInput('salon_name', 'Название автосалона', 'salon_name', (string) CLASSIFIEDS_SALON_MAX, '', 'Если продаёт автосалон')
+    . '</div>'
+    . '<label class="flex min-h-[44px] items-center gap-3 text-sm">'
+    . '<input class="min-h-[44px] h-5 w-5 shrink-0 rounded border border-ink/20" type="checkbox" name="exchange" value="1"'
+    . ($autoValue('exchange') === '1' ? ' checked' : '') . '>'
+    . '<span>Возможен обмен или trade-in</span>'
+    . '</label>'
+    . '</div>';
+
 $galleryHtml = '';
 
 if ($gallery !== []) {
@@ -175,6 +234,8 @@ $content = '<section class="mx-auto max-w-3xl space-y-6">'
     . ' maxlength="60" value="' . e($form['slug']) . '"' . $invalid('slug') . '>'
     . $error('slug')
     . '</label>';
+
+$content .= $autoFields;
 
 if ($attributeHtml !== '') {
     $content .= '<div class="space-y-4 rounded-lg border border-ink/10 bg-cream/40 p-4">'

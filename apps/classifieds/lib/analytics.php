@@ -106,6 +106,44 @@ function classifiedsListingJsonLd(array $listing, array $context = []): array
         $product['image'] = absoluteUrl($image);
     }
 
+    $make = trim((string) ($listing['make'] ?? ''));
+
+    if ($make !== '') {
+        $product['brand'] = ['@type' => 'Brand', 'name' => $make];
+    }
+
+    $model = trim((string) ($listing['model'] ?? ''));
+
+    if ($model !== '') {
+        $product['model'] = $model;
+    }
+
+    if (($listing['year'] ?? null) !== null) {
+        $product['vehicleModelDate'] = (string) $listing['year'];
+    }
+
+    foreach ([
+        'color' => 'color',
+        'transmission' => 'vehicleTransmission',
+        'fuel' => 'fuelType',
+        'body_type' => 'bodyType',
+        'vin' => 'vehicleIdentificationNumber',
+    ] as $sourceKey => $schemaKey) {
+        $value = trim((string) ($listing[$sourceKey] ?? ''));
+
+        if ($value !== '') {
+            $product[$schemaKey] = $value;
+        }
+    }
+
+    if (($listing['mileage'] ?? null) !== null) {
+        $product['mileageFromOdometer'] = [
+            '@type' => 'QuantitativeValue',
+            'value' => (int) $listing['mileage'],
+            'unitCode' => 'KMT',
+        ];
+    }
+
     // Предложение без цены не выкладываем: цена «договорная» в разметке вводит
     // агрегаторы в заблуждение сильнее, чем отсутствие предложения.
     $price = $listing['price'] === null ? null : (float) $listing['price'];
@@ -116,12 +154,21 @@ function classifiedsListingJsonLd(array $listing, array $context = []): array
             'price' => $price,
             'priceCurrency' => (string) ($listing['currency'] ?? CLASSIFIEDS_CURRENCY),
             'availability' => 'https://schema.org/InStock',
-            'itemCondition' => 'https://schema.org/UsedCondition',
+            'itemCondition' => (string) ($listing['condition_type'] ?? '') === 'NEW'
+                ? 'https://schema.org/NewCondition'
+                : 'https://schema.org/UsedCondition',
             'url' => $href,
         ];
         $sellerName = (string) ($context['sellerName'] ?? '');
+        $isSalon = (string) ($listing['seller_type'] ?? 'PRIVATE') === 'SALON';
+        $salonName = trim((string) ($listing['salon_name'] ?? ''));
 
-        if ($sellerName !== '') {
+        if ($isSalon) {
+            $offer['seller'] = [
+                '@type' => 'AutoDealer',
+                'name' => $salonName !== '' ? $salonName : ($sellerName !== '' ? $sellerName : 'Автосалон'),
+            ];
+        } elseif ($sellerName !== '') {
             $offer['seller'] = ['@type' => 'Person', 'name' => $sellerName];
         }
 

@@ -13,7 +13,15 @@ $stock = (int) $product['stock'];
 // Тон подписи об остатке: класс собран в переменную до разметки, чтобы страж стилей
 // не видел в атрибуте ни литералов, ни арифметики.
 $stockTone = $stock > 5 ? 'text-ink/70' : 'text-red-700';
-
+$oem = trim((string) ($product['oem'] ?? ''));
+$carMake = trim((string) ($product['car_make'] ?? ''));
+$carModel = trim((string) ($product['car_model'] ?? ''));
+$vehicle = trim($carMake . ' ' . $carModel);
+$yearFrom = ($product['year_from'] ?? null) !== null ? (string) (int) $product['year_from'] : '';
+$yearTo = ($product['year_to'] ?? null) !== null ? (string) (int) $product['year_to'] : '';
+$years = $yearFrom !== '' && $yearTo !== '' ? $yearFrom . '–' . $yearTo : ($yearFrom !== '' ? 'от ' . $yearFrom : ($yearTo !== '' ? 'до ' . $yearTo : ''));
+$conditionLabel = (string) (COMMERCE_PART_CONDITION_LABELS[(string) ($product['part_condition'] ?? 'NEW')] ?? COMMERCE_PART_CONDITION_LABELS['NEW']);
+$isUsedPart = (string) ($product['part_condition'] ?? 'NEW') === 'USED';
 ?>
 <article class="flex flex-col gap-3 rounded-xl border border-ink/10 bg-white p-4">
     <?php if ((string) ($product['cover'] ?? '') !== ''): ?>
@@ -26,6 +34,14 @@ $stockTone = $stock > 5 ? 'text-ink/70' : 'text-red-700';
 
     <?php if ((string) ($product['brand'] ?? '') !== ''): ?>
         <p class="text-sm text-ink/70"><?= e((string) $product['brand']) ?></p>
+    <?php endif; ?>
+
+    <?php if ($isUsedPart || $oem !== '' || $vehicle !== '' || $years !== ''): ?>
+        <p class="flex flex-wrap gap-1.5 text-xs text-ink/70">
+            <?php if ($isUsedPart): ?><span class="rounded bg-accent/20 px-2 py-0.5 font-medium text-ink"><?= e($conditionLabel) ?></span><?php endif; ?>
+            <?php if ($oem !== ''): ?><span class="rounded bg-cream px-2 py-0.5 tabular-nums">OEM <?= e($oem) ?></span><?php endif; ?>
+            <?php if ($vehicle !== '' || $years !== ''): ?><span class="rounded bg-cream px-2 py-0.5"><?= e(trim($vehicle . ($years !== '' ? ' · ' . $years : ''))) ?></span><?php endif; ?>
+        </p>
     <?php endif; ?>
 
     <p class="text-xl font-bold">

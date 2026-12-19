@@ -9,7 +9,9 @@ declare(strict_types=1);
 /** Колонки карточки: без описания и служебных колонок — список и витрина ими не сыт.
  *  C5: boosted_at ведёт сортировку лент, featured_until даёт бейдж «Выделено». */
 const CLASSIFIEDS_CARD_COLUMNS = 'l.id, l.slug, l.title, l.category_id, l.price, l.currency, l.negotiable,'
-    . ' l.location, l.image, l.status, l.expires_at, l.boosted_at, l.featured_until, l.created_at';
+    . ' l.location, l.make, l.model, l.year, l.mileage, l.engine_volume, l.engine_power, l.fuel, l.transmission,'
+    . ' l.drive, l.body_type, l.color, l.condition_type, l.owners_count, l.vin, l.exchange, l.seller_type, l.salon_name,'
+    . ' l.image, l.status, l.expires_at, l.boosted_at, l.featured_until, l.created_at';
 
 /** Полный набор: страница объявления и кабинет переживают описание, SEO и решение проверки. */
 const CLASSIFIEDS_FULL_COLUMNS = CLASSIFIEDS_CARD_COLUMNS . ', l.owner_id, l.body, l.seo_title,'
@@ -29,10 +31,14 @@ const CLASSIFIEDS_HOME_LIMIT = 12;
  * Приводит строку базы к договору шаблонов: NULL там, где пусто, и строгие типы.
  *
  * @param array<string, mixed> $row
- * @return array{id: string, owner_id: string, category_id: string, slug: string, title: string, body: string, price: ?float, currency: string, negotiable: bool, location: ?string, image: ?string, status: string, expires_at: ?string, boosted_at: ?string, featured_until: ?string, moderation_note: ?string, submitted_at: ?string, seo_title: ?string, seo_description: ?string, noindex: bool, views_count: int, views_public: bool, last_viewed_at: ?string, created_at: string, updated_at: string}
+ * @return array{id: string, owner_id: string, category_id: string, slug: string, title: string, body: string, price: ?float, currency: string, negotiable: bool, location: ?string, make: ?string, model: ?string, year: ?int, mileage: ?int, engine_volume: ?float, engine_power: ?int, fuel: ?string, transmission: ?string, drive: ?string, body_type: ?string, color: ?string, condition_type: ?string, owners_count: ?int, vin: ?string, exchange: bool, seller_type: string, salon_name: ?string, image: ?string, status: string, expires_at: ?string, boosted_at: ?string, featured_until: ?string, moderation_note: ?string, submitted_at: ?string, seo_title: ?string, seo_description: ?string, noindex: bool, views_count: int, views_public: bool, last_viewed_at: ?string, created_at: string, updated_at: string}
  */
 function classifiedsListingShape(array $row): array
 {
+    $nullableString = static function (mixed $value): ?string {
+        return $value === null || (string) $value === '' ? null : (string) $value;
+    };
+
     return [
         'id' => (string) $row['id'],
         'owner_id' => (string) $row['owner_id'],
@@ -44,6 +50,23 @@ function classifiedsListingShape(array $row): array
         'currency' => (string) $row['currency'],
         'negotiable' => (int) $row['negotiable'] === 1,
         'location' => $row['location'] !== null && (string) $row['location'] !== '' ? (string) $row['location'] : null,
+        'make' => $nullableString($row['make'] ?? null),
+        'model' => $nullableString($row['model'] ?? null),
+        'year' => ($row['year'] ?? null) !== null ? (int) $row['year'] : null,
+        'mileage' => ($row['mileage'] ?? null) !== null ? (int) $row['mileage'] : null,
+        'engine_volume' => ($row['engine_volume'] ?? null) !== null ? (float) $row['engine_volume'] : null,
+        'engine_power' => ($row['engine_power'] ?? null) !== null ? (int) $row['engine_power'] : null,
+        'fuel' => $nullableString($row['fuel'] ?? null),
+        'transmission' => $nullableString($row['transmission'] ?? null),
+        'drive' => $nullableString($row['drive'] ?? null),
+        'body_type' => $nullableString($row['body_type'] ?? null),
+        'color' => $nullableString($row['color'] ?? null),
+        'condition_type' => $nullableString($row['condition_type'] ?? null),
+        'owners_count' => ($row['owners_count'] ?? null) !== null ? (int) $row['owners_count'] : null,
+        'vin' => $nullableString($row['vin'] ?? null),
+        'exchange' => (int) ($row['exchange'] ?? 0) === 1,
+        'seller_type' => (string) ($row['seller_type'] ?? 'PRIVATE') === 'SALON' ? 'SALON' : 'PRIVATE',
+        'salon_name' => $nullableString($row['salon_name'] ?? null),
         'image' => $row['image'] !== null && (string) $row['image'] !== '' ? (string) $row['image'] : null,
         'status' => (string) $row['status'],
         'expires_at' => $row['expires_at'] !== null && (string) $row['expires_at'] !== '' ? (string) $row['expires_at'] : null,
@@ -91,7 +114,7 @@ function classifiedsListingExpiresAt(array $listing): ?DateTimeImmutable
 /**
  * Объявление по id целиком: кабинет и страница работают по одной форме договора.
  *
- * @return array{id: string, owner_id: string, category_id: string, slug: string, title: string, body: string, price: ?float, currency: string, negotiable: bool, location: ?string, image: ?string, status: string, expires_at: ?string, boosted_at: ?string, featured_until: ?string, moderation_note: ?string, submitted_at: ?string, seo_title: ?string, seo_description: ?string, noindex: bool, views_count: int, views_public: bool, last_viewed_at: ?string, created_at: string, updated_at: string}|null
+ * @return array{id: string, owner_id: string, category_id: string, slug: string, title: string, body: string, price: ?float, currency: string, negotiable: bool, location: ?string, make: ?string, model: ?string, year: ?int, mileage: ?int, engine_volume: ?float, engine_power: ?int, fuel: ?string, transmission: ?string, drive: ?string, body_type: ?string, color: ?string, condition_type: ?string, owners_count: ?int, vin: ?string, exchange: bool, seller_type: string, salon_name: ?string, image: ?string, status: string, expires_at: ?string, boosted_at: ?string, featured_until: ?string, moderation_note: ?string, submitted_at: ?string, seo_title: ?string, seo_description: ?string, noindex: bool, views_count: int, views_public: bool, last_viewed_at: ?string, created_at: string, updated_at: string}|null
  */
 function classifiedsListingById(string $id): ?array
 {
@@ -123,7 +146,7 @@ function classifiedsPublishedListingWithCategory(string $slug): ?array
  * Объявление любого статуса по адресу — для предпросмотра и кабинета: владельцу
  * черновик виден по прямой ссылке, гостю адрес отвечает как несуществующий.
  *
- * @return array{id: string, owner_id: string, category_id: string, slug: string, title: string, body: string, price: ?float, currency: string, negotiable: bool, location: ?string, image: ?string, status: string, expires_at: ?string, boosted_at: ?string, featured_until: ?string, moderation_note: ?string, submitted_at: ?string, seo_title: ?string, seo_description: ?string, noindex: bool, views_count: int, views_public: bool, last_viewed_at: ?string, created_at: string, updated_at: string}|null
+ * @return array{id: string, owner_id: string, category_id: string, slug: string, title: string, body: string, price: ?float, currency: string, negotiable: bool, location: ?string, make: ?string, model: ?string, year: ?int, mileage: ?int, engine_volume: ?float, engine_power: ?int, fuel: ?string, transmission: ?string, drive: ?string, body_type: ?string, color: ?string, condition_type: ?string, owners_count: ?int, vin: ?string, exchange: bool, seller_type: string, salon_name: ?string, image: ?string, status: string, expires_at: ?string, boosted_at: ?string, featured_until: ?string, moderation_note: ?string, submitted_at: ?string, seo_title: ?string, seo_description: ?string, noindex: bool, views_count: int, views_public: bool, last_viewed_at: ?string, created_at: string, updated_at: string}|null
  */
 function classifiedsListingAnyStatus(string $slug): ?array
 {
@@ -222,7 +245,7 @@ function classifiedsListingSlugTaken(string $slug, string $exceptId = ''): bool
  *
  * @param array<string, string> $post
  * @param string $exceptId объявление, которое правим: своя ссылка не считается занятой
- * @return array{errors: array<string, string>, values: array{title: string, slug: string, category: string, body: string, price: string, price_float: ?float, negotiable: int, location: string, status: string, seo_title: string, seo_description: string, noindex: int, views_public: int}}
+ * @return array{errors: array<string, string>, values: array{title: string, slug: string, category: string, body: string, price: string, price_float: ?float, negotiable: int, location: string, status: string, seo_title: string, seo_description: string, noindex: int, views_public: int, make: string, model: string, year: ?int, mileage: ?int, engine_volume: ?float, engine_power: ?int, fuel: string, transmission: string, drive: string, body_type: string, color: string, condition_type: string, owners_count: ?int, vin: string, exchange: int, seller_type: string, salon_name: string}}
  */
 function classifiedsValidateListing(array $post, string $exceptId = ''): array
 {
@@ -241,6 +264,35 @@ function classifiedsValidateListing(array $post, string $exceptId = ''): array
     $noindex = ($post['noindex'] ?? '') === '1' ? 1 : 0;
     // Показывать ли счётчик просмотров гостям: решает владелец, по умолнию показываем.
     $viewsPublic = ($post['views_public'] ?? '') === '1' ? 1 : 0;
+
+    // Автомобильный блок: поля необязательные, но заполненные значения проверяются строго.
+    $make = trim((string) ($post['make'] ?? ''));
+    $model = trim((string) ($post['model'] ?? ''));
+    $yearRaw = trim((string) ($post['year'] ?? ''));
+    $mileageRaw = str_replace(' ', '', trim((string) ($post['mileage'] ?? '')));
+    $engineVolumeRaw = str_replace([' ', ','], ['', '.'], trim((string) ($post['engine_volume'] ?? '')));
+    $enginePowerRaw = str_replace(' ', '', trim((string) ($post['engine_power'] ?? '')));
+    $fuel = trim((string) ($post['fuel'] ?? ''));
+    $transmission = trim((string) ($post['transmission'] ?? ''));
+    $drive = trim((string) ($post['drive'] ?? ''));
+    $bodyType = trim((string) ($post['body_type'] ?? ''));
+    $color = trim((string) ($post['color'] ?? ''));
+    $conditionType = strtoupper(trim((string) ($post['condition_type'] ?? '')));
+    $ownersRaw = str_replace(' ', '', trim((string) ($post['owners_count'] ?? '')));
+    $vin = strtoupper((string) preg_replace('/\s+/', '', trim((string) ($post['vin'] ?? ''))));
+    $exchange = ($post['exchange'] ?? '') === '1' ? 1 : 0;
+    $sellerType = strtoupper(trim((string) ($post['seller_type'] ?? '')));
+    $salonName = trim((string) ($post['salon_name'] ?? ''));
+
+    if ($sellerType === '') {
+        $sellerType = 'PRIVATE';
+    }
+
+    $year = null;
+    $mileage = null;
+    $engineVolume = null;
+    $enginePower = null;
+    $ownersCount = null;
 
     if ($title === '') {
         $errors['title'] = 'Заголовок пустой — напишите, о чём объявление.';
@@ -297,6 +349,105 @@ function classifiedsValidateListing(array $post, string $exceptId = ''): array
         $errors['seo_description'] = 'SEO-описание длиннее 300 символов — сократите.';
     }
 
+    if (mb_strlen($make) > CLASSIFIEDS_MAKE_MAX) {
+        $errors['make'] = 'Марка длиннее ' . CLASSIFIEDS_MAKE_MAX . ' символов — сократите.';
+    }
+
+    if (mb_strlen($model) > CLASSIFIEDS_MODEL_MAX) {
+        $errors['model'] = 'Модель длиннее ' . CLASSIFIEDS_MODEL_MAX . ' символов — сократите.';
+    }
+
+    if ($yearRaw !== '') {
+        $yearNumber = preg_match('/^\d{4}$/', $yearRaw) === 1 ? (int) $yearRaw : 0;
+
+        if ($yearNumber < CLASSIFIEDS_YEAR_MIN || $yearNumber > CLASSIFIEDS_YEAR_MAX) {
+            $errors['year'] = 'Год выпуска — четыре цифры от ' . CLASSIFIEDS_YEAR_MIN . ' до ' . CLASSIFIEDS_YEAR_MAX . '.';
+        } else {
+            $year = $yearNumber;
+        }
+    }
+
+    if ($mileageRaw !== '') {
+        if (preg_match('/^\d{1,7}$/', $mileageRaw) !== 1 || (int) $mileageRaw > CLASSIFIEDS_MILEAGE_MAX) {
+            $errors['mileage'] = 'Пробег — целое число километров до ' . number_format(CLASSIFIEDS_MILEAGE_MAX, 0, ',', ' ') . '.';
+        } else {
+            $mileage = (int) $mileageRaw;
+        }
+    }
+
+    if ($engineVolumeRaw !== '') {
+        if (preg_match('/^\d{1,2}(\.\d)?$/', $engineVolumeRaw) !== 1
+            || (float) $engineVolumeRaw <= 0
+            || (float) $engineVolumeRaw > CLASSIFIEDS_ENGINE_VOLUME_MAX) {
+            $errors['engine_volume'] = 'Объём двигателя — от 0,1 до ' . CLASSIFIEDS_ENGINE_VOLUME_MAX . ' л, например 1.6.';
+        } else {
+            $engineVolume = (float) $engineVolumeRaw;
+        }
+    }
+
+    if ($enginePowerRaw !== '') {
+        if (preg_match('/^\d{1,4}$/', $enginePowerRaw) !== 1
+            || (int) $enginePowerRaw < 1
+            || (int) $enginePowerRaw > CLASSIFIEDS_ENGINE_POWER_MAX) {
+            $errors['engine_power'] = 'Мощность — целое число от 1 до ' . CLASSIFIEDS_ENGINE_POWER_MAX . ' л.с.';
+        } else {
+            $enginePower = (int) $enginePowerRaw;
+        }
+    }
+
+    $enumChecks = [
+        'fuel' => ['Топливо', $fuel, CLASSIFIEDS_FUELS],
+        'transmission' => ['Коробка передач', $transmission, CLASSIFIEDS_TRANSMISSIONS],
+        'drive' => ['Привод', $drive, CLASSIFIEDS_DRIVES],
+        'body_type' => ['Кузов', $bodyType, CLASSIFIEDS_BODY_TYPES],
+    ];
+
+    foreach ($enumChecks as $key => [$label, $value, $choices]) {
+        if ($value !== '' && !in_array($value, $choices, true)) {
+            $errors[$key] = $label . ' — выберите значение из списка.';
+        }
+    }
+
+    if (mb_strlen($color) > CLASSIFIEDS_COLOR_MAX) {
+        $errors['color'] = 'Цвет длиннее ' . CLASSIFIEDS_COLOR_MAX . ' символов — сократите.';
+    }
+
+    if ($conditionType !== '' && !array_key_exists($conditionType, CLASSIFIEDS_VEHICLE_CONDITIONS)) {
+        $errors['condition_type'] = 'Состояние — выберите «Новый» или «С пробегом».';
+        $conditionType = '';
+    }
+
+    if ($ownersRaw !== '') {
+        if (preg_match('/^\d{1,2}$/', $ownersRaw) !== 1 || (int) $ownersRaw > CLASSIFIEDS_OWNERS_MAX) {
+            $errors['owners_count'] = 'Число владельцев — от 0 до ' . CLASSIFIEDS_OWNERS_MAX . '.';
+        } else {
+            $ownersCount = (int) $ownersRaw;
+        }
+    }
+
+    if ($vin !== '') {
+        if (preg_match('/^[A-HJ-NPR-Z0-9]{17}$/', $vin) !== 1) {
+            $errors['vin'] = 'VIN — 17 латинских букв и цифр без I, O и Q.';
+        }
+    }
+
+    if (!array_key_exists($sellerType, CLASSIFIEDS_SELLER_TYPES)) {
+        $errors['seller_type'] = 'Тип продавца — выберите частное лицо или автосалон.';
+        $sellerType = 'PRIVATE';
+    }
+
+    if ($sellerType === 'SALON') {
+        if ($salonName === '') {
+            $errors['salon_name'] = 'Укажите название автосалона.';
+        }
+    } else {
+        $salonName = '';
+    }
+
+    if (mb_strlen($salonName) > CLASSIFIEDS_SALON_MAX) {
+        $errors['salon_name'] = 'Название автосалона длиннее ' . CLASSIFIEDS_SALON_MAX . ' символов — сократите.';
+    }
+
     return [
         'errors' => $errors,
         'values' => [
@@ -313,6 +464,23 @@ function classifiedsValidateListing(array $post, string $exceptId = ''): array
             'seo_description' => $seoDescription,
             'noindex' => $noindex,
             'views_public' => $viewsPublic,
+            'make' => $make,
+            'model' => $model,
+            'year' => $year,
+            'mileage' => $mileage,
+            'engine_volume' => $engineVolume,
+            'engine_power' => $enginePower,
+            'fuel' => $fuel,
+            'transmission' => $transmission,
+            'drive' => $drive,
+            'body_type' => $bodyType,
+            'color' => $color,
+            'condition_type' => $conditionType,
+            'owners_count' => $ownersCount,
+            'vin' => $vin,
+            'exchange' => $exchange,
+            'seller_type' => $sellerType,
+            'salon_name' => $salonName,
         ],
     ];
 }
@@ -354,6 +522,23 @@ function classifiedsCreateListing(string $ownerId, array $values, ?DateTimeImmut
                 'currency' => (string) ($values['currency'] ?? CLASSIFIEDS_CURRENCY),
                 'negotiable' => (int) $values['negotiable'],
                 'location' => (string) $values['location'] !== '' ? (string) $values['location'] : null,
+                'make' => (string) ($values['make'] ?? '') !== '' ? (string) $values['make'] : null,
+                'model' => (string) ($values['model'] ?? '') !== '' ? (string) $values['model'] : null,
+                'year' => $values['year'] ?? null,
+                'mileage' => $values['mileage'] ?? null,
+                'engine_volume' => $values['engine_volume'] ?? null,
+                'engine_power' => $values['engine_power'] ?? null,
+                'fuel' => (string) ($values['fuel'] ?? '') !== '' ? (string) $values['fuel'] : null,
+                'transmission' => (string) ($values['transmission'] ?? '') !== '' ? (string) $values['transmission'] : null,
+                'drive' => (string) ($values['drive'] ?? '') !== '' ? (string) $values['drive'] : null,
+                'body_type' => (string) ($values['body_type'] ?? '') !== '' ? (string) $values['body_type'] : null,
+                'color' => (string) ($values['color'] ?? '') !== '' ? (string) $values['color'] : null,
+                'condition_type' => (string) ($values['condition_type'] ?? '') !== '' ? (string) $values['condition_type'] : null,
+                'owners_count' => $values['owners_count'] ?? null,
+                'vin' => (string) ($values['vin'] ?? '') !== '' ? (string) $values['vin'] : null,
+                'exchange' => (int) ($values['exchange'] ?? 0) === 1 ? 1 : 0,
+                'seller_type' => (string) ($values['seller_type'] ?? 'PRIVATE') === 'SALON' ? 'SALON' : 'PRIVATE',
+                'salon_name' => (string) ($values['salon_name'] ?? '') !== '' ? (string) $values['salon_name'] : null,
                 'image' => isset($values['image']) && (string) $values['image'] !== '' ? (string) $values['image'] : null,
                 'status' => (string) $values['status'],
                 'expires_at' => (string) $values['status'] === 'PUBLISHED' ? classifiedsListingNewExpiry($moment) : null,
@@ -440,8 +625,11 @@ function classifiedsUpdateListing(string $id, array $values, ?DateTimeImmutable 
         tx(static function () use ($id, $values, $status, $expiresAt, $moderationNote, $submittedAt, $moment): void {
             run(
                 'UPDATE ' . t('classifieds_listing')
-                . ' SET category_id = ?, slug = ?, title = ?, body = ?, price = ?, negotiable = ?, location = ?,' .
-                ' image = ?, status = ?, expires_at = ?, moderation_note = ?, submitted_at = ?, seo_title = ?, seo_description = ?, noindex = ?, views_public = ?, updated_at = ? WHERE id = ?',
+                . ' SET category_id = ?, slug = ?, title = ?, body = ?, price = ?, negotiable = ?, location = ?,'
+                . ' make = ?, model = ?, year = ?, mileage = ?, engine_volume = ?, engine_power = ?, fuel = ?,'
+                . ' transmission = ?, drive = ?, body_type = ?, color = ?, condition_type = ?, owners_count = ?,'
+                . ' vin = ?, exchange = ?, seller_type = ?, salon_name = ?,'
+                . ' image = ?, status = ?, expires_at = ?, moderation_note = ?, submitted_at = ?, seo_title = ?, seo_description = ?, noindex = ?, views_public = ?, updated_at = ? WHERE id = ?',
                 [
                     (string) $values['category'],
                     (string) $values['slug'],
@@ -450,6 +638,23 @@ function classifiedsUpdateListing(string $id, array $values, ?DateTimeImmutable 
                     $values['price_float'],
                     (int) $values['negotiable'],
                     (string) $values['location'] !== '' ? (string) $values['location'] : null,
+                    (string) ($values['make'] ?? '') !== '' ? (string) $values['make'] : null,
+                    (string) ($values['model'] ?? '') !== '' ? (string) $values['model'] : null,
+                    $values['year'] ?? null,
+                    $values['mileage'] ?? null,
+                    $values['engine_volume'] ?? null,
+                    $values['engine_power'] ?? null,
+                    (string) ($values['fuel'] ?? '') !== '' ? (string) $values['fuel'] : null,
+                    (string) ($values['transmission'] ?? '') !== '' ? (string) $values['transmission'] : null,
+                    (string) ($values['drive'] ?? '') !== '' ? (string) $values['drive'] : null,
+                    (string) ($values['body_type'] ?? '') !== '' ? (string) $values['body_type'] : null,
+                    (string) ($values['color'] ?? '') !== '' ? (string) $values['color'] : null,
+                    (string) ($values['condition_type'] ?? '') !== '' ? (string) $values['condition_type'] : null,
+                    $values['owners_count'] ?? null,
+                    (string) ($values['vin'] ?? '') !== '' ? (string) $values['vin'] : null,
+                    (int) ($values['exchange'] ?? 0) === 1 ? 1 : 0,
+                    (string) ($values['seller_type'] ?? 'PRIVATE') === 'SALON' ? 'SALON' : 'PRIVATE',
+                    (string) ($values['salon_name'] ?? '') !== '' ? (string) $values['salon_name'] : null,
                     isset($values['image']) && (string) $values['image'] !== '' ? (string) $values['image'] : null,
                     $status,
                     $expiresAt,
@@ -603,6 +808,23 @@ function classifiedsListingClone(string $id, string $ownerId, ?DateTimeImmutable
             'currency' => (string) $listing['currency'],
             'negotiable' => $listing['negotiable'] ? 1 : 0,
             'location' => $listing['location'],
+            'make' => $listing['make'] ?? null,
+            'model' => $listing['model'] ?? null,
+            'year' => $listing['year'] ?? null,
+            'mileage' => $listing['mileage'] ?? null,
+            'engine_volume' => $listing['engine_volume'] ?? null,
+            'engine_power' => $listing['engine_power'] ?? null,
+            'fuel' => $listing['fuel'] ?? null,
+            'transmission' => $listing['transmission'] ?? null,
+            'drive' => $listing['drive'] ?? null,
+            'body_type' => $listing['body_type'] ?? null,
+            'color' => $listing['color'] ?? null,
+            'condition_type' => $listing['condition_type'] ?? null,
+            'owners_count' => $listing['owners_count'] ?? null,
+            'vin' => $listing['vin'] ?? null,
+            'exchange' => !empty($listing['exchange']) ? 1 : 0,
+            'seller_type' => (string) ($listing['seller_type'] ?? 'PRIVATE') === 'SALON' ? 'SALON' : 'PRIVATE',
+            'salon_name' => $listing['salon_name'] ?? null,
             'image' => null,
             'status' => 'DRAFT',
             'expires_at' => null,

@@ -73,6 +73,7 @@ function classifiedsCategoryPage(array $params = []): void
         'category_ids' => $ids,
         'q' => $state['q'],
         'filters' => $filters['values'],
+        'auto' => $state['auto'],
         'sort' => $state['sort'],
         'view' => $state['view'],
     ], $page);
@@ -81,12 +82,15 @@ function classifiedsCategoryPage(array $params = []): void
         'sort' => $state['sort'],
         'view' => $state['view'],
         'filters' => $filters['values'],
+        'auto' => $state['auto'],
     ];
+    $showAuto = classifiedsCategoryIsAuto((string) $category['id']);
 
     render('classifieds/category', [
         'category' => $category,
         'categories' => classifiedsCategoryVisible(),
         'attributes' => $attributes,
+        'showAuto' => $showAuto,
         'list' => $feed,
         'total' => $feed['total'],
         'state' => $feedState,
@@ -95,7 +99,7 @@ function classifiedsCategoryPage(array $params = []): void
     ], [
         'title' => (string) $category['title'] . ' — доска объявлений',
         'description' => 'Объявления в категории «' . (string) $category['title'] . '».',
-        'noindex' => $feed['current'] > 1 || $state['q'] !== '' || $filters['active'],
+        'noindex' => $feed['current'] > 1 || $state['q'] !== '' || $filters['active'] || $state['auto'] !== [],
     ]);
 }
 
@@ -106,6 +110,7 @@ function classifiedsSearchPage(array $params = []): void
     $state = classifiedsFeedState($_GET);
     $feed = classifiedsListingFeed([
         'q' => $state['q'],
+        'auto' => $state['auto'],
         'sort' => $state['sort'],
         'view' => $state['view'],
     ], $page);
@@ -114,6 +119,7 @@ function classifiedsSearchPage(array $params = []): void
         'sort' => $state['sort'],
         'view' => $state['view'],
         'filters' => [],
+        'auto' => $state['auto'],
     ];
 
     render('classifieds/search', [
@@ -123,6 +129,7 @@ function classifiedsSearchPage(array $params = []): void
         'q' => $state['q'],
         'state' => $feedState,
         'base' => '/classifieds/search',
+        'showAuto' => true,
     ], [
         'title' => $state['q'] !== '' ? 'Поиск: ' . $state['q'] . ' — доска объявлений' : 'Поиск объявлений — доска',
         'description' => 'Поиск частных объявлений по словам.',

@@ -288,7 +288,7 @@ function commerceProductEdit(array $params = []): void
  */
 function commerceRenderProductFormFailure(?array $product, array $errors, array $values): void
 {
-    $input = formValues($_POST, ['title', 'slug', 'sku', 'lead_text', 'cover', 'brand', 'barcode', 'currency', 'status', 'stock', 'seo_title', 'seo_description']);
+    $input = formValues($_POST, ['title', 'slug', 'sku', 'lead_text', 'cover', 'brand', 'barcode', 'currency', 'status', 'stock', 'seo_title', 'seo_description', 'oem', 'part_condition', 'car_make', 'car_model', 'year_from', 'year_to', 'warranty_months', 'fitment_notes']);
     $chosen = array_values(array_map('strval', (array) ($values['categories'] ?? [])));
 
     render('commerce/admin/product-form', array_merge([

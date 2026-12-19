@@ -38,7 +38,7 @@ declare(strict_types=1);
 
     <form method="get" action="/shop" class="flex flex-wrap items-end gap-3">
         <label class="text-sm">
-            <span class="mb-1 block text-ink/70">Поиск по товару, артикулу и варианту</span>
+            <span class="mb-1 block text-ink/70">Поиск по названию, артикулу, OEM или автомобилю</span>
             <input type="search" name="q" maxlength="80" value="<?= e($query) ?>"
                    class="w-64 min-h-[44px] rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm" />
         </label>

@@ -60,6 +60,14 @@ function commerceValidateProduct(array $post, string $currentSlug, array $catego
         'cover' => commerceCoverPath($coverRaw),
         'brand' => trim((string) ($post['brand'] ?? '')),
         'barcode' => trim((string) ($post['barcode'] ?? '')),
+        'oem' => trim((string) ($post['oem'] ?? '')),
+        'part_condition' => strtoupper(trim((string) ($post['part_condition'] ?? ''))),
+        'car_make' => trim((string) ($post['car_make'] ?? '')),
+        'car_model' => trim((string) ($post['car_model'] ?? '')),
+        'year_from' => trim((string) ($post['year_from'] ?? '')),
+        'year_to' => trim((string) ($post['year_to'] ?? '')),
+        'warranty_months' => trim((string) ($post['warranty_months'] ?? '')),
+        'fitment_notes' => trim((string) ($post['fitment_notes'] ?? '')),
         'price_retail' => trim((string) ($post['price_retail'] ?? '')),
         'price_promo' => trim((string) ($post['price_promo'] ?? '')),
         'price_cost' => trim((string) ($post['price_cost'] ?? '')),
@@ -150,6 +158,59 @@ function commerceValidateProduct(array $post, string $currentSlug, array $catego
     if (mb_strlen($fields['barcode']) > 64) {
         $errors['barcode'] = 'Штрихкод не длиннее 64 символов.';
     }
+
+    // Поля автозапчасти: необязательные, но заполненные значения проверяются по границам.
+    if ($fields['part_condition'] === '') {
+        $fields['part_condition'] = 'NEW';
+    }
+    if (!in_array($fields['part_condition'], COMMERCE_PART_CONDITIONS, true)) {
+        $errors['part_condition'] = 'Состояние запчасти — выберите «Новый» или «Б/у».';
+        $fields['part_condition'] = 'NEW';
+    }
+    if (mb_strlen($fields['oem']) > COMMERCE_OEM_MAX) {
+        $errors['oem'] = 'OEM-номер не длиннее ' . COMMERCE_OEM_MAX . ' символов.';
+    }
+    if (mb_strlen($fields['car_make']) > COMMERCE_CAR_MAKE_MAX) {
+        $errors['car_make'] = 'Марка автомобиля не длиннее ' . COMMERCE_CAR_MAKE_MAX . ' символов.';
+    }
+    if (mb_strlen($fields['car_model']) > COMMERCE_CAR_MODEL_MAX) {
+        $errors['car_model'] = 'Модель автомобиля не длиннее ' . COMMERCE_CAR_MODEL_MAX . ' символов.';
+    }
+    if (mb_strlen($fields['fitment_notes']) > COMMERCE_FITMENT_MAX) {
+        $errors['fitment_notes'] = 'Примечание по применяемости не длиннее ' . COMMERCE_FITMENT_MAX . ' символов.';
+    }
+
+    $years = [];
+    foreach (['year_from' => 'Год выпуска «от»', 'year_to' => 'Год выпуска «до»'] as $yearField => $yearLabel) {
+        $raw = $fields[$yearField];
+
+        if ($raw === '') {
+            $years[$yearField] = null;
+
+            continue;
+        }
+
+        if (preg_match('/^\d{4}$/', $raw) !== 1 || (int) $raw < COMMERCE_AUTO_YEAR_MIN || (int) $raw > COMMERCE_AUTO_YEAR_MAX) {
+            $errors[$yearField] = $yearLabel . ' — четыре цифры от ' . COMMERCE_AUTO_YEAR_MIN . ' до ' . COMMERCE_AUTO_YEAR_MAX . '.';
+            $years[$yearField] = null;
+
+            continue;
+        }
+
+        $years[$yearField] = (int) $raw;
+    }
+
+    if ($years['year_from'] !== null && $years['year_to'] !== null && $years['year_from'] > $years['year_to']) {
+        $errors['year_to'] = 'Год «до» не может быть меньше года «от».';
+    }
+
+    if ($fields['warranty_months'] !== '') {
+        if (preg_match('/^\d{1,3}$/', $fields['warranty_months']) !== 1
+            || (int) $fields['warranty_months'] > COMMERCE_WARRANTY_MAX_MONTHS) {
+            $errors['warranty_months'] = 'Гарантия — целое число месяцев от 0 до ' . COMMERCE_WARRANTY_MAX_MONTHS . '.';
+        }
+    }
+
     if (mb_strlen($fields['lead_text']) > COMMERCE_LEAD_MAX) {
         $errors['lead_text'] = 'Краткое описание не длиннее ' . COMMERCE_LEAD_MAX . ' символов.';
     }

@@ -36,6 +36,11 @@ if ($categoryHref !== '') {
 }
 
 $breadcrumbs[] = ['label' => (string) $listing['title'], 'href' => ''];
+$vehicleSpecs = classifiedsVehicleSpecs($listing);
+$conditionLabel = classifiedsVehicleConditionLabel(isset($listing['condition_type']) ? (string) $listing['condition_type'] : null);
+$isSalon = (string) ($listing['seller_type'] ?? 'PRIVATE') === 'SALON';
+$salonName = trim((string) ($listing['salon_name'] ?? ''));
+$salonSuffix = $salonName !== '' ? ': ' . $salonName : '';
 ?>
 <article class="space-y-6">
     <?= partial('partials/breadcrumbs', ['items' => $breadcrumbs]) /* @safe html */ ?>
@@ -65,6 +70,19 @@ $breadcrumbs[] = ['label' => (string) $listing['title'], 'href' => ''];
                 <span><?= e($viewsLabel) ?></span>
             <?php endif; ?>
         </p>
+        <?php if ($conditionLabel !== '' || $isSalon || (int) ($listing['exchange'] ?? 0) === 1): ?>
+            <p class="flex flex-wrap gap-2 text-sm">
+                <?php if ($conditionLabel !== ''): ?>
+                    <span class="rounded-full bg-ink px-3 py-1 font-medium text-cream"><?= e($conditionLabel) ?></span>
+                <?php endif; ?>
+                <?php if ($isSalon): ?>
+                    <span class="rounded-full border border-ink/15 bg-cream px-3 py-1 font-medium">Автосалон<?= e($salonSuffix) ?></span>
+                <?php endif; ?>
+                <?php if ((int) ($listing['exchange'] ?? 0) === 1): ?>
+                    <span class="rounded-full border border-ink/15 bg-cream px-3 py-1 font-medium">Возможен обмен</span>
+                <?php endif; ?>
+            </p>
+        <?php endif; ?>
     </header>
 
     <?php if ((string) ($listing['image'] ?? '') !== ''): ?>
@@ -79,6 +97,20 @@ $breadcrumbs[] = ['label' => (string) $listing['title'], 'href' => ''];
                 </li>
             <?php endforeach; ?>
         </ul>
+    <?php endif; ?>
+
+    <?php if ($vehicleSpecs !== []): ?>
+        <section class="space-y-3">
+            <h2 class="text-xl font-semibold">Автомобиль</h2>
+            <dl class="grid gap-3 rounded-xl border border-ink/10 bg-white p-4 sm:grid-cols-2 lg:grid-cols-3">
+                <?php foreach ($vehicleSpecs as $spec): ?>
+                    <div class="rounded-lg bg-cream/60 px-3 py-2.5">
+                        <dt class="text-xs uppercase tracking-wide text-ink/60"><?= e($spec['label']) ?></dt>
+                        <dd class="mt-1 font-medium tabular-nums"><?= e($spec['value']) ?></dd>
+                    </div>
+                <?php endforeach; ?>
+            </dl>
+        </section>
     <?php endif; ?>
 
     <?php if ($attributes !== []): ?>

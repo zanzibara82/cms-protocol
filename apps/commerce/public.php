@@ -44,7 +44,7 @@ function commerceShopPage(array $params = []): void
     if ($query !== '') {
         $heading = 'Поиск: «' . $query . '»';
         $intro = (string) $list['total'] . ' ' . commerceSearchNoun((int) $list['total'])
-            . ' по названию, артикулу товара и варианту.';
+            . ' по названию, артикулу, OEM или модели автомобиля.';
     }
 
     render('commerce/shop', [
@@ -330,6 +330,17 @@ function commerceProductJsonLd(array $product, int $priceCents, array $variantOp
     $brand = (string) ($product['brand'] ?? '');
     if ($brand !== '') {
         $out['brand'] = ['@type' => 'Brand', 'name' => $brand];
+    }
+
+    $oem = trim((string) ($product['oem'] ?? ''));
+    if ($oem !== '') {
+        $out['mpn'] = $oem;
+    }
+
+    if ($out['offers']['@type'] === 'Offer') {
+        $out['offers']['itemCondition'] = (string) ($product['part_condition'] ?? 'NEW') === 'USED'
+            ? 'https://schema.org/UsedCondition'
+            : 'https://schema.org/NewCondition';
     }
 
     $lead = (string) ($product['lead_text'] ?? '');

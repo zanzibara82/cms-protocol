@@ -9,6 +9,7 @@ declare(strict_types=1);
 // Колонки, не раскрывающие потрохов товара (sku — артикул для витрины и учёта, не потрохи):
 // карточка и списки используют только их.
 const COMMERCE_CARD_COLUMNS = 'p.id, p.slug, p.title, p.sku, p.lead_text, p.cover, p.brand, p.status,'
+    . ' p.oem, p.part_condition, p.car_make, p.car_model, p.year_from, p.year_to, p.warranty_months, p.fitment_notes,'
     . ' p.price_retail, p.price_promo, p.currency, p.stock, p.created_at';
 
 // Товар на витрине по адресу ищется среди опубликованных: черновик светится только
@@ -337,8 +338,8 @@ function commerceProductList(array $filter): array
     $query = (string) ($filter['q'] ?? '');
     if ($query !== '') {
         $needle = '%' . escapeLike($query) . '%';
-        $clauses = ['p.title LIKE ?', 'p.sku LIKE ?'];
-        $queryArgs = [$needle, $needle];
+        $clauses = ['p.title LIKE ?', 'p.sku LIKE ?', 'p.oem LIKE ?', 'p.car_make LIKE ?', 'p.car_model LIKE ?'];
+        $queryArgs = [$needle, $needle, $needle, $needle, $needle];
 
         // Варианты товара участвуют в поиске витрины: SKU и название варианта ведут
         // к товару. Админ-список ищет только по товару — тонкая настройка хранится здесь.
@@ -459,6 +460,14 @@ function commerceCreateProduct(array $values, ?DateTimeImmutable $now = null, ar
                 'body' => $values['body'] !== [] ? json_encode($values['body'], JSON_UNESCAPED_UNICODE) : null,
                 'brand' => (string) $fields['brand'] !== '' ? (string) $fields['brand'] : null,
                 'barcode' => (string) $fields['barcode'] !== '' ? (string) $fields['barcode'] : null,
+                'oem' => (string) ($fields['oem'] ?? '') !== '' ? (string) $fields['oem'] : null,
+                'part_condition' => (string) ($fields['part_condition'] ?? 'NEW') === 'USED' ? 'USED' : 'NEW',
+                'car_make' => (string) ($fields['car_make'] ?? '') !== '' ? (string) $fields['car_make'] : null,
+                'car_model' => (string) ($fields['car_model'] ?? '') !== '' ? (string) $fields['car_model'] : null,
+                'year_from' => (string) ($fields['year_from'] ?? '') !== '' ? (int) $fields['year_from'] : null,
+                'year_to' => (string) ($fields['year_to'] ?? '') !== '' ? (int) $fields['year_to'] : null,
+                'warranty_months' => (string) ($fields['warranty_months'] ?? '') !== '' ? (int) $fields['warranty_months'] : null,
+                'fitment_notes' => (string) ($fields['fitment_notes'] ?? '') !== '' ? (string) $fields['fitment_notes'] : null,
                 'price_retail' => (float) $prices['price_retail'],
                 'price_promo' => $prices['price_promo'],
                 'price_cost' => $prices['price_cost'],
@@ -545,7 +554,9 @@ function commerceUpdateProduct(string $id, array $values, string $previousSlug, 
             contentRevisionGuard('product', $id, $revisionMeta, $moment);
             run(
                 'UPDATE ' . t('commerce_product') . ' SET slug = ?, sku = ?, title = ?, lead_text = ?, cover = ?, body = ?,'
-                . ' brand = ?, barcode = ?, price_retail = ?, price_promo = ?, price_cost = ?, currency = ?,'
+                . ' brand = ?, barcode = ?, oem = ?, part_condition = ?, car_make = ?, car_model = ?,'
+                . ' year_from = ?, year_to = ?, warranty_months = ?, fitment_notes = ?,'
+                . ' price_retail = ?, price_promo = ?, price_cost = ?, currency = ?,'
                 . ' stock = ?, status = ?, seo_title = ?, seo_description = ?, noindex = ?, updated_at = ?'
                 . ' WHERE id = ?',
                 [
@@ -557,6 +568,14 @@ function commerceUpdateProduct(string $id, array $values, string $previousSlug, 
                     $values['body'] !== [] ? json_encode($values['body'], JSON_UNESCAPED_UNICODE) : null,
                     (string) $fields['brand'] !== '' ? (string) $fields['brand'] : null,
                     (string) $fields['barcode'] !== '' ? (string) $fields['barcode'] : null,
+                    (string) ($fields['oem'] ?? '') !== '' ? (string) $fields['oem'] : null,
+                    (string) ($fields['part_condition'] ?? 'NEW') === 'USED' ? 'USED' : 'NEW',
+                    (string) ($fields['car_make'] ?? '') !== '' ? (string) $fields['car_make'] : null,
+                    (string) ($fields['car_model'] ?? '') !== '' ? (string) $fields['car_model'] : null,
+                    (string) ($fields['year_from'] ?? '') !== '' ? (int) $fields['year_from'] : null,
+                    (string) ($fields['year_to'] ?? '') !== '' ? (int) $fields['year_to'] : null,
+                    (string) ($fields['warranty_months'] ?? '') !== '' ? (int) $fields['warranty_months'] : null,
+                    (string) ($fields['fitment_notes'] ?? '') !== '' ? (string) $fields['fitment_notes'] : null,
                     (float) $prices['price_retail'],
                     $prices['price_promo'],
                     $prices['price_cost'],

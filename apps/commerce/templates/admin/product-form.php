@@ -50,6 +50,10 @@ $value = static function (string $field) use ($isEdit, $product, $form): string 
         return 'DRAFT';
     }
 
+    if (!$isEdit && $field === 'part_condition') {
+        return 'NEW';
+    }
+
     return '';
 };
 
@@ -192,6 +196,28 @@ foreach ($categories as $row) {
 
 $fieldset .= '</div></fieldset>';
 
+$autoBlock = '<fieldset class="space-y-3 mt-6 rounded-lg border border-ink/10 bg-cream/40 p-4">'
+    . '<legend class="text-sm font-medium">Для автозапчастей</legend>'
+    . '<p class="text-sm text-ink/70">Заполните, если товар — автозапчасть: OEM и применяемость появятся в карточке и участвуют в поиске витрины.</p>'
+    . '<div class="grid gap-4 sm:grid-cols-3">'
+    . $textField('oem', 'OEM-номер (необязательно)', 'oem', (string) COMMERCE_OEM_MAX)
+    . '<label class="block" for="part_condition">'
+    . '<span class="text-sm text-ink/70">Состояние запчасти</span>'
+    . '<select class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $isError('part_condition') . ' px-3 py-2" id="part_condition" name="part_condition">';
+foreach (COMMERCE_PART_CONDITION_LABELS as $code => $label) {
+    $autoBlock .= '<option value="' . e($code) . '"' . ($value('part_condition') === $code ? ' selected' : '') . '>'
+        . e($label) . '</option>';
+}
+$autoBlock .= '</select>' . $fieldError('part_condition') . '</label>'
+    . $textField('car_make', 'Марка автомобиля (необязательно)', 'car_make', (string) COMMERCE_CAR_MAKE_MAX)
+    . $textField('car_model', 'Модель автомобиля (необязательно)', 'car_model', (string) COMMERCE_CAR_MODEL_MAX)
+    . $textField('year_from', 'Год выпуска от', 'year_from', '4')
+    . $textField('year_to', 'Год выпуска до', 'year_to', '4')
+    . $textField('warranty_months', 'Гарантия, месяцев', 'warranty_months', '3')
+    . '</div>'
+    . $textField('fitment_notes', 'Примечание по применяемости (необязательно)', 'fitment_notes', (string) COMMERCE_FITMENT_MAX, true)
+    . '</fieldset>';
+
 $indexBlock = '<fieldset class="space-y-2 mt-6">'
     . '<legend class="text-sm text-ink/70">Индексация</legend>'
     . '<div class="flex flex-wrap gap-x-4">'
@@ -289,6 +315,7 @@ $content = $nav
     . $coverBlock
     . $formPrices
     . $fieldset
+    . $autoBlock
     . $attributesBlock
     . $indexBlock
     . $seoBlock

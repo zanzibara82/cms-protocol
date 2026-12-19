@@ -11,10 +11,11 @@ declare(strict_types=1);
  * @var list<array{id: string, category_id: string, key_slug: string, title: string, kind: string, unit: string, options: list<string>, required: bool, filterable: bool, order_index: int}> $attributes
  * @var array{rows: list<array<string, mixed>>, total: int, pages: int, current: int} $list
  * @var int $total
- * @var array{q: string, sort: string, view: string, filters: array<string, array{kind: string, value?: string, min?: string, max?: string}>} $state
+ * @var array{q: string, sort: string, view: string, filters: array<string, array{kind: string, value?: string, min?: string, max?: string}>, auto?: array<string, string>} $state
  * @var string $base
+ * @var bool $showAuto
  */
-$activeFilter = $state['filters'] !== [];
+$activeFilter = $state['filters'] !== [] || !empty($state['auto']);
 $listMode = $state['view'] === 'list';
 ?>
 <section class="space-y-6">
@@ -44,7 +45,7 @@ $listMode = $state['view'] === 'list';
         </nav>
     <?php endif; ?>
 
-    <?= partial('classifieds/partials/filters', ['attributes' => $attributes, 'state' => $state, 'base' => $base]) /* @safe html */ ?>
+    <?= partial('classifieds/partials/filters', ['attributes' => $attributes, 'state' => $state, 'base' => $base, 'showAuto' => !empty($showAuto)]) /* @safe html */ ?>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 text-sm">

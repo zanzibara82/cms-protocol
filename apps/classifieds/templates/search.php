@@ -32,7 +32,7 @@ $listMode = $state['view'] === 'list';
         </p>
     </header>
 
-    <?= partial('classifieds/partials/filters', ['attributes' => [], 'state' => $state, 'base' => $base]) /* @safe html */ ?>
+    <?= partial('classifieds/partials/filters', ['attributes' => [], 'state' => $state, 'base' => $base, 'showAuto' => !empty($showAuto)]) /* @safe html */ ?>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 text-sm">

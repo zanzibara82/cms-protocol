@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Тормозные колодки">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111820"/><stop offset="1" stop-color="#27313d"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#f97316" stop-opacity=".34"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" rx="36" fill="url(#bg)"/>
+  <circle cx="400" cy="270" r="250" fill="url(#glow)"/>
+  <circle cx="400" cy="270" r="138" fill="#16222d" stroke="#f8fafc" stroke-width="14"/>
+  <circle cx="400" cy="270" r="58" fill="#0f1720" stroke="#94a3b8" stroke-width="10"/>
+  <g stroke="#94a3b8" stroke-width="9" stroke-linecap="round">
+    <path d="M400 176v34M400 330v34M306 270h34M460 270h34"/>
+  </g>
+  <path d="M492 190c54 38 54 122 0 160l-52 34v-70l-24-44 24-46v-68z" fill="#f59e0b" stroke="#f8fafc" stroke-width="10" stroke-linejoin="round"/>
+  <text x="400" y="525" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="3">ТОРМОЗА · ПЕРЕД</text>
+</svg>

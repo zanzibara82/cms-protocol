@@ -9,7 +9,7 @@ declare(strict_types=1);
 return [
     'id' => 'classifieds',
     'title' => 'Доска объявлений',
-    'version' => '1.5.0',
+    'version' => '1.6.0',
     'requiresCore' => '1.1.0',
     'themeSupports' => ['app-styles'],
     'privatePaths' => ['/classifieds/admin'],

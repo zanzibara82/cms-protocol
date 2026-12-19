@@ -30,6 +30,21 @@ foreach ($categories as $category) {
 }
 
 $breadcrumbs[] = ['label' => (string) $product['title'], 'href' => ''];
+
+$oem = trim((string) ($product['oem'] ?? ''));
+$carMake = trim((string) ($product['car_make'] ?? ''));
+$carModel = trim((string) ($product['car_model'] ?? ''));
+$vehicleLabel = trim($carMake . ' ' . $carModel);
+$yearFrom = ($product['year_from'] ?? null) !== null ? (int) $product['year_from'] : null;
+$yearTo = ($product['year_to'] ?? null) !== null ? (int) $product['year_to'] : null;
+$yearsLabel = $yearFrom !== null && $yearTo !== null
+    ? $yearFrom . '–' . $yearTo
+    : ($yearFrom !== null ? 'от ' . $yearFrom : ($yearTo !== null ? 'до ' . $yearTo : ''));
+$warrantyMonths = ($product['warranty_months'] ?? null) !== null ? (int) $product['warranty_months'] : null;
+$fitmentNotes = trim((string) ($product['fitment_notes'] ?? ''));
+$conditionCode = (string) ($product['part_condition'] ?? 'NEW');
+$hasAutoFields = $oem !== '' || $vehicleLabel !== '' || $yearsLabel !== '' || $warrantyMonths !== null
+    || $fitmentNotes !== '' || $conditionCode === 'USED';
 ?>
 <article class="space-y-8">
     <?= partial('partials/breadcrumbs', ['items' => $breadcrumbs]) /* @safe html */ ?>
@@ -124,6 +139,30 @@ $breadcrumbs[] = ['label' => (string) $product['title'], 'href' => ''];
         <?php if ((string) ($product['barcode'] ?? '') !== ''): ?>
             <dt class="font-medium text-ink/70">Штрихкод</dt>
             <dd class="tabular-nums"><?= e((string) $product['barcode']) ?></dd>
+        <?php endif; ?>
+        <?php if ($oem !== ''): ?>
+            <dt class="font-medium text-ink/70">OEM-номер</dt>
+            <dd class="tabular-nums"><?= e($oem) ?></dd>
+        <?php endif; ?>
+        <?php if ($hasAutoFields): ?>
+            <dt class="font-medium text-ink/70">Состояние запчасти</dt>
+            <dd><?= e((string) (COMMERCE_PART_CONDITION_LABELS[$conditionCode] ?? COMMERCE_PART_CONDITION_LABELS['NEW'])) ?></dd>
+            <?php if ($vehicleLabel !== ''): ?>
+                <dt class="font-medium text-ink/70">Автомобиль</dt>
+                <dd><?= e($vehicleLabel) ?></dd>
+            <?php endif; ?>
+            <?php if ($yearsLabel !== ''): ?>
+                <dt class="font-medium text-ink/70">Годы выпуска</dt>
+                <dd class="tabular-nums"><?= e($yearsLabel) ?></dd>
+            <?php endif; ?>
+            <?php if ($warrantyMonths !== null): ?>
+                <dt class="font-medium text-ink/70">Гарантия</dt>
+                <dd class="tabular-nums"><?= e($warrantyMonths . ' мес.') ?></dd>
+            <?php endif; ?>
+            <?php if ($fitmentNotes !== ''): ?>
+                <dt class="font-medium text-ink/70">Применяемость</dt>
+                <dd><?= e($fitmentNotes) ?></dd>
+            <?php endif; ?>
         <?php endif; ?>
         <?php if ($variants === []): ?>
             <dt class="font-medium text-ink/70">Наличие</dt>

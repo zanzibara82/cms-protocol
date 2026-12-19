@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Моторное масло 5W-30">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e1720"/><stop offset="1" stop-color="#1d2c3b"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity=".38"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" rx="36" fill="url(#bg)"/>
+  <circle cx="400" cy="290" r="250" fill="url(#glow)"/>
+  <g fill="none" stroke="#f8fafc" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M335 160h130v52l46 54v190a34 34 0 0 1-34 34H323a34 34 0 0 1-34-34V266l46-54z" fill="#172431"/>
+    <path d="M289 300h222"/>
+    <path d="M324 154h152"/>
+  </g>
+  <path d="M400 330c-35 34-55 60-55 86a55 55 0 0 0 110 0c0-26-20-52-55-86z" fill="#f59e0b"/>
+  <text x="400" y="520" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" letter-spacing="4">5W-30 · 4 Л</text>
+</svg>
