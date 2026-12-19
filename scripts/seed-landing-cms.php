@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-// Тестовая страница о NovaCMS на теме «Лендинг»: возможности ядра, конструктор страниц и
+// Главная страница NovaCMS на теме «Лендинг»: возможности ядра, конструктор страниц и
 // контента, темы и макеты, приложения, экраны админки и факты из README. Скриншоты скопированы
 // из docs/screenshots в public/assets/cms, потому что CSP запрещает чужие хосты.
 //
-// По умолчанию печатает план; --write создаёт или обновляет страницу /test-novacms.
+// По умолчанию печатает план; --write заменяет секции главной (page_id = ''), сохраняет SEO
+// главной, включает макет home_layout=landing и ведёт кнопку «Открыть демо-школу» на /school-example.
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
@@ -21,7 +22,6 @@ set_exception_handler(static function (Throwable $error): void {
 });
 
 $write = array_key_exists('write', getopt('', ['write']));
-$slug = 'test-novacms';
 $asset = static fn (string $name): string => '/assets/cms/' . $name;
 
 /**
@@ -61,7 +61,7 @@ function cmsLandingSections(callable $asset): array
             'note' => '35 видов блоков · 5 приложений · 2 темы · 17 шаблонов · 10 паттернов',
             'buttons' => [
                 ['label' => 'Что умеет', 'href' => '#vozmozhnosti', 'blank' => ''],
-                ['label' => 'Открыть демо-школу', 'href' => '/', 'blank' => ''],
+                ['label' => 'Открыть демо-школу', 'href' => '/school-example', 'blank' => ''],
             ],
         ]),
         cmsLandingSection('nav', [
@@ -200,50 +200,31 @@ function cmsLandingSections(callable $asset): array
 $sections = cmsLandingSections($asset);
 
 if (!$write) {
-    echo 'План: /' . $slug . ' — блоков ' . count($sections) . "\n";
+    echo 'План: главная / — блоков ' . count($sections) . "\n";
     foreach ($sections as $section) {
         echo '  ' . $section['anchor'] . ' — ' . $section['kind'] . ' — ' . $section['title'] . "\n";
     }
-    echo "Добавьте --write, чтобы создать страницу.\n";
+    echo "Добавьте --write, чтобы обновить главную.\n";
     exit(0);
 }
 
-$pageValues = [
-    'title' => 'NovaCMS — сайт, магазин и редакция в одной CMS на PHP',
-    'slug' => $slug,
-    'description' => 'Тестовая страница о NovaCMS на теме «Лендинг»: 35 видов блоков, приложения, экраны и факты из README.',
-    'status' => PAGES_STATUS_PUBLISHED,
-    'noindex' => '1',
-    'layout' => 'landing',
-];
+$removed = 0;
+foreach (pageSections(PAGES_HOME_ID) as $existing) {
+    $deleted = sectionDelete((string) $existing['id']);
 
-$page = findPage($slug);
-
-if ($page === null) {
-    $created = createPage($pageValues);
-
-    if (!$created['ok']) {
-        fwrite(STDERR, 'Отказ: ' . $created['error'] . "\n");
+    if (($deleted['ok'] ?? false) !== true) {
+        fwrite(STDERR, 'Отказ: не удалось убрать прежнюю секцию «' . (string) $existing['sec_key'] . '» — '
+            . (string) ($deleted['error'] ?? '') . "\n");
         exit(1);
     }
 
-    $page = pageById($created['id']);
-} else {
-    $updated = updatePage((string) $page['id'], $pageValues);
-
-    if (!$updated['ok']) {
-        fwrite(STDERR, 'Отказ: ' . $updated['error'] . "\n");
-        exit(1);
-    }
-
-    run('DELETE FROM ' . t('page_section') . ' WHERE page_id = ?', [(string) $page['id']]);
+    $removed++;
 }
 
-$pageId = (string) $page['id'];
 $createdCount = 0;
 
 foreach ($sections as $section) {
-    $result = createSection($pageId, $section);
+    $result = createSection(PAGES_HOME_ID, $section);
 
     if (($result['ok'] ?? false) !== true) {
         fwrite(STDERR, 'Отказ: блок «' . $section['anchor'] . '» — ' . (string) ($result['error'] ?? '') . "\n");
@@ -253,22 +234,30 @@ foreach ($sections as $section) {
     $createdCount++;
 }
 
-pageSeoSave($pageId, [
+setOption('home_layout', 'landing');
+auditLog('page.home_landing_seeded', 'page', PAGES_HOME_ID, ['sections' => $createdCount], 'Главная: лендинг NovaCMS');
+
+$savedSeo = pageSeoSave(PAGES_HOME_ID, [
     'seo_title' => 'NovaCMS — CMS на PHP без Composer: сайт, магазин и редакция',
     'h1' => 'Сайт, магазин и редакция — в одной CMS на PHP',
     'seo_description' => 'NovaCMS: ядро, приложения и конструктор страниц на PHP и MySQL. 35 видов блоков, 5 приложений, темы, макеты, SEO, API и интерфейс с контрастом WCAG AA без Composer-зависимостей.',
-    'canonical' => '/' . $slug,
-    'robots' => 'noindex, nofollow',
+    'canonical' => '/',
+    'robots' => 'index, follow',
     'og_title' => 'NovaCMS — сайт, магазин и редакция в одной CMS',
     'og_description' => 'Ядро, приложения и конструктор страниц на PHP и MySQL. Без Composer-зависимостей.',
     'og_image' => $asset('home.png'),
     'schema_mode' => 'auto',
 ]);
 
+if (!$savedSeo['ok']) {
+    fwrite(STDERR, 'Отказ: SEO главной — ' . (string) $savedSeo['error'] . "\n");
+    exit(1);
+}
+
 $activeTheme = (string) getOption('active_theme');
 
 if ($activeTheme !== 'landing') {
-    echo 'Внимание: активна тема «' . $activeTheme . '», а страница рассчитана на «landing».' . "\n";
+    echo 'Внимание: активна тема «' . $activeTheme . '», а главная рассчитана на «landing».' . "\n";
 }
 
-echo 'Готово: /' . $slug . ' — ' . $createdCount . " блоков.\n";
+echo 'Готово: главная / — ' . $createdCount . ' блоков (убрано прежних: ' . $removed . ").\n";

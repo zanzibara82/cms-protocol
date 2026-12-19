@@ -196,6 +196,46 @@ final class PageLayoutHttpTest extends TestCase
         self::assertStringContainsString('max-width: 900px', $section, 'Своя ширина обязана доехать до стиля');
     }
 
+    public function testМакетГлавнойМеняетсяВАдминкеИУбираетШапку(): void
+    {
+        $this->login();
+        $section = createSection(PAGES_HOME_ID, [
+            'kind' => 'hero',
+            'anchor' => 'glavnaya-bez-shapki',
+            'title' => 'Главная без шапки',
+            'width' => 'full',
+        ]);
+        self::assertTrue($section['ok'], 'секция главной не создалась');
+
+        try {
+            $before = Kernel::get('/');
+            self::assertStringContainsString('<header', $before['body'], 'по умолчанию у главной есть шапка');
+            self::assertStringContainsString('<footer', $before['body'], 'по умолчанию у главной есть подвал');
+
+            $screen = Kernel::get('/admin/pages/home?tab=template');
+            self::assertSame(200, $screen['status']);
+            self::assertStringContainsString('name="layout"', $screen['body'], 'в админке главной есть выбор макета');
+
+            $saved = Kernel::post('/admin/pages/home', [
+                '_token' => Kernel::tokenFrom($screen['body']),
+                'op' => 'save-home-layout',
+                'layout' => 'landing',
+            ], ['follow' => false]);
+            self::assertSame(302, $saved['status'], 'макет главной не сохранился');
+            self::assertSame('landing', getOption('home_layout'));
+
+            $after = Kernel::get('/');
+            self::assertSame(200, $after['status']);
+            self::assertStringNotContainsString('<header', $after['body'], 'макет «Лендинг» убирает шапку главной');
+            self::assertStringNotContainsString('<footer', $after['body'], 'макет «Лендинг» убирает подвал главной');
+            self::assertStringContainsString('glavnaya-bez-shapki', $after['body']);
+        } finally {
+            deleteOption('home_layout');
+            optionsReset();
+            run('DELETE FROM ' . t('page_section') . ' WHERE page_id = ?', [PAGES_HOME_ID]);
+        }
+    }
+
     /** Разметка секции по её якорю: от открывающей секции до её закрытия (не до конца страницы —
      * иначе в срез попадает подвал с его контейнером). */
     private function sectionHtml(string $body, string $anchor): string

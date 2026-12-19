@@ -48,6 +48,24 @@ if ($clipboard !== null) {
 }
 
 $tabs = partial('admin/page-tabs', ['tab' => $tab, 'base' => '/admin/pages/home']);
+
+$currentHomeLayout = homeLayout();
+$homeLayoutOptions = '';
+foreach (PAGE_LAYOUTS as $layout) {
+    $selected = $layout === $currentHomeLayout ? ' selected' : '';
+    $homeLayoutOptions .= '<option value="' . e($layout) . '"' . $selected . '>' . e(PAGE_LAYOUT_NAMES[$layout]) . '</option>';
+}
+$homeLayoutForm = '<section class="rounded-lg border border-ink/10 bg-white p-4">'
+    . '<h2 class="text-base font-semibold">Макет главной</h2>'
+    . '<p class="mt-1.5 text-sm text-ink/70">У главной нет карточки страницы, поэтому её макет хранится отдельно. '
+    . '«Лендинг без шапки и подвала» убирает обвязку сайта и подходит для полноэкранного лендинга.</p>'
+    . '<form class="mt-3 flex flex-wrap items-end gap-2" method="post" action="/admin/pages/home">' . csrfField()
+    . '<input type="hidden" name="op" value="save-home-layout">'
+    . '<label class="block min-w-56 text-sm"><span class="block font-medium">Макет</span>'
+    . '<select class="mt-1.5 min-h-[44px] w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm" name="layout">' . $homeLayoutOptions . '</select></label>'
+    . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-3 py-1.5 text-sm text-cream hover:opacity-90" type="submit">Сохранить макет</button>'
+    . '</form></section>';
+
 $templateForm = partial('admin/page-template', [
     'pageId' => PAGES_HOME_ID,
     'pageTitle' => (string) configValue('SITE_NAME', 'Школа'),
@@ -75,7 +93,7 @@ if ($tab === 'seo') {
 } elseif ($tab === 'translate') {
     $body = $translationForm;
 } elseif ($tab === 'template') {
-    $body = $templateForm;
+    $body = $homeLayoutForm . '<div class="mt-4">' . $templateForm . '</div>';
 }
 
 $alert = partial('admin/alert', ['title' => $alertTitle, 'reason' => $alertReason]);

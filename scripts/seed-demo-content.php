@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-// Наполнение демонстрационным контентом: главная страница школы английского языка и страница
-// «Витрина блоков», где собраны все виды конструктора по одному разу.
+// Наполнение демонстрационным контентом: страница-пример школы английского языка (/school-example)
+// и страница «Витрина блоков», где собраны все виды конструктора по одному разу. Главная `/` —
+// лендинг NovaCMS, его наполняет scripts/seed-landing-cms.php.
 //
 // Скрипт — оболочка разработчика, а не часть продукта: он пишет в базу содержимое, которое
 // человек потом правит руками в админке. Поэтому по умолчанию он ничего не пишет (режим
@@ -12,7 +13,7 @@ declare(strict_types=1);
 // только секции двух целевых страниц.
 //
 // Использование:
-//   php scripts/seed-demo-content.php [--write] [--reset] [--target=home|vitrina|all]
+//   php scripts/seed-demo-content.php [--write] [--reset] [--target=school|vitrina|all]
 //
 // Секции пишутся через createSection(): правила ядра (уникальный ключ, предел секций, JSON-списки)
 // остаются одними и теми же, и наполнитель не может положить в базу строку, которую конструктор
@@ -38,8 +39,13 @@ $write = array_key_exists('write', $options);
 $reset = array_key_exists('reset', $options);
 $target = is_string($options['target'] ?? null) ? (string) $options['target'] : 'all';
 
-if (!in_array($target, ['home', 'vitrina', 'all'], true)) {
-    fwrite(STDERR, "Отказ: --target принимает home, vitrina или all.\n");
+if ($target === 'home') {
+    // Старое имя цели: раньше школьный контент жил на главной, теперь — на /school-example.
+    $target = 'school';
+}
+
+if (!in_array($target, ['school', 'vitrina', 'all'], true)) {
+    fwrite(STDERR, "Отказ: --target принимает school, vitrina или all.\n");
     exit(1);
 }
 
@@ -70,8 +76,9 @@ function demoSection(string $key, array $values): array
 }
 
 /**
- * Главная страница школы: блоки идут в том порядке, в каком их читает человек, пришедший на сайт
- * впервые — что за школа, как начать, сколько стоит, кто учит, что говорят ученики, как записаться.
+ * Страница-пример школы (/school-example): блоки идут в том порядке, в каком их читает человек,
+ * пришедший на сайт впервые — что за школа, как начать, сколько стоит, кто учит, что говорят
+ * ученики, как записаться. Имя функции оставлено прежним: на него ссылается страж DemoContentTest.
  *
  * @return list<array{key: string, values: array<string, mixed>}>
  */
@@ -1120,6 +1127,8 @@ function demoSeed(string $pageId, array $sections, bool $write, bool $reset): ar
 }
 
 $vitrina = findPage('vitrina-blokov');
+$schoolSlug = 'school-example';
+$school = findPage($schoolSlug);
 $mode = $write ? 'запись' : 'проверка (в базу ничего не пишется)';
 
 echo "Демонстрационный контент: режим — $mode.\n";
@@ -1127,13 +1136,57 @@ echo 'Сброс секций перед записью: ', $reset ? 'да' : '�
 
 $total = ['created' => 0, 'skipped' => 0, 'failed' => []];
 
-if ($target === 'home' || $target === 'all') {
-    echo "Главная страница (page_id = ''):\n";
-    $stat = demoSeed(PAGES_HOME_ID, demoHomeSections(), $write, $reset);
-    $total['created'] += $stat['created'];
-    $total['skipped'] += $stat['skipped'];
-    $total['failed'] = array_merge($total['failed'], $stat['failed']);
-    echo "\n";
+if ($target === 'school' || $target === 'all') {
+    if ($school === null && $write) {
+        echo "Страница-пример школы: создаю /$schoolSlug.\n";
+        $created = createPage([
+            'title' => 'Пример для школ',
+            'slug' => $schoolSlug,
+            'description' => 'Пример школьного сайта на NovaCMS: программа, тарифы, преподаватели, отзывы и запись на пробное занятие.',
+            'status' => PAGES_STATUS_PUBLISHED,
+            'noindex' => '0',
+            'layout' => PAGE_LAYOUT_DEFAULT,
+        ]);
+
+        if (!$created['ok']) {
+            fwrite(STDERR, 'Отказ: страница /' . $schoolSlug . ' — ' . (string) $created['error'] . "\n");
+            exit(1);
+        }
+
+        $school = pageById((string) $created['id']);
+        $savedSeo = pageSeoSave((string) $created['id'], [
+            'seo_title' => 'Пример для школ — школьный сайт на NovaCMS',
+            'h1' => '',
+            'seo_description' => 'Пример школьного сайта на NovaCMS: программа, тарифы, преподаватели, отзывы и запись на пробное занятие.',
+            'canonical' => '/' . $schoolSlug,
+            'robots' => 'index, follow',
+            'og_title' => 'Пример для школ — школьный сайт на NovaCMS',
+            'og_description' => 'Школьный сайт на NovaCMS: программа, тарифы, отзывы и запись на пробное занятие.',
+            'og_image' => '/assets/longread/hero-student.png',
+            'schema_mode' => 'auto',
+        ]);
+
+        if (!$savedSeo['ok']) {
+            fwrite(STDERR, 'Отказ: SEO страницы /' . $schoolSlug . ' — ' . (string) $savedSeo['error'] . "\n");
+            exit(1);
+        }
+    }
+
+    if ($school === null) {
+        echo "Страница-пример школы (/$schoolSlug): будет создана при --write.\n";
+        foreach (demoHomeSections() as $section) {
+            $total['created']++;
+            echo '  + ', $section['key'], ' [', (string) $section['values']['kind'], "]\n";
+        }
+        echo "\n";
+    } else {
+        echo "Страница-пример школы (/$schoolSlug):\n";
+        $stat = demoSeed((string) $school['id'], demoHomeSections(), $write, $reset);
+        $total['created'] += $stat['created'];
+        $total['skipped'] += $stat['skipped'];
+        $total['failed'] = array_merge($total['failed'], $stat['failed']);
+        echo "\n";
+    }
 }
 
 if ($target === 'vitrina' || $target === 'all') {

@@ -429,6 +429,15 @@ function homeSections(bool $onlyVisible = false): array
     return pageSections(PAGES_HOME_ID, $onlyVisible);
 }
 
+/**
+ * Макет главной. У главной нет строки tbl_page, поэтому её макет хранится в опции
+ * `home_layout`; пустое значение — стандартный макет встроенного каркаса.
+ */
+function homeLayout(): string
+{
+    return pageLayoutPlan(getOption('home_layout', PAGE_LAYOUT_DEFAULT))['layout'];
+}
+
 /** Опубликованные и индексируемые адреса для карты сайтов: черновики и noindex не идут.
  * @return list<string>
  */

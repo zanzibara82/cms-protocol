@@ -21,7 +21,7 @@
 | Вход для редактора | ![Вход](screenshots/login.png) |
 | Сводка админки | ![Сводка](screenshots/admin.png) |
 | Темы и обмен оформлением | ![Темы](screenshots/admin-themes.png) |
-| Тема «Лендинг» на `/test-novacms` | ![Лендинг](screenshots/landing.png) |
+| Главная NovaCMS на теме «Лендинг» (`/`) | ![Лендинг](screenshots/landing.png) |
 
 ## 1. Что должно быть на хостинге
 

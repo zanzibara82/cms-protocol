@@ -160,6 +160,7 @@ function coreHome(array $params = []): void
     ], [
         'title' => (string) configValue('SITE_NAME', 'Школа'),
         'description' => $description,
+        'layout' => homeLayout(),
     ]);
 }
 
@@ -1052,6 +1053,21 @@ function coreAdminPagesAction(array $params = []): void
 
         auditLog('page.translation_saved', 'page', $pageId, ['lang' => $lang], 'Сохранён перевод страницы');
         finishAppAction(['ok' => true, 'error' => ''], $backTo, 'translation_saved');
+
+        return;
+    }
+
+    if ($op === 'save-home-layout') {
+        if ($pageId !== PAGES_HOME_ID) {
+            finishAppAction(['ok' => false, 'error' => 'Макет главной меняется только на экране главной.'], $to, '');
+
+            return;
+        }
+
+        $layout = pageLayoutPlan(postString('layout'))['layout'];
+        setOption('home_layout', $layout === PAGE_LAYOUT_DEFAULT ? '' : $layout);
+        auditLog('page.home_layout_saved', 'page', PAGES_HOME_ID, ['layout' => $layout], 'Макет главной страницы');
+        finishAppAction(['ok' => true, 'error' => ''], $to . '?tab=template', 'page_saved');
 
         return;
     }

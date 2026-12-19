@@ -209,10 +209,10 @@ CSP разрешает `style-src 'unsafe-inline'`; `script-src 'self'` не м�
   `page_nav` печатает залипающую полосу ссылок по якорям страницы.
 - Тема объявляет в манифесте `layouts: ["landing", "blank"]` и `supports: ["preview",
   "custom-layouts"]`; скриншот для каталога — `preview.jpg`.
-- **Проверочная страница** о NovaCMS: `scripts/seed-landing-cms.php --write` собирает
-  `/test-novacms` из одиннадцати секций (`hero`, `page_nav`, `band`, `cards`, `split`, `banner`,
-  `gallery`, `steps`, `table`, `faq`, `cta`); скриншоты для неё — копии
-  `docs/screenshots/` в `public/assets/cms/`.
+- **Главная о NovaCMS**: `scripts/seed-landing-cms.php --write` собирает главную `/` из
+  одиннадцати секций (`hero`, `page_nav`, `band`, `cards`, `split`, `banner`, `gallery`, `steps`,
+  `table`, `faq`, `cta`) и включает макет `home_layout=landing` без шапки и подвала; скриншоты для
+  неё — копии `docs/screenshots/` в `public/assets/cms/`. Школьный пример живёт на `/school-example`.
 
 ---
 
@@ -254,7 +254,7 @@ CSP разрешает `style-src 'unsafe-inline'`; `script-src 'self'` не м�
 | `themes/school/` | первая тема: школа английского |
 | `themes/landing/` | тема лендинга: полная ширина, бесшовные секции, перекрытия секций |
 | `themes/landing/sections/` | hero, banner, video, head, band, cards, split, gallery, steps, table, faq, cta, page_nav |
-| `scripts/seed-landing-cms.php` | проверочная страница `/test-novacms` о возможностях NovaCMS |
+| `scripts/seed-landing-cms.php` | главная `/` — лендинг о возможностях NovaCMS |
 | `tests/http/LandingThemeTest.php` | каркас и секции темы «Лендинг» |
 | `tests/unit/ThemeRegistryTest.php` | манифест и реестр |
 | `tests/unit/DesignSystemTest.php` | правила палитры и типографики |

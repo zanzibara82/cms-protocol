@@ -152,26 +152,29 @@ ssh -i "$KEY" "$HOST" "cd $WEB && \
 
 Что получается на проде:
 
-- `seed-landing-cms.php --write` — страница `/test-novacms` (11 блоков, тема/макет `landing`, `noindex`);
-- `seed-demo-content.php --write --reset --target=all` — главная `/` (23 секции, `page_id = ''`)
-  и демо-страница `/vitrina-blokov` (33 блока); `--reset` чистит только секции этих страниц,
-  поэтому сначала обязательно бэкап базы;
+- `seed-landing-cms.php --write` — главная `/` (11 блоков, макет `home_layout=landing` без
+  шапки и подвала, SEO главной с `canonical=/`, кнопка «Открыть демо-школу» ведёт на
+  `/school-example`). Прежние секции главной уходят в корзину;
+- `seed-demo-content.php --write --reset --target=all` — страница-пример школ `/school-example`
+  (23 секции; создаётся, если её ещё нет) и демо-страница `/vitrina-blokov` (33 блока).
+  `--reset` чистит только секции этих страниц, поэтому сначала обязательно бэкап базы;
 - `check-all-blocks.php --write` — `/test-vse-bloki` (35 видов блоков) и служебный глобальный
-  блок; нужна, чтобы ссылка «Все виды блоков» с `/test-novacms` не вела в 404;
+  блок; нужна, чтобы ссылка «Все виды блоков» с главной не вела в 404;
 - `/test-school-home` создаётся отдельной обёрткой `createPage()` + `templateLibraryApply()`
   из `core/template-library.php` (шаблон `school-home`, 22 блока). Полный
   `scripts/seed-template-pages.php --write` создаёт сразу все `test-*` шаблоны — на проде
-  запускайте его, только если действительно нужны все тестовые страницы.
+  запускайте его, только если действительно нужны все тестовые страницы. Старую страницу
+  `/test-novacms` после переноса контента на главную удалите (или настройте редирект на `/`).
 
 Если активируется тема: `themeActivate('landing')` пишет опцию `active_theme=landing`; после
-этого публичные страницы и `/test-novacms` получают оформление темы «Лендинг». Значения
+этого публичные страницы и главная `/` получают оформление темы «Лендинг». Значения
 `design_color_*` на проде не заданы — берутся контрастные значения по умолчанию из
 `core/design-system.php`.
 
 ## 5. Проверка прода после выкладки
 
 ```bash
-for p in / /test-novacms /test-school-home /test-vse-bloki /admin /login /assets/app.css; do
+for p in / /school-example /test-school-home /test-vse-bloki /admin /login /assets/app.css; do
   printf '%s  ' "$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://novacms.ru$p)"
   echo "$p"
 done
