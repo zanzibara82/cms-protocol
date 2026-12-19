@@ -196,6 +196,9 @@ core/storage/errors.log` на сервере и что `config.php` / `public/in
 - `public/.htaccess` на проде правили под TLS-прокси; репозиторная версия его не содержит.
 - Ошибка `syntax error, unexpected '['` при запуске PHP-скрипта на сервере означала запуск
   через PHP 5.2, а не ошибку в коде.
+- Ошибка `strict_types declaration must be the very first statement` у временного PHP-скрипта —
+  это BOM в начале файла (PowerShell 5 `Set-Content -Encoding UTF8` его добавляет). Временные
+  PHP-обёртки сохраняйте без BOM (UTF-8 без BOM).
 - Временные обёртки прошлых выкладок (`deploy3`, `deploy-seo`, `backup3`, `https-fix2`,
   `seo-fill` и т. п.) лежат в `C:\Users\obogr\AppData\Local\Temp\opencode\` — там же примеры
   точечного `tar`+`sha256sum -c` и SQL-правок через `mysql` с разбором `config.php`.
