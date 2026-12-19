@@ -48,7 +48,7 @@ final class SettingsAdminTest extends TestCase
         ]);
     }
 
-    public function testАдминкаБезСайтовойОбвязкиИСПрофилемСлева(): void
+    public function testАдминкаБезСайтовойОбвязкиИСПрофилемСправаВверху(): void
     {
         $this->login();
         $screen = Kernel::get('/admin/settings');
@@ -62,6 +62,16 @@ final class SettingsAdminTest extends TestCase
         self::assertStringContainsString('Выйти из админки', $screen['body']);
         self::assertStringContainsString('aria-label="Открыть сайт в новом окне"', $screen['body']);
         self::assertStringContainsString('target="_blank" rel="noopener noreferrer"', $screen['body']);
+        self::assertMatchesRegularExpression(
+            '~<header[^>]*>\s*<h1[^>]*>.*?</h1>.*?action="/logout".*?</header>~s',
+            $screen['body'],
+            'профиль с кнопками стоит справа в шапке страницы'
+        );
+        self::assertStringContainsString(
+            'flex flex-nowrap items-center gap-2',
+            $screen['body'],
+            'кнопки «Сайт» и «Выйти из админки» стоят в одной строке'
+        );
         self::assertStringNotContainsString('<footer', $screen['body']);
         self::assertStringNotContainsString('class="cat-idle"', $screen['body']);
     }

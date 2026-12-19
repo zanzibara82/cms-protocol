@@ -179,7 +179,8 @@ function adminTabsHtml(string $current): string
 }
 
 /**
- * Профиль в боковом меню: имя вошедшего и выход из админки одной формой.
+ * Компактная плашка профиля: имя вошедшего и кнопки «Сайт» и «Выйти из админки» на одной линии.
+ * На узком экране строка кнопок переносится под имя целиком, но сами кнопки остаются в ряд.
  */
 function adminProfileHtml(): string
 {
@@ -202,25 +203,25 @@ function adminProfileHtml(): string
         . ' href="/admin/profile" title="Изменить профиль" aria-label="Изменить профиль">'
         . $badge . '</a>';
 
-    return '<div class="rounded-lg border border-ink/10 bg-white p-3">'
-        . '<div class="flex items-center gap-3">' . $profileLink
-        . '<div class="min-w-0"><p class="text-sm font-medium">' . e($name !== '' ? $name : 'Сотрудник') . '</p>'
+    return '<div class="flex max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-ink/10 bg-white p-3 sm:flex-nowrap">'
+        . '<div class="flex min-w-0 items-center gap-3">' . $profileLink
+        . '<div class="min-w-0"><p class="text-sm font-medium break-words">' . e($name !== '' ? $name : 'Сотрудник') . '</p>'
         . ($email !== '' ? '<p class="mt-0.5 text-xs break-all text-ink/70">' . e($email) . '</p>' : '')
         . '</div></div>'
-        . '<div class="mt-2 flex flex-wrap gap-2">'
-        . '<a class="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5"'
+        . '<div class="flex flex-nowrap items-center gap-2 sm:ml-auto">'
+        . '<a class="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5"'
         . ' href="/" target="_blank" rel="noopener noreferrer" title="Открыть сайт в новом окне" aria-label="Открыть сайт в новом окне">'
         . '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
         . '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/>'
         . '<path d="M3 12h18M12 3c2.5 2.5 3.8 5.6 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3Z"'
         . ' stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Сайт</a>'
-        . '<form method="post" action="/logout">' . csrfField()
-        . '<button class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" type="submit">Выйти из админки</button>'
+        . '<form class="shrink-0" method="post" action="/logout">' . csrfField()
+        . '<button class="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:bg-ink/5" type="submit">Выйти из админки</button>'
         . '</form></div></div>';
 }
 
 // Админка печатается внутри каркаса темы, но без сайтовой шапки и подвала: render() снимает
-// обвязку для вошедшего сотрудника, а навигация и профиль живут в левом столбце.
+// обвязку для вошедшего сотрудника, навигация живёт в левом столбце, профиль — справа вверху.
 function adminShell(string $heading, string $content, ?string $notice = null): string
 {
     $nav = adminTabsHtml(requestPath());
@@ -235,14 +236,15 @@ function adminShell(string $heading, string $content, ?string $notice = null): s
         . '<div class="border-t border-ink/10 p-2">' . $nav . '</div></details>';
 
     return '<div class="flex w-full flex-col gap-6 px-2 py-6 sm:px-3 lg:flex-row">'
-        . '<aside class="w-full shrink-0 space-y-3 lg:w-56">' . adminProfileHtml()
+        . '<aside class="w-full shrink-0 space-y-3 lg:w-56">'
         . $mobileNav
         . '<div class="hidden lg:block">' . $nav . '</div>'
         . '</aside>'
         . '<div class="min-w-0 flex-1 space-y-4">'
+        . '<header class="flex flex-wrap items-start justify-between gap-3">'
+        . '<h1 class="text-2xl font-bold">' . e($heading) . '</h1>'
+        . '<div class="ml-auto max-w-full shrink-0">' . adminProfileHtml() . '</div></header>'
         . adminNotice($notice)
-        . '<header class="flex flex-wrap items-center justify-between gap-3">'
-        . '<h1 class="text-2xl font-bold">' . e($heading) . '</h1></header>'
         . themeSectionTabsHtml(requestPath())
         . '<div class="space-y-4">' . $content . '</div>'
         . '</div></div>';
