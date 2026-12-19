@@ -203,16 +203,19 @@ CSP разрешает `style-src 'unsafe-inline'`; `script-src 'self'` не м�
   полей; локальный файл проверяется `pagesVideoFile()`, чужие URL и не-видео отсекаются.
 - **Остальные секции** (`sections/head.php`, `band.php`, `cards.php`, `split.php`, `gallery.php`,
   `steps.php`, `table.php`, `faq.php`, `cta.php`, `page_nav.php`): тема перекрывает шаблоны
-  ядра через `partial()` и держит единый ритм `py-16 sm:py-24`, чередование подложек
+  ядра через `partial()` и держит единый ритм `py-20 sm:py-28`, чередование подложек
   `bg-cream`/`bg-paper`, тёмные `cta` и `banner`, крупные скругления и зону нажатия 44 px.
   Галерея из четырёх и более кадров раскладывается в две колонки, чтобы скриншоты читались;
   `page_nav` печатает залипающую полосу ссылок по якорям страницы.
 - Тема объявляет в манифесте `layouts: ["landing", "blank"]` и `supports: ["preview",
   "custom-layouts"]`; скриншот для каталога — `preview.jpg`.
 - **Главная о NovaCMS**: `scripts/seed-landing-cms.php --write` собирает главную `/` из
-  одиннадцати секций (`hero`, `page_nav`, `band`, `cards`, `split`, `banner`, `gallery`, `steps`,
-  `table`, `faq`, `cta`) и включает макет `home_layout=landing` без шапки и подвала; скриншоты для
-  неё — копии `docs/screenshots/` в `public/assets/cms/`. Школьный пример живёт на `/school-example`.
+  четырнадцати секций (`hero`, `page_nav`, `band`, `cards`, два `split` о редакторе и медиатеке,
+  `banner`, `cards` о приложениях, `split` о конструкторе, `gallery`, `steps`, `table`, `faq`,
+  `cta`) и включает макет `home_layout=landing` без шапки и подвала. Без картинки `hero` печатает
+  стеклянную панель с фактами из примечания, `banner` с четырьмя и более строками — витрину
+  крупных цифр, а `gallery` — свежие скриншоты из `public/assets/cms/` (копии `docs/screenshots/`).
+  Школьный пример живёт на `/school-example`.
 
 ---
 
