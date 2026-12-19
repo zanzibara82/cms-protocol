@@ -35,12 +35,12 @@ $note = (string) $section['note'];
             <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 <?php foreach ($plans as $plan): ?>
                     <div class="rounded-xl border border-ink/10 bg-cream p-6">
-                        <h3 class="font-semibold"><?= e($plan['title']) ?></h3>
+                        <h3 class="font-semibold"><?= textHtml($plan['title']) ?></h3>
                         <?php if ($plan['note'] !== ''): ?>
-                            <p class="mt-2 text-2xl font-bold"><?= e($plan['note']) ?></p>
+                            <p class="mt-2 text-2xl font-bold"><?= textHtml($plan['note']) ?></p>
                         <?php endif; ?>
                         <?php if ($plan['text'] !== ''): ?>
-                            <p class="mt-3 text-ink/80"><?= e($plan['text']) ?></p>
+                            <p class="mt-3 text-ink/80"><?= textHtml($plan['text']) ?></p>
                         <?php endif; ?>
                         <?php if ($plan['href'] !== ''): ?>
                             <p class="mt-4">
@@ -51,7 +51,7 @@ $note = (string) $section['note'];
                 <?php endforeach; ?>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

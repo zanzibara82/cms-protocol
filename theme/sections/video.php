@@ -44,7 +44,7 @@ $gridClass = 'mt-8 grid gap-6' . (count($clips) > 1 ? ' lg:grid-cols-2' : '');
                     <figure>
                         <video class="aspect-video w-full rounded-xl bg-ink object-contain" controls preload="metadata" src="<?= e($clip['src']) ?>"<?php if ($clip['poster'] !== ''): ?> poster="<?= e($clip['poster']) ?>"<?php endif; ?>></video>
                         <?php if ($clip['caption'] !== ''): ?>
-                            <figcaption class="mt-2 text-sm text-ink/70"><?= e($clip['caption']) ?></figcaption>
+                            <figcaption class="mt-2 text-sm text-ink/70"><?= textHtml($clip['caption']) ?></figcaption>
                         <?php endif; ?>
                     </figure>
                 <?php endforeach; ?>
@@ -52,7 +52,7 @@ $gridClass = 'mt-8 grid gap-6' . (count($clips) > 1 ? ' lg:grid-cols-2' : '');
             <?php if ($buttons !== []): ?>
                 <p class="mt-6 flex flex-wrap gap-3">
                     <?php foreach ($buttons as $button): ?>
-                        <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-cream hover:opacity-90" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e($button['label']) ?></a>
+                        <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-cream hover:opacity-90" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml($button['label']) ?></a>
                     <?php endforeach; ?>
                 </p>
             <?php endif; ?>

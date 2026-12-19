@@ -50,9 +50,9 @@ $hasContent = (string) $section['badge'] !== '' || (string) $section['title'] !=
                         ?>
                         <div class="<?= e($cardShell) ?>">
                             <?php if ($card['note'] !== ''): ?>
-                                <p class="<?= e($labelTone) ?>"><?= e($card['note']) ?></p>
+                                <p class="<?= e($labelTone) ?>"><?= textHtml($card['note']) ?></p>
                             <?php endif; ?>
-                            <p class="mt-2 text-lg"><?= e($card['text']) ?></p>
+                            <p class="mt-2 text-lg"><?= textHtml($card['text']) ?></p>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -60,12 +60,12 @@ $hasContent = (string) $section['badge'] !== '' || (string) $section['title'] !=
             <?php if ($buttons !== []): ?>
                 <p class="mt-8 flex flex-wrap gap-3">
                     <?php foreach ($buttons as $button): ?>
-                        <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-cream hover:opacity-90" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e($button['label']) ?></a>
+                        <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-cream hover:opacity-90" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml($button['label']) ?></a>
                     <?php endforeach; ?>
                 </p>
             <?php endif; ?>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

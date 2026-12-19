@@ -33,9 +33,9 @@ $anchor = (string) $section['anchor'];
                         <span class="text-ink/70" aria-hidden="true">→</span>
                     <?php endif; ?>
                     <?php if ($index === 0): ?>
-                        <span class="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream"><?= e($step) ?></span>
+                        <span class="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream"><?= textHtml($step) ?></span>
                     <?php else: ?>
-                        <span class="rounded-lg border border-ink/10 bg-ink/5 px-4 py-2 text-sm font-medium text-ink"><?= e($step) ?></span>
+                        <span class="rounded-lg border border-ink/10 bg-ink/5 px-4 py-2 text-sm font-medium text-ink"><?= textHtml($step) ?></span>
                     <?php endif; ?>
                 <?php endforeach; ?>
             </div>

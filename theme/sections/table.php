@@ -36,16 +36,16 @@ $note = (string) $section['note'];
                     <tbody class="divide-y divide-ink/10">
                         <?php foreach ($rows as $row): ?>
                             <tr class="align-top">
-                                <th class="p-4 font-semibold" scope="row"><?= e($row['title']) ?></th>
-                                <td class="p-4 text-ink/80"><?= e($row['text']) ?></td>
-                                <td class="p-4 text-ink/70"><?= e($row['note']) ?></td>
+                                <th class="p-4 font-semibold" scope="row"><?= textHtml($row['title']) ?></th>
+                                <td class="p-4 text-ink/80"><?= textHtml($row['text']) ?></td>
+                                <td class="p-4 text-ink/70"><?= textHtml($row['note']) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

@@ -26,7 +26,7 @@ $section = [
             <?= partial('content/global-block', ['block' => $block]) /* @safe html */ ?>
         </div>
         <?php if ($note !== ''): ?>
-            <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+            <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
         <?php endif; ?>
     </div>
 </section>

@@ -17,19 +17,19 @@ $secondaryButton = 'inline-flex min-h-[44px] items-center justify-center rounded
     <div class="relative">
         <?= partial('partials/section-open', ['section' => $section, 'align' => 'text-center']) ?>
             <?php if ((string) $section['badge'] !== ''): ?>
-                <p class="text-sm font-semibold uppercase tracking-widest text-cream/60"><?= e((string) $section['badge']) ?></p>
+                <p class="text-sm font-semibold uppercase tracking-widest text-cream/60"><?= textHtml((string) $section['badge']) ?></p>
             <?php endif; ?>
             <?php if ((string) $section['title'] !== ''): ?>
-                <h2 class="mt-3 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl"><?= e((string) $section['title']) ?></h2>
+                <h2 class="mt-3 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl"><?= textHtml((string) $section['title']) ?></h2>
             <?php endif; ?>
             <?php foreach (pagesParagraphs((string) $section['lead_text']) as $paragraph): ?>
-                <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-cream/75"><?= e($paragraph) ?></p>
+                <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-cream/75"><?= textHtml($paragraph) ?></p>
             <?php endforeach; ?>
             <?php if ($buttons !== []): ?>
                 <div class="mt-8 flex flex-wrap justify-center gap-3">
                     <?php foreach ($buttons as $index => $button): ?>
                         <?php $buttonClass = $index === 0 ? $primaryButton : $secondaryButton; ?>
-                        <a class="<?= e($buttonClass) ?>" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e($button['label']) ?></a>
+                        <a class="<?= e($buttonClass) ?>" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml($button['label']) ?></a>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>

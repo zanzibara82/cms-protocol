@@ -34,9 +34,9 @@ $anchor = (string) $section['anchor'];
             <div class="mt-8 grid gap-6 sm:grid-cols-2">
                 <?php foreach ($links as $link): ?>
                     <div class="rounded-xl border border-ink/10 bg-cream p-6">
-                        <a class="inline-flex min-h-[44px] items-center font-semibold hover:underline" href="<?= e($link['href']) ?>"><?= e($link['title']) ?></a>
+                        <a class="inline-flex min-h-[44px] items-center font-semibold hover:underline" href="<?= e($link['href']) ?>"><?= textHtml($link['title']) ?></a>
                         <?php if ($link['text'] !== ''): ?>
-                            <p class="mt-2 text-ink/80"><?= e($link['text']) ?></p>
+                            <p class="mt-2 text-ink/80"><?= textHtml($link['text']) ?></p>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>

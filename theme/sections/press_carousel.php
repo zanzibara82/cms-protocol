@@ -41,13 +41,13 @@ if ($items !== []) {
                             <?php endif; ?>
                             <h3 class="font-semibold">
                                 <?php if ($item['href'] !== ''): ?>
-                                    <a class="inline-flex min-h-[44px] items-center hover:underline" href="<?= e($item['href']) ?>" target="_blank" rel="noopener noreferrer"><?= e($item['title']) ?></a>
+                                    <a class="inline-flex min-h-[44px] items-center hover:underline" href="<?= e($item['href']) ?>" target="_blank" rel="noopener noreferrer"><?= textHtml($item['title']) ?></a>
                                 <?php else: ?>
-                                    <?= e($item['title']) ?>
+                                    <?= textHtml($item['title']) ?>
                                 <?php endif; ?>
                             </h3>
                             <?php if ($item['text'] !== ''): ?>
-                                <p class="mt-2 text-ink/80"><?= e($item['text']) ?></p>
+                                <p class="mt-2 text-ink/80"><?= textHtml($item['text']) ?></p>
                             <?php endif; ?>
                         </article>
                     <?php endforeach; ?>
@@ -60,7 +60,7 @@ if ($items !== []) {
                 <?php endif; ?>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

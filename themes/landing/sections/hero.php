@@ -31,22 +31,22 @@ $secondaryButton = 'inline-flex min-h-[44px] items-center justify-center rounded
         <div class="relative w-full">
             <?= partial('partials/section-open', ['section' => $section]) ?>
                 <?php if ($badge !== ''): ?>
-                    <p class="text-sm font-semibold uppercase tracking-wide text-cream/80"><?= e($badge) ?></p>
+                    <p class="text-sm font-semibold uppercase tracking-wide text-cream/80"><?= textHtml($badge) ?></p>
                 <?php endif; ?>
                 <?php if ($title !== ''): ?>
-                    <h1 class="mt-3 max-w-4xl text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl"><?= e($title) ?></h1>
+                    <h1 class="mt-3 max-w-4xl text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl"><?= textHtml($title) ?></h1>
                 <?php endif; ?>
                 <?php foreach ($paragraphs as $paragraph): ?>
-                    <p class="mt-5 max-w-2xl text-lg text-cream/85"><?= e($paragraph) ?></p>
+                    <p class="mt-5 max-w-2xl text-lg text-cream/85"><?= textHtml($paragraph) ?></p>
                 <?php endforeach; ?>
                 <?php if ($note !== ''): ?>
-                    <p class="mt-4 text-sm text-cream/70"><?= e($note) ?></p>
+                    <p class="mt-4 text-sm text-cream/70"><?= textHtml($note) ?></p>
                 <?php endif; ?>
                 <?php if ($buttons !== []): ?>
                     <div class="mt-8 flex flex-wrap gap-3">
                         <?php foreach ($buttons as $index => $button): ?>
                             <?php $buttonClass = $index === 0 ? $primaryButton : $secondaryButton; ?>
-                            <a class="<?= e($buttonClass) ?>" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e($button['label']) ?></a>
+                            <a class="<?= e($buttonClass) ?>" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml($button['label']) ?></a>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>

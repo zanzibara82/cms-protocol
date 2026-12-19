@@ -31,10 +31,10 @@ $gridClass = $image !== '' ? 'grid gap-6 sm:grid-cols-2' : '';
                             <?php if ($itemTitle !== '' || $itemText !== ''): ?>
                                 <li>
                                     <?php if ($itemTitle !== ''): ?>
-                                        <p class="font-semibold"><?= e($itemTitle) ?></p>
+                                        <p class="font-semibold"><?= textHtml($itemTitle) ?></p>
                                     <?php endif; ?>
                                     <?php if ($itemText !== ''): ?>
-                                        <p class="text-ink/80"><?= e($itemText) ?></p>
+                                        <p class="text-ink/80"><?= textHtml($itemText) ?></p>
                                     <?php endif; ?>
                                 </li>
                             <?php endif; ?>
@@ -44,12 +44,12 @@ $gridClass = $image !== '' ? 'grid gap-6 sm:grid-cols-2' : '';
                 <?php if ($buttons !== []): ?>
                     <p class="mt-6 flex flex-wrap gap-3">
                         <?php foreach ($buttons as $button): ?>
-                            <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-cream hover:opacity-90" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e($button['label']) ?></a>
+                            <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-cream hover:opacity-90" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml($button['label']) ?></a>
                         <?php endforeach; ?>
                     </p>
                 <?php endif; ?>
                 <?php if ($note !== ''): ?>
-                    <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                    <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
                 <?php endif; ?>
             </div>
             <?php if ($image !== ''): ?>

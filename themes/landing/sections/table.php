@@ -39,16 +39,16 @@ $note = trim((string) $section['note']);
                     <tbody class="divide-y divide-ink/10">
                         <?php foreach ($rows as $row): ?>
                             <tr class="align-top transition hover:bg-paper/70">
-                                <th class="px-6 py-5 font-bold text-ink" scope="row"><?= e($row['title']) ?></th>
-                                <td class="px-6 py-5 leading-relaxed text-ink/75"><?= e($row['text']) ?></td>
-                                <td class="px-6 py-5 text-sm leading-relaxed text-ink/70"><?= e($row['note']) ?></td>
+                                <th class="px-6 py-5 font-bold text-ink" scope="row"><?= textHtml($row['title']) ?></th>
+                                <td class="px-6 py-5 leading-relaxed text-ink/75"><?= textHtml($row['text']) ?></td>
+                                <td class="px-6 py-5 text-sm leading-relaxed text-ink/70"><?= textHtml($row['note']) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

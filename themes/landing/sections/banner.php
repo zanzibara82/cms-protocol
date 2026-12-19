@@ -51,13 +51,13 @@ $cardsClass = count($cards) === 4
         <div class="relative w-full">
             <?= partial('partials/section-open', ['section' => $section]) ?>
                 <?php if ($badge !== ''): ?>
-                    <p class="text-sm font-semibold uppercase tracking-wide text-cream/80"><?= e($badge) ?></p>
+                    <p class="text-sm font-semibold uppercase tracking-wide text-cream/80"><?= textHtml($badge) ?></p>
                 <?php endif; ?>
                 <?php if ($title !== ''): ?>
-                    <h2 class="mt-2 max-w-4xl text-3xl font-bold sm:text-4xl lg:text-5xl"><?= e($title) ?></h2>
+                    <h2 class="mt-2 max-w-4xl text-3xl font-bold sm:text-4xl lg:text-5xl"><?= textHtml($title) ?></h2>
                 <?php endif; ?>
                 <?php foreach ($paragraphs as $paragraph): ?>
-                    <p class="mt-4 max-w-3xl text-lg text-cream/85"><?= e($paragraph) ?></p>
+                    <p class="mt-4 max-w-3xl text-lg text-cream/85"><?= textHtml($paragraph) ?></p>
                 <?php endforeach; ?>
                 <?php if ($cards !== []): ?>
                     <div class="<?= e($cardsClass) ?>">
@@ -70,9 +70,9 @@ $cardsClass = count($cards) === 4
                             ?>
                             <div class="<?= e($cardShell) ?>">
                                 <?php if ($card['note'] !== ''): ?>
-                                    <p class="<?= e($labelTone) ?>"><?= e($card['note']) ?></p>
+                                    <p class="<?= e($labelTone) ?>"><?= textHtml($card['note']) ?></p>
                                 <?php endif; ?>
-                                <p class="mt-2 text-lg"><?= e($card['text']) ?></p>
+                                <p class="mt-2 text-lg"><?= textHtml($card['text']) ?></p>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -81,12 +81,12 @@ $cardsClass = count($cards) === 4
                     <div class="mt-8 flex flex-wrap gap-3">
                         <?php foreach ($buttons as $index => $button): ?>
                             <?php $buttonClass = $index === 0 ? $primaryButton : $secondaryButton; ?>
-                            <a class="<?= e($buttonClass) ?>" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e($button['label']) ?></a>
+                            <a class="<?= e($buttonClass) ?>" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml($button['label']) ?></a>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
                 <?php if ($note !== ''): ?>
-                    <p class="mt-6 text-sm text-cream/70"><?= e($note) ?></p>
+                    <p class="mt-6 text-sm text-cream/70"><?= textHtml($note) ?></p>
                 <?php endif; ?>
             </div>
         </div>

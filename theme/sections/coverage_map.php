@@ -39,12 +39,12 @@ $note = trim((string) ($section['note'] ?? ''));
                         <ul class="grid gap-3 sm:grid-cols-2">
                             <?php foreach ($regions as $region): ?>
                                 <li class="rounded-lg border border-ink/10 bg-cream p-4">
-                                    <h3 class="font-semibold"><?= e($region['title']) ?></h3>
+                                    <h3 class="font-semibold"><?= textHtml($region['title']) ?></h3>
                                     <?php if ($region['text'] !== ''): ?>
-                                        <p class="mt-1 text-ink/80"><?= e($region['text']) ?></p>
+                                        <p class="mt-1 text-ink/80"><?= textHtml($region['text']) ?></p>
                                     <?php endif; ?>
                                     <?php if ($region['note'] !== ''): ?>
-                                        <p class="mt-2 text-sm text-ink/70"><?= e($region['note']) ?></p>
+                                        <p class="mt-2 text-sm text-ink/70"><?= textHtml($region['note']) ?></p>
                                     <?php endif; ?>
                                 </li>
                             <?php endforeach; ?>
@@ -53,14 +53,14 @@ $note = trim((string) ($section['note'] ?? ''));
                     <?php if ($buttons !== []): ?>
                         <div class="mt-6 flex flex-wrap gap-3">
                             <?php foreach ($buttons as $button): ?>
-                                <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:opacity-90" href="<?= e((string) $button['href']) ?>"<?php if (!empty($button['blank'])): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e((string) $button['label']) ?></a>
+                                <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:opacity-90" href="<?= e((string) $button['href']) ?>"<?php if (!empty($button['blank'])): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml((string) $button['label']) ?></a>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
                 </div>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

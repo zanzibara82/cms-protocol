@@ -27,17 +27,17 @@ $gridClass = count($items) === 4
                         <?php if ($image !== ''): ?>
                             <img class="mb-5 aspect-[16/10] w-full rounded-2xl object-cover" src="<?= e($image) ?>" alt="<?= e((string) $row['title']) ?>">
                         <?php endif; ?>
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-base font-bold text-cream"><?= e((string) ($index + 1)) ?></span>
-                        <h3 class="mt-4 text-lg font-bold"><?= e((string) $row['title']) ?></h3>
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-base font-bold text-cream"><?= textHtml((string) ($index + 1)) ?></span>
+                        <h3 class="mt-4 text-lg font-bold"><?= textHtml((string) $row['title']) ?></h3>
                         <?php if (trim((string) ($row['text'] ?? '')) !== ''): ?>
-                            <p class="mt-2 leading-relaxed text-ink/70"><?= e((string) $row['text']) ?></p>
+                            <p class="mt-2 leading-relaxed text-ink/70"><?= textHtml((string) $row['text']) ?></p>
                         <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
             </ol>
         <?php endif; ?>
         <?php if ($note !== ''): ?>
-            <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+            <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
         <?php endif; ?>
     </div>
 </section>

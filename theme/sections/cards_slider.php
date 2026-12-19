@@ -47,23 +47,23 @@ if ($cards !== [] && $autoplay) {
                         <?php endif; ?>
                         <?php if ($card['title'] !== ''): ?>
                             <?php if ($card['href'] !== ''): ?>
-                                <h3 class="text-lg font-bold"><a class="inline-flex min-h-[44px] items-center hover:underline" href="<?= e($card['href']) ?>"><?= e($card['title']) ?></a></h3>
+                                <h3 class="text-lg font-bold"><a class="inline-flex min-h-[44px] items-center hover:underline" href="<?= e($card['href']) ?>"><?= textHtml($card['title']) ?></a></h3>
                             <?php else: ?>
-                                <h3 class="text-lg font-bold"><?= e($card['title']) ?></h3>
+                                <h3 class="text-lg font-bold"><?= textHtml($card['title']) ?></h3>
                             <?php endif; ?>
                         <?php endif; ?>
                         <?php if ($card['text'] !== ''): ?>
-                            <p class="mt-2 text-ink/70"><?= e($card['text']) ?></p>
+                            <p class="mt-2 text-ink/70"><?= textHtml($card['text']) ?></p>
                         <?php endif; ?>
                         <?php if ($card['note'] !== ''): ?>
-                            <p class="mt-3 text-sm font-semibold uppercase tracking-wide text-accent"><?= e($card['note']) ?></p>
+                            <p class="mt-3 text-sm font-semibold uppercase tracking-wide text-accent"><?= textHtml($card['note']) ?></p>
                         <?php endif; ?>
                     </article>
                 <?php endforeach; ?>
             </div>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

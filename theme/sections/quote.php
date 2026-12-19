@@ -36,14 +36,14 @@ $anchor = (string) $section['anchor'];
                         <?php if ($quote['image'] !== ''): ?>
                             <img class="mb-4 h-40 w-full rounded-lg object-cover" src="<?= e($quote['image']) ?>" alt="" aria-hidden="true">
                         <?php endif; ?>
-                        <blockquote class="text-xl italic text-ink/80"><?= e($quote['text']) ?></blockquote>
+                        <blockquote class="text-xl italic text-ink/80"><?= textHtml($quote['text']) ?></blockquote>
                         <?php if ($quote['author'] !== '' || $quote['note'] !== ''): ?>
                             <figcaption class="mt-3 text-sm text-ink/70">
                                 <?php if ($quote['author'] !== ''): ?>
-                                    <span class="font-semibold text-ink"><?= e($quote['author']) ?></span>
+                                    <span class="font-semibold text-ink"><?= textHtml($quote['author']) ?></span>
                                 <?php endif; ?>
                                 <?php if ($quote['note'] !== ''): ?>
-                                    <span>— <?= e($quote['note']) ?></span>
+                                    <span>— <?= textHtml($quote['note']) ?></span>
                                 <?php endif; ?>
                             </figcaption>
                         <?php endif; ?>

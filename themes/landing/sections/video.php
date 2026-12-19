@@ -52,7 +52,7 @@ $videosClass = 'w-full' . ($hasHead ? ' mt-10' : '') . (count($clips) > 1 ? ' sp
                 <figure class="w-full">
                     <video class="block aspect-video w-full bg-ink object-contain" controls preload="metadata" src="<?= e($clip['src']) ?>"<?php if ($clip['poster'] !== ''): ?> poster="<?= e($clip['poster']) ?>"<?php endif; ?>></video>
                     <?php if ($clip['caption'] !== ''): ?>
-                        <figcaption class="mx-auto w-full max-w-5xl px-4 py-3 text-sm text-ink/70 sm:px-6"><?= e($clip['caption']) ?></figcaption>
+                        <figcaption class="mx-auto w-full max-w-5xl px-4 py-3 text-sm text-ink/70 sm:px-6"><?= textHtml($clip['caption']) ?></figcaption>
                     <?php endif; ?>
                 </figure>
             <?php endforeach; ?>
@@ -61,7 +61,7 @@ $videosClass = 'w-full' . ($hasHead ? ' mt-10' : '') . (count($clips) > 1 ? ' sp
             <?= partial('partials/section-open', ['section' => $section]) ?>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <?php foreach ($buttons as $button): ?>
-                        <a class="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-ink px-5 py-2.5 font-semibold text-cream hover:opacity-90" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e($button['label']) ?></a>
+                        <a class="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-ink px-5 py-2.5 font-semibold text-cream hover:opacity-90" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml($button['label']) ?></a>
                     <?php endforeach; ?>
                 </div>
             </div>

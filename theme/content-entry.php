@@ -30,14 +30,14 @@ foreach ($fields as $field) {
         foreach ($field['rows'] as $row) {
             if ((string) $row['href'] !== '') {
                 $items .= '<li><a class="inline-flex min-h-[44px] items-center hover:underline" href="'
-                    . e((string) $row['href']) . '">' . e((string) $row['value']) . '</a></li>';
+                    . e((string) $row['href']) . '">' . textHtml((string) $row['value']) . '</a></li>';
             } else {
-                $items .= '<li class="break-words">' . e((string) $row['value']) . '</li>';
+                $items .= '<li class="break-words">' . textHtml((string) $row['value']) . '</li>';
             }
         }
 
         $content .= '<section class="border-b border-ink/10 py-4">'
-            . '<h2 class="text-sm font-medium text-ink/70">' . e($label) . '</h2>'
+            . '<h2 class="text-sm font-medium text-ink/70">' . textHtml($label) . '</h2>'
             . '<ul class="mt-2 list-disc space-y-1 pl-5">' . $items . '</ul></section>';
 
         continue;
@@ -47,12 +47,12 @@ foreach ($fields as $field) {
         $links = '';
         foreach ($field['links'] as $link) {
             $links .= '<li><a class="inline-flex min-h-[44px] items-center hover:underline" href="'
-                . e((string) $link['href']) . '">' . e((string) $link['title']) . '</a></li>';
+                . e((string) $link['href']) . '">' . textHtml((string) $link['title']) . '</a></li>';
         }
 
         if ($links !== '') {
             $content .= '<section class="border-b border-ink/10 py-4">'
-                . '<h2 class="text-sm font-medium text-ink/70">' . e($label) . '</h2>'
+                . '<h2 class="text-sm font-medium text-ink/70">' . textHtml($label) . '</h2>'
                 . '<ul class="mt-1">' . $links . '</ul></section>';
         }
 
@@ -64,7 +64,7 @@ foreach ($fields as $field) {
     }
 
     $content .= '<section class="border-b border-ink/10 py-4">'
-        . '<h2 class="text-sm font-medium text-ink/70">' . e($label) . '</h2>';
+        . '<h2 class="text-sm font-medium text-ink/70">' . textHtml($label) . '</h2>';
 
     if ($kind === CONTENT_FIELD_RICHTEXT) {
         $content .= '<div class="mt-2 leading-relaxed break-words">' . richText($value) . '</div>';
@@ -73,11 +73,11 @@ foreach ($fields as $field) {
             . e((string) $field['href']) . '" alt="' . e($label) . '" loading="lazy"></p>';
     } elseif ((string) $field['href'] !== '') {
         $content .= '<p class="mt-2 break-words"><a class="inline-flex min-h-[44px] items-center hover:underline" href="'
-            . e((string) $field['href']) . '">' . e($value) . '</a></p>';
+            . e((string) $field['href']) . '">' . textHtml($value) . '</a></p>';
     } elseif ($kind === CONTENT_FIELD_TEXTAREA) {
-        $content .= '<p class="mt-2 whitespace-pre-line break-words">' . e($value) . '</p>';
+        $content .= '<p class="mt-2 whitespace-pre-line break-words">' . textHtml($value) . '</p>';
     } else {
-        $content .= '<p class="mt-2 break-words">' . e($value) . '</p>';
+        $content .= '<p class="mt-2 break-words">' . textHtml($value) . '</p>';
     }
 
     $content .= '</section>';
@@ -93,12 +93,12 @@ foreach ($fields as $field) {
     <?php if ($preview): ?>
         <p class="mt-4 text-sm font-semibold uppercase tracking-wide text-ink/70">Предпросмотр черновика</p>
     <?php endif; ?>
-    <h1 class="mt-2 text-3xl font-bold"><?= e((string) $entry['title']) ?></h1>
+    <h1 class="mt-2 text-3xl font-bold"><?= textHtml((string) $entry['title']) ?></h1>
     <?php if ($terms !== []): ?>
         <div class="mt-2 flex flex-wrap gap-2">
             <?php foreach ($terms as $term): ?>
                 <a class="inline-flex min-h-[44px] items-center rounded-full border border-ink/20 px-3 text-sm hover:bg-ink/5"
-                   href="/<?= e((string) $type['slug']) ?>?term=<?= e(rawurlencode($term['slug'])) ?>"><?= e((string) $term['label']) ?></a>
+                   href="/<?= e((string) $type['slug']) ?>?term=<?= e(rawurlencode($term['slug'])) ?>"><?= textHtml((string) $term['label']) ?></a>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
@@ -110,7 +110,7 @@ foreach ($fields as $field) {
             <h2 class="text-lg font-semibold">Состав коллекции</h2>
             <ul class="mt-2 space-y-1">
                 <?php foreach ($children as $child): ?>
-                    <li><a class="inline-flex min-h-[44px] items-center hover:underline" href="<?= e((string) $child['href']) ?>"><?= e((string) $child['title']) ?></a></li>
+                    <li><a class="inline-flex min-h-[44px] items-center hover:underline" href="<?= e((string) $child['href']) ?>"><?= textHtml((string) $child['title']) ?></a></li>
                 <?php endforeach; ?>
             </ul>
         </section>

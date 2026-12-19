@@ -30,16 +30,16 @@ if ($image !== '' && contentPublicHref($image, true) !== '') {
     $media = '<img class="w-full rounded-lg object-cover" src="' . e($image) . '" alt="' . e($imageAlt !== '' ? $imageAlt : $title) . '" loading="lazy">';
 }
 
-$caption = '<h2 class="text-2xl font-bold">' . e($title) . '</h2>';
+$caption = '<h2 class="text-2xl font-bold">' . textHtml($title) . '</h2>';
 if ($subtitle !== '') {
-    $caption .= '<p class="mt-1 text-sm ' . e($subtitleClass) . '">' . e($subtitle) . '</p>';
+    $caption .= '<p class="mt-1 text-sm ' . e($subtitleClass) . '">' . textHtml($subtitle) . '</p>';
 }
 if ($text !== '') {
     $caption .= '<div class="mt-3 leading-relaxed">' . richText($text) . '</div>';
 }
 if ($link !== '' && contentPublicHref($link) !== '') {
     $caption .= '<p class="mt-4"><a class="inline-flex min-h-[44px] items-center rounded-lg border border-current px-3 py-1.5 text-sm hover:opacity-80" href="'
-        . e($link) . '">' . e($linkLabel !== '' ? $linkLabel : 'Подробнее') . '</a></p>';
+        . e($link) . '">' . textHtml($linkLabel !== '' ? $linkLabel : 'Подробнее') . '</a></p>';
 }
 
 if ($layout === 'media-left' || $layout === 'media-right') {

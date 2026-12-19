@@ -28,7 +28,7 @@ $section = [
             <?php endforeach; ?>
         </div>
         <?php if (($head['note'] ?? '') !== ''): ?>
-            <p class="mt-6 text-sm text-ink/70"><?= e((string) $head['note']) ?></p>
+            <p class="mt-6 text-sm text-ink/70"><?= textHtml((string) $head['note']) ?></p>
         <?php endif; ?>
     </div>
 </section>

@@ -38,10 +38,10 @@ $note = (string) $section['note'];
                         <?php if ($frame['title'] !== '' || $frame['note'] !== ''): ?>
                             <figcaption class="text-sm text-ink/70">
                                 <?php if ($frame['title'] !== ''): ?>
-                                    <span class="font-semibold text-ink"><?= e($frame['title']) ?></span>
+                                    <span class="font-semibold text-ink"><?= textHtml($frame['title']) ?></span>
                                 <?php endif; ?>
                                 <?php if ($frame['note'] !== ''): ?>
-                                    <span class="block"><?= e($frame['note']) ?></span>
+                                    <span class="block"><?= textHtml($frame['note']) ?></span>
                                 <?php endif; ?>
                             </figcaption>
                         <?php endif; ?>
@@ -49,7 +49,7 @@ $note = (string) $section['note'];
                 <?php endforeach; ?>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

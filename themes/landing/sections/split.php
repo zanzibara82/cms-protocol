@@ -36,10 +36,10 @@ $secondaryButton = 'inline-flex min-h-[44px] items-center justify-center rounded
                                 <span class="mt-1 flex h-6 w-6 flex-none items-center justify-center rounded-full bg-accent/15 text-xs font-bold text-ink" aria-hidden="true">✓</span>
                                 <div>
                                     <?php if ($itemTitle !== ''): ?>
-                                        <p class="font-semibold"><?= e($itemTitle) ?></p>
+                                        <p class="font-semibold"><?= textHtml($itemTitle) ?></p>
                                     <?php endif; ?>
                                     <?php if ($itemText !== ''): ?>
-                                        <p class="mt-1 text-ink/70"><?= e($itemText) ?></p>
+                                        <p class="mt-1 text-ink/70"><?= textHtml($itemText) ?></p>
                                     <?php endif; ?>
                                 </div>
                             </li>
@@ -50,12 +50,12 @@ $secondaryButton = 'inline-flex min-h-[44px] items-center justify-center rounded
                     <div class="mt-7 flex flex-wrap gap-3">
                         <?php foreach ($buttons as $index => $button): ?>
                             <?php $buttonClass = $index === 0 ? $primaryButton : $secondaryButton; ?>
-                            <a class="<?= e($buttonClass) ?>" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e($button['label']) ?></a>
+                            <a class="<?= e($buttonClass) ?>" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml($button['label']) ?></a>
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
                 <?php if ($note !== ''): ?>
-                    <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                    <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
                 <?php endif; ?>
             </div>
             <?php if ($image !== ''): ?>

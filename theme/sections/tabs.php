@@ -35,9 +35,9 @@ $anchor = (string) $section['anchor'];
             <div class="mt-8 space-y-3">
                 <?php foreach ($tabs as $index => $tab): ?>
                     <details class="rounded-xl border border-ink/10 bg-cream p-5" name="<?= e($group) ?>"<?php if ($index === 0): ?> open<?php endif; ?>>
-                        <summary class="min-h-[44px] cursor-pointer font-semibold"><?= e($tab['title']) ?></summary>
+                        <summary class="min-h-[44px] cursor-pointer font-semibold"><?= textHtml($tab['title']) ?></summary>
                         <?php foreach (pagesParagraphs($tab['text']) as $paragraph): ?>
-                            <p class="mt-3 text-ink/80"><?= e($paragraph) ?></p>
+                            <p class="mt-3 text-ink/80"><?= textHtml($paragraph) ?></p>
                         <?php endforeach; ?>
                     </details>
                 <?php endforeach; ?>

@@ -52,10 +52,10 @@ $imageClass = $layout === 'full'
                         ?>
                         <div>
                             <?php if ($paragraph['title'] !== ''): ?>
-                                <h3 class="text-xl font-semibold tracking-tight"><?= e($paragraph['title']) ?></h3>
+                                <h3 class="text-xl font-semibold tracking-tight"><?= textHtml($paragraph['title']) ?></h3>
                             <?php endif; ?>
                             <?php if ($paragraph['text'] !== ''): ?>
-                                <p class="<?= e($paragraphClass) ?>"><?= e($paragraph['text']) ?></p>
+                                <p class="<?= e($paragraphClass) ?>"><?= textHtml($paragraph['text']) ?></p>
                             <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
@@ -63,12 +63,12 @@ $imageClass = $layout === 'full'
             <?php endif; ?>
         </div>
         <?php if ($note !== ''): ?>
-            <p class="mt-8 border-l-2 border-accent/30 pl-4 text-sm text-ink/70"><?= e($note) ?></p>
+            <p class="mt-8 border-l-2 border-accent/30 pl-4 text-sm text-ink/70"><?= textHtml($note) ?></p>
         <?php endif; ?>
         <?php if ($buttons !== []): ?>
             <p class="mt-6 flex flex-wrap gap-3">
                 <?php foreach ($buttons as $button): ?>
-                    <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-cream hover:opacity-90" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e($button['label']) ?></a>
+                    <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-cream hover:opacity-90" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml($button['label']) ?></a>
                 <?php endforeach; ?>
             </p>
         <?php endif; ?>

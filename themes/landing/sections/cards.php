@@ -27,17 +27,17 @@ $anchor = (string) $section['anchor'];
                             <img class="mb-5 aspect-[16/10] w-full rounded-2xl object-cover" src="<?= e($image) ?>" alt="" aria-hidden="true">
                         <?php endif; ?>
                         <?php if ($note !== ''): ?>
-                            <p class="text-xs font-semibold uppercase tracking-widest text-ink/70"><?= e($note) ?></p>
+                            <p class="text-xs font-semibold uppercase tracking-widest text-ink/70"><?= textHtml($note) ?></p>
                         <?php endif; ?>
                         <?php if ($title !== ''): ?>
                             <?php if ($href !== ''): ?>
-                                <a class="mt-3 inline-flex min-h-[44px] items-center text-xl font-bold leading-snug hover:text-accent" href="<?= e($href) ?>"><?= e($title) ?></a>
+                                <a class="mt-3 inline-flex min-h-[44px] items-center text-xl font-bold leading-snug hover:text-accent" href="<?= e($href) ?>"><?= textHtml($title) ?></a>
                             <?php else: ?>
-                                <h3 class="mt-3 text-xl font-bold leading-snug"><?= e($title) ?></h3>
+                                <h3 class="mt-3 text-xl font-bold leading-snug"><?= textHtml($title) ?></h3>
                             <?php endif; ?>
                         <?php endif; ?>
                         <?php if ($text !== ''): ?>
-                            <p class="mt-2 leading-relaxed text-ink/70"><?= e($text) ?></p>
+                            <p class="mt-2 leading-relaxed text-ink/70"><?= textHtml($text) ?></p>
                         <?php endif; ?>
                     </article>
                 <?php endforeach; ?>

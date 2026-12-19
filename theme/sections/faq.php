@@ -21,9 +21,9 @@ $anchor = (string) $section['anchor'];
             <div class="mt-8 space-y-6">
                 <?php foreach ($items as $row): ?>
                     <div>
-                        <h3 class="font-semibold"><?= e((string) $row['title']) ?></h3>
+                        <h3 class="font-semibold"><?= textHtml((string) $row['title']) ?></h3>
                         <?php if (trim((string) ($row['text'] ?? '')) !== ''): ?>
-                            <p class="mt-2 text-ink/80"><?= e((string) $row['text']) ?></p>
+                            <p class="mt-2 text-ink/80"><?= textHtml((string) $row['text']) ?></p>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>

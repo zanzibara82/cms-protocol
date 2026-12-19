@@ -38,13 +38,13 @@ $noticeKey = queryString('notice');
                         <?php foreach ($promises as $promise): ?>
                             <li class="flex items-start gap-2 text-ink/80">
                                 <span class="mt-2 size-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
-                                <span><?= e($promise) ?></span>
+                                <span><?= textHtml($promise) ?></span>
                             </li>
                         <?php endforeach; ?>
                     </ul>
                 <?php endif; ?>
                 <?php if ($note !== ''): ?>
-                    <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                    <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
                 <?php endif; ?>
             </div>
 
@@ -52,15 +52,15 @@ $noticeKey = queryString('notice');
                 <?php if ($noticeKey === 'lead_sent'): ?>
                     <?php $accepted = takeLeadAcceptedContact(); ?>
                     <p class="mb-4 rounded-lg border border-good/30 bg-good/10 px-4 py-3 text-sm text-good" role="status">
-                        <?= e((string) noticeText('lead_sent', CORE_NOTICE_TEXT)) ?>
+                        <?= textHtml((string) noticeText('lead_sent', CORE_NOTICE_TEXT)) ?>
                         <?php if ($accepted !== '' && str_contains($accepted, '@')): ?>
-                            Подтверждение придёт на <?= e($accepted) ?>.
+                            Подтверждение придёт на <?= textHtml($accepted) ?>.
                         <?php endif; ?>
                     </p>
                 <?php elseif ($noticeKey === 'lead_failed'): ?>
                     <?php $reason = takeLeadFlashReason(); ?>
                     <p class="mb-4 rounded-lg border border-bad/30 bg-bad/10 px-4 py-3 text-sm text-bad" role="alert">
-                        <?= e($reason !== '' ? $reason : (string) noticeText('lead_failed', CORE_NOTICE_TEXT)) ?>
+                        <?= textHtml($reason !== '' ? $reason : (string) noticeText('lead_failed', CORE_NOTICE_TEXT)) ?>
                     </p>
                 <?php endif; ?>
 

@@ -28,7 +28,7 @@ $anchor = (string) $section['anchor'];
             <ul class="mt-2 flex flex-wrap gap-2">
                 <?php foreach ($links as $link): ?>
                     <li>
-                        <a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/10 px-3 text-sm hover:bg-ink/5" href="#<?= e($link['anchor']) ?>"><?= e($link['title']) ?></a>
+                        <a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/10 px-3 text-sm hover:bg-ink/5" href="#<?= e($link['anchor']) ?>"><?= textHtml($link['title']) ?></a>
                     </li>
                 <?php endforeach; ?>
             </ul>

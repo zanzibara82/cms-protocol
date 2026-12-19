@@ -24,7 +24,7 @@ $last = count($items) - 1;
                     <?php $image = trim((string) ($row['image'] ?? '')); ?>
                     <li class="flex gap-4">
                         <div class="flex flex-none flex-col items-center">
-                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-ink font-semibold text-cream"><?= e((string) ($index + 1)) ?></span>
+                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-ink font-semibold text-cream"><?= textHtml((string) ($index + 1)) ?></span>
                             <?php if ($index < $last): ?>
                                 <span class="mt-2 w-px flex-1 bg-ink/10" aria-hidden="true"></span>
                             <?php endif; ?>
@@ -33,9 +33,9 @@ $last = count($items) - 1;
                             <?php if ($image !== ''): ?>
                                 <img class="mb-4 h-40 w-full rounded-lg object-cover" src="<?= e($image) ?>" alt="<?= e((string) $row['title']) ?>">
                             <?php endif; ?>
-                            <h3 class="font-semibold"><?= e((string) $row['title']) ?></h3>
+                            <h3 class="font-semibold"><?= textHtml((string) $row['title']) ?></h3>
                             <?php if (trim((string) ($row['text'] ?? '')) !== ''): ?>
-                                <p class="mt-1 text-ink/80"><?= e((string) $row['text']) ?></p>
+                                <p class="mt-1 text-ink/80"><?= textHtml((string) $row['text']) ?></p>
                             <?php endif; ?>
                         </div>
                     </li>
@@ -43,7 +43,7 @@ $last = count($items) - 1;
             </ol>
         <?php endif; ?>
         <?php if ($note !== ''): ?>
-            <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+            <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
         <?php endif; ?>
     </div>
 </section>

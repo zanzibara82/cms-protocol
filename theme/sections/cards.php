@@ -29,16 +29,16 @@ $anchor = (string) $section['anchor'];
                         <?php endif; ?>
                         <?php if ($title !== ''): ?>
                             <?php if ($href !== ''): ?>
-                                <a class="inline-flex min-h-[44px] items-center font-semibold hover:underline" href="<?= e($href) ?>"><?= e($title) ?></a>
+                                <a class="inline-flex min-h-[44px] items-center font-semibold hover:underline" href="<?= e($href) ?>"><?= textHtml($title) ?></a>
                             <?php else: ?>
-                                <h3 class="font-semibold"><?= e($title) ?></h3>
+                                <h3 class="font-semibold"><?= textHtml($title) ?></h3>
                             <?php endif; ?>
                         <?php endif; ?>
                         <?php if ($text !== ''): ?>
-                            <p class="mt-2 text-ink/80"><?= e($text) ?></p>
+                            <p class="mt-2 text-ink/80"><?= textHtml($text) ?></p>
                         <?php endif; ?>
                         <?php if ($note !== ''): ?>
-                            <p class="mt-3 text-sm text-ink/70"><?= e($note) ?></p>
+                            <p class="mt-3 text-sm text-ink/70"><?= textHtml($note) ?></p>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>

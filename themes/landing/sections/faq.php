@@ -23,11 +23,11 @@ $anchor = (string) $section['anchor'];
                     <?php $answer = trim((string) ($row['text'] ?? '')); ?>
                     <details class="rounded-2xl border border-ink/10 bg-paper px-5 open:border-accent/30 sm:px-6">
                         <summary class="faq-summary flex min-h-[44px] cursor-pointer items-center justify-between gap-4 py-4 text-left text-lg font-semibold">
-                            <span><?= e((string) $row['title']) ?></span>
+                            <span><?= textHtml((string) $row['title']) ?></span>
                             <span class="faq-chevron flex-none text-2xl leading-none text-accent" aria-hidden="true">+</span>
                         </summary>
                         <?php if ($answer !== ''): ?>
-                            <p class="pb-5 leading-relaxed text-ink/70"><?= e($answer) ?></p>
+                            <p class="pb-5 leading-relaxed text-ink/70"><?= textHtml($answer) ?></p>
                         <?php endif; ?>
                     </details>
                 <?php endforeach; ?>

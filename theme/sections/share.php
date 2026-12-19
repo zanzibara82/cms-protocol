@@ -18,7 +18,7 @@ $anchor = (string) $section['anchor'];
             <?php foreach ($links as $link): ?>
                 <?php $external = str_starts_with($link['href'], 'https://'); ?>
                 <li>
-                    <a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/10 bg-cream px-4 py-2 text-sm font-semibold hover:border-ink/30 hover:underline" href="<?= e($link['href']) ?>"<?php if ($external): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e($link['label']) ?></a>
+                    <a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/10 bg-cream px-4 py-2 text-sm font-semibold hover:border-ink/30 hover:underline" href="<?= e($link['href']) ?>"<?php if ($external): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml($link['label']) ?></a>
                 </li>
             <?php endforeach; ?>
         </ul>

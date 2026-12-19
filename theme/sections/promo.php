@@ -45,18 +45,18 @@ if ($endsAt !== '') {
                 <div class="rounded-xl border border-accent/30 bg-accent/10 p-6">
                     <?php if ($code !== ''): ?>
                         <p class="text-sm font-semibold uppercase tracking-wide text-accent">Промокод</p>
-                        <p class="mt-2 text-3xl font-bold tracking-wide"><?= e($code) ?></p>
+                        <p class="mt-2 text-3xl font-bold tracking-wide"><?= textHtml($code) ?></p>
                     <?php endif; ?>
                     <?php if ($codeNote !== ''): ?>
-                        <p class="mt-2 text-ink/70"><?= e($codeNote) ?></p>
+                        <p class="mt-2 text-ink/70"><?= textHtml($codeNote) ?></p>
                     <?php endif; ?>
                     <?php if ($endsAt !== ''): ?>
-                        <p class="mt-4 text-lg font-semibold" data-promo-countdown data-ends-at="<?= e($endsAt) ?>"><?= e($remaining) ?></p>
+                        <p class="mt-4 text-lg font-semibold" data-promo-countdown data-ends-at="<?= e($endsAt) ?>"><?= textHtml($remaining) ?></p>
                     <?php endif; ?>
                     <?php if ($buttons !== []): ?>
                         <div class="mt-6 flex flex-wrap gap-3">
                             <?php foreach ($buttons as $button): ?>
-                                <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:opacity-90" href="<?= e((string) $button['href']) ?>"<?php if (!empty($button['blank'])): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e((string) $button['label']) ?></a>
+                                <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-cream hover:opacity-90" href="<?= e((string) $button['href']) ?>"<?php if (!empty($button['blank'])): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml((string) $button['label']) ?></a>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
@@ -68,7 +68,7 @@ if ($endsAt !== '') {
                 <?php endif; ?>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

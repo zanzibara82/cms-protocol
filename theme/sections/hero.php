@@ -15,16 +15,16 @@ $image = (string) $section['image'];
 <section class="py-12"<?php if ($anchor !== ''): ?> id="<?= e($anchor) ?>"<?php endif; ?>>
     <?= partial('partials/section-open', ['section' => $section]) ?>
         <?php if ((string) $section['badge'] !== ''): ?>
-            <p class="text-sm font-semibold uppercase tracking-wide text-ink/70"><?= e((string) $section['badge']) ?></p>
+            <p class="text-sm font-semibold uppercase tracking-wide text-ink/70"><?= textHtml((string) $section['badge']) ?></p>
         <?php endif; ?>
         <?php if ((string) $section['title'] !== ''): ?>
-            <h1 class="mt-2 text-3xl font-bold sm:text-4xl"><?= e((string) $section['title']) ?></h1>
+            <h1 class="mt-2 text-3xl font-bold sm:text-4xl"><?= textHtml((string) $section['title']) ?></h1>
         <?php endif; ?>
         <?php foreach ($paragraphs as $paragraph): ?>
-            <p class="mt-4 max-w-2xl text-ink/80"><?= e($paragraph) ?></p>
+            <p class="mt-4 max-w-2xl text-ink/80"><?= textHtml($paragraph) ?></p>
         <?php endforeach; ?>
         <?php if ($note !== ''): ?>
-            <p class="mt-4 text-sm text-ink/70"><?= e($note) ?></p>
+            <p class="mt-4 text-sm text-ink/70"><?= textHtml($note) ?></p>
         <?php endif; ?>
         <?php if ($image !== ''): ?>
             <img class="mt-8 w-full rounded-xl" src="<?= e($image) ?>" alt="<?= e((string) $section['image_alt']) ?>">
@@ -32,7 +32,7 @@ $image = (string) $section['image'];
         <?php if ($buttons !== []): ?>
             <p class="mt-8 flex flex-wrap gap-3">
                 <?php foreach ($buttons as $button): ?>
-                    <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-cream hover:opacity-90" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= e($button['label']) ?></a>
+                    <a class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-4 py-2 text-cream hover:opacity-90" href="<?= e($button['href']) ?>"<?php if ($button['blank']): ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?= textHtml($button['label']) ?></a>
                 <?php endforeach; ?>
             </p>
         <?php endif; ?>

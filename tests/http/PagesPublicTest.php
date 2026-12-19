@@ -65,13 +65,13 @@ final class PagesPublicTest extends TestCase
             'visible' => true,
         ], nowUtc());
 
-        // Секция с чужим сырым текстом: ядро печатает его экранированным.
+        // Секция с разметкой: безопасные строчные теги печатаются, остальное — текстом.
         createSection((string) $about['id'], [
             'kind' => 'prose',
             'anchor' => '',
             'badge' => '',
             'title' => 'Сырьё',
-            'lead_text' => 'Тег <b>не живёт</b> в секции.',
+            'lead_text' => 'Тег <b>не живёт</b> в секции. <script>alert(1)</script>',
             'note' => '',
             'image' => '',
             'image_alt' => '',
@@ -594,16 +594,21 @@ final class PagesPublicTest extends TestCase
         self::assertStringNotContainsString('noindex', $page['body'], 'опубликованная страница индексируется');
     }
 
-    public function testСыройТекстВСекцииЭкранируется(): void
+    public function testБезопасныеТегиВСекцииПечатаютсяАОстальноеЭкранируется(): void
     {
         $page = Kernel::get('/o-nas');
 
         self::assertStringContainsString(
-            'Тег &lt;b&gt;не живёт&lt;/b&gt; в секции.',
+            'Тег <b>не живёт</b> в секции.',
             $page['body'],
-            'HTML в тексте секции печатается как текст, а не исполняется'
+            'безопасный строчный тег без атрибутов печатается разметкой'
         );
-        self::assertStringNotContainsString('<b>правила</b>', $page['body'], 'выделение из текста не превращается в разметку');
+        self::assertStringContainsString('Простые <b>правила</b> —', $page['body'], 'строчный тег в лиде работает');
+        self::assertStringContainsString(
+            '&lt;script&gt;alert(1)&lt;/script&gt;',
+            $page['body'],
+            'неизвестный тег печатается как текст, а не исполняется'
+        );
     }
 
     public function testHeroПечатаетКартинкуКнопкиИЦели(): void

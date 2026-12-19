@@ -46,10 +46,10 @@ $gridClass = count($frames) > 3
                         <?php if ($frame['title'] !== '' || $frame['note'] !== ''): ?>
                             <figcaption class="p-5">
                                 <?php if ($frame['title'] !== ''): ?>
-                                    <p class="font-semibold"><?= e($frame['title']) ?></p>
+                                    <p class="font-semibold"><?= textHtml($frame['title']) ?></p>
                                 <?php endif; ?>
                                 <?php if ($frame['note'] !== ''): ?>
-                                    <p class="mt-1 text-sm text-ink/70"><?= e($frame['note']) ?></p>
+                                    <p class="mt-1 text-sm text-ink/70"><?= textHtml($frame['note']) ?></p>
                                 <?php endif; ?>
                             </figcaption>
                         <?php endif; ?>
@@ -57,7 +57,7 @@ $gridClass = count($frames) > 3
                 <?php endforeach; ?>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
             <?php endif; ?>
         </div>
     </section>

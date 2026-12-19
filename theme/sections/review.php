@@ -35,14 +35,14 @@ $anchor = (string) $section['anchor'];
                         <?php if ($review['image'] !== ''): ?>
                             <img class="mb-4 h-12 w-12 rounded-full object-cover" src="<?= e($review['image']) ?>" alt="" aria-hidden="true">
                         <?php endif; ?>
-                        <blockquote class="text-ink/80"><?= e($review['text']) ?></blockquote>
+                        <blockquote class="text-ink/80"><?= textHtml($review['text']) ?></blockquote>
                         <?php if ($review['name'] !== '' || $review['note'] !== ''): ?>
                             <figcaption class="mt-4 text-sm text-ink/70">
                                 <?php if ($review['name'] !== ''): ?>
-                                    <span class="font-semibold text-ink"><?= e($review['name']) ?></span>
+                                    <span class="font-semibold text-ink"><?= textHtml($review['name']) ?></span>
                                 <?php endif; ?>
                                 <?php if ($review['note'] !== ''): ?>
-                                    <span class="block"><?= e($review['note']) ?></span>
+                                    <span class="block"><?= textHtml($review['note']) ?></span>
                                 <?php endif; ?>
                             </figcaption>
                         <?php endif; ?>

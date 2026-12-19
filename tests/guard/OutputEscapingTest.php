@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 final class OutputEscapingTest extends TestCase
 {
     // Вызовы, которые сами экранируют или собирают вывод: переменная внутри них в безопасности.
-    private const COVERING_CALLS = ['e', 'partial', 'richtext'];
+    private const COVERING_CALLS = ['e', 'partial', 'richtext', 'texthtml'];
 
     // Агрегаторы разметки: переменные, куда код шаблона сам кладёт свёрстанные строки
     // (абзацы с **выделением**, блоки partial/adminShell). Печатаются только под пометкой.
@@ -78,7 +78,7 @@ final class OutputEscapingTest extends TestCase
         // шаблон положил разметку, либо вызов помощника, который сам экранирует каждое значение.
         // Проверка идёт по строке с пометкой, а не по тексту после неё: иначе результат зависел бы
         // от того, что случайно оказалось в следующих 200 символах.
-        $allowed = '/(\$content|\$head|\$footer|partial\(|richText\(|csrfField\(|adminShell\()/';
+        $allowed = '/(\$content|\$head|\$footer|partial\(|richText\(|textHtml\(|csrfField\(|adminShell\()/';
 
         foreach ($this->templates() as $file) {
             foreach ($this->safeBlocks((string) file_get_contents($file)) as $line) {

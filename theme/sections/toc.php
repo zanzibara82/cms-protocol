@@ -24,9 +24,9 @@ $anchor = (string) $section['anchor'];
                             // ссылки. justify-center здесь не нужен: круг 32 px ровно вписан в w-8, а
                             // страж зон нажатия потребовал бы к нему min-w-[44px].?>
                             <span class="flex min-h-[44px] w-8 shrink-0 items-center">
-                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-ink font-semibold text-cream"><?= e((string) ((int) $index + 1)) ?></span>
+                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-ink font-semibold text-cream"><?= textHtml((string) ((int) $index + 1)) ?></span>
                             </span>
-                            <a class="inline-flex min-h-[44px] items-center font-medium text-ink hover:underline" href="#<?= e($entry['anchor']) ?>"><?= e($entry['title']) ?></a>
+                            <a class="inline-flex min-h-[44px] items-center font-medium text-ink hover:underline" href="#<?= e($entry['anchor']) ?>"><?= textHtml($entry['title']) ?></a>
                         </li>
                     <?php endforeach; ?>
                 </ol>

@@ -41,13 +41,13 @@ if ($slides !== [] && $autoplay) {
                     <figure class="w-4/5 shrink-0 snap-center rounded-xl border border-ink/10 bg-cream p-6 sm:w-1/2 lg:w-1/3">
                         <img class="mb-4 h-40 w-full rounded-lg object-cover" src="<?= e($slide['image']) ?>" alt="<?= e($slide['title']) ?>">
                         <?php if ($slide['title'] !== ''): ?>
-                            <h3 class="text-lg font-bold"><?= e($slide['title']) ?></h3>
+                            <h3 class="text-lg font-bold"><?= textHtml($slide['title']) ?></h3>
                         <?php endif; ?>
                         <?php if ($slide['text'] !== ''): ?>
-                            <p class="mt-2 text-ink/70"><?= e($slide['text']) ?></p>
+                            <p class="mt-2 text-ink/70"><?= textHtml($slide['text']) ?></p>
                         <?php endif; ?>
                         <?php if ($slide['note'] !== ''): ?>
-                            <p class="mt-3 text-sm font-semibold uppercase tracking-wide text-accent"><?= e($slide['note']) ?></p>
+                            <p class="mt-3 text-sm font-semibold uppercase tracking-wide text-accent"><?= textHtml($slide['note']) ?></p>
                         <?php endif; ?>
                     </figure>
                 <?php endforeach; ?>

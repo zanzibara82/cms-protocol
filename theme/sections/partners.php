@@ -42,28 +42,28 @@ $note = trim((string) $section['note']);
                                 <?php if ($partner['image'] !== ''): ?>
                                     <img class="h-12 w-24 shrink-0 rounded-lg bg-white object-contain p-1" src="<?= e($partner['image']) ?>" alt="<?= e($partner['title']) ?>">
                                 <?php else: ?>
-                                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-ink/5 text-lg font-bold text-ink/70" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($partner['title'], 0, 1))) ?></span>
+                                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-ink/5 text-lg font-bold text-ink/70" aria-hidden="true"><?= textHtml(mb_strtoupper(mb_substr($partner['title'], 0, 1))) ?></span>
                                 <?php endif; ?>
-                                <span class="font-semibold"><?= e($partner['title']) ?></span>
+                                <span class="font-semibold"><?= textHtml($partner['title']) ?></span>
                             </a>
                         <?php else: ?>
                             <div class="flex min-h-[44px] items-center gap-4">
                                 <?php if ($partner['image'] !== ''): ?>
                                     <img class="h-12 w-24 shrink-0 rounded-lg bg-white object-contain p-1" src="<?= e($partner['image']) ?>" alt="<?= e($partner['title']) ?>">
                                 <?php else: ?>
-                                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-ink/5 text-lg font-bold text-ink/70" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($partner['title'], 0, 1))) ?></span>
+                                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-ink/5 text-lg font-bold text-ink/70" aria-hidden="true"><?= textHtml(mb_strtoupper(mb_substr($partner['title'], 0, 1))) ?></span>
                                 <?php endif; ?>
-                                <span class="font-semibold"><?= e($partner['title']) ?></span>
+                                <span class="font-semibold"><?= textHtml($partner['title']) ?></span>
                             </div>
                         <?php endif; ?>
                         <?php if ($partner['note'] !== ''): ?>
-                            <p class="mt-3 text-sm text-ink/70"><?= e($partner['note']) ?></p>
+                            <p class="mt-3 text-sm text-ink/70"><?= textHtml($partner['note']) ?></p>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>
             <?php if ($note !== ''): ?>
-                <p class="mt-6 text-sm text-ink/70"><?= e($note) ?></p>
+                <p class="mt-6 text-sm text-ink/70"><?= textHtml($note) ?></p>
             <?php endif; ?>
         </div>
     </section>
