@@ -98,13 +98,13 @@ foreach ($suppliers as $row) {
 
 $table = $rows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Поставщиков пока нет — варианты можно без поставщика, а прайс-лист работает по всем.</p>'
-    : '<table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full min-w-[520px] text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Поставщик</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Примечание</th>'
         . '<th class="px-2 py-2"></th>'
         . '</tr></thead>'
-        . '<tbody>' . $rows . '</tbody></table>';
+        . '<tbody>' . $rows . '</tbody></table></div>';
 
 $content = $nav
     . '<header class="space-y-2">'

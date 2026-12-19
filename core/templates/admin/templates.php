@@ -265,7 +265,7 @@ $studioEditForm = static function (string $id, int $index, array $section) use (
         . '<label class="block text-sm"><span class="block font-medium">Подзаголовок</span>'
         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="badge" maxlength="80" value="' . e((string) ($section['badge'] ?? '')) . '"></label>'
         . '<label class="block text-sm sm:col-span-2"><span class="block font-medium">Текст</span>'
-        . '<textarea class="min-h-[44px] ' . e($input) . '" name="lead_text" rows="2" maxlength="1000">' . e((string) ($section['lead_text'] ?? '')) . '</textarea></label>'
+        . '<textarea class="min-h-[44px] ' . e($input) . '" name="lead_text" rows="2" maxlength="1000" data-text-editor="html">' . e((string) ($section['lead_text'] ?? '')) . '</textarea></label>'
         . '<label class="block text-sm"><span class="block font-medium">Подпись</span>'
         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="note" maxlength="200" value="' . e((string) ($section['note'] ?? '')) . '"></label>'
         . '<label class="block text-sm"><span class="block font-medium">Картинка</span>'

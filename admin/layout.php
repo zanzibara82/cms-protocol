@@ -38,6 +38,8 @@ const THEME_SECTION_TABS = [
 // сохранения должна работать без перезагрузки на каждое изменение.
 const ADMIN_SECTIONS_HEAD = '<script src="/assets/js/admin-sections.js" defer></script>'
     . '<script src="/assets/js/admin-section-dnd.js" defer></script>';
+// Визуальный редактор больших текстовых полей (новости, контент, блоки страниц, магазин).
+const ADMIN_TEXT_EDITOR_HEAD = '<script src="/assets/js/admin-text-editor.js" defer></script>';
 // Template Studio: перетаскивание блоков в карточке сохранённого шаблона.
 const ADMIN_STUDIO_HEAD = '<script src="/assets/js/admin-studio-dnd.js" defer></script>';
 // Иконки генерации текста: запрос уходит на свой сервер, ключ модели в браузер не попадает.

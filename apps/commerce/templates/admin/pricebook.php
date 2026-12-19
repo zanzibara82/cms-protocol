@@ -38,7 +38,7 @@ $importForm = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p
     . partial('partials/file-picker', [
         'name' => '',
         'fileKey' => 'csvfile',
-        'label' => 'Файл CSV (до 5 МБ)',
+        'label' => '<span class="font-normal text-ink/70">Файл CSV (до 5 МБ)</span>',
         'hint' => 'Строки: sku;товар;вариант;цена;промо;остаток — или короче: sku;цена;промо;остаток. Пустая ячейка ничего не меняет, 0 в промо снимает его.',
         'buttonTitle' => 'Выбрать файл CSV',
         'accept' => '.csv,text/csv',
@@ -102,14 +102,14 @@ foreach ($rows as $row) {
 
 $table = $rowsHtml === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Вариантов пока нет — прайс-лист пуст.</p>'
-    : '<table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full min-w-[560px] text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Артикул</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Товар</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Цена</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Остаток</th>'
         . '</tr></thead>'
-        . '<tbody>' . $rowsHtml . '</tbody></table>';
+        . '<tbody>' . $rowsHtml . '</tbody></table></div>';
 
 $content = $nav
     . '<header class="flex flex-wrap items-center justify-end gap-3">'

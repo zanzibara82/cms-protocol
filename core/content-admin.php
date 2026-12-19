@@ -487,7 +487,7 @@ function contentAdminEntryScreen(
         'alertTitle' => adminFailureTitle($alertReason),
         'alertReason' => $alertReason,
     ], [
-        'head' => ADMIN_CONTENT_REPEAT_HEAD . ADMIN_CONTENT_CONDITIONS_HEAD,
+        'head' => ADMIN_TEXT_EDITOR_HEAD . ADMIN_CONTENT_REPEAT_HEAD . ADMIN_CONTENT_CONDITIONS_HEAD,
         'title' => $heading . ' — админка',
         'noindex' => true,
     ]);
@@ -551,6 +551,7 @@ function contentAdminBlockScreen(?array $block, array $values, string $alertReas
     ], [
         'title' => ($isNew ? 'Новый глобальный блок' : 'Блок «' . (string) $block['title'] . '»') . ' — админка',
         'noindex' => true,
+        'head' => ADMIN_TEXT_EDITOR_HEAD,
     ]);
 }
 

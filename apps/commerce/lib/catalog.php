@@ -245,6 +245,41 @@ function commerceProductSlugTaken(string $slug, string $exceptId = ''): bool
 }
 
 /**
+ * Абзацы описания товара из JSON-колонки body: одна точка разбора для витрины и формы.
+ *
+ * @return list<array{title: string, text: string}>
+ */
+function commerceProductBody(mixed $body): array
+{
+    if (is_string($body)) {
+        $decoded = json_decode($body, true);
+        $body = is_array($decoded) ? $decoded : [];
+    }
+
+    if (!is_array($body)) {
+        return [];
+    }
+
+    $out = [];
+    foreach (array_slice($body, 0, 64) as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+
+        $title = trim((string) ($row['title'] ?? ''));
+        $text = trim((string) ($row['text'] ?? ''));
+
+        if ($title === '' && $text === '') {
+            continue;
+        }
+
+        $out[] = ['title' => $title, 'text' => $text];
+    }
+
+    return $out;
+}
+
+/**
  * Рубрики товара парой (id, title): пустой список значит «товар без рубрики».
  *
  * @return list<array{id: string, title: string, slug: string}>

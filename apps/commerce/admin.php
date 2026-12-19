@@ -143,7 +143,7 @@ function commerceAdminSummary(array $params = []): void
     ];
 
     $lowRows = all(
-        'SELECT slug, title, stock FROM ' . t('commerce_product')
+        'SELECT id, slug, title, stock FROM ' . t('commerce_product')
         . " WHERE status = 'PUBLISHED' AND stock <= 5"
         . ' ORDER BY stock, title LIMIT 10'
     );
@@ -242,6 +242,7 @@ function commerceProductNew(array $params = []): void
     ], commerceAdminAlert()), [
         'title' => 'Новый товар — магазин',
         'noindex' => true,
+        'head' => ADMIN_TEXT_EDITOR_HEAD,
     ]);
 }
 
@@ -274,6 +275,7 @@ function commerceProductEdit(array $params = []): void
     ], commerceAdminAlert()), [
         'title' => 'Правка товара — магазин',
         'noindex' => true,
+        'head' => ADMIN_TEXT_EDITOR_HEAD,
     ]);
 }
 
@@ -328,6 +330,7 @@ function commerceProductSaveAction(array $params = []): void
         ], commerceAdminAlert()), [
             'title' => 'Форма товара — магазин',
             'noindex' => true,
+            'head' => ADMIN_TEXT_EDITOR_HEAD,
         ]);
 
         return;
@@ -1030,6 +1033,7 @@ function commerceAdminOrders(array $params = []): void
             [$known]
         );
     }
+    $counts[''] = array_sum($counts);
 
     render('commerce/admin/orders', array_merge([
         'nav' => commerceAdminNav(requestPath()),

@@ -196,7 +196,7 @@ $itemsRows = static function (array $rows, array $fields, string $sectionId, str
 
                 if ($key === 'text' && $kind === 'tabs') {
                     $rowsHtml .= '<label class="block text-sm"><span class="block font-medium">' . $label . '</span>'
-                        . '<textarea class="min-h-[44px] ' . e($input) . '" name="items[' . e((string) $index) . '][' . e($key) . ']" rows="4">' . e($value) . '</textarea>'
+                        . '<textarea class="min-h-[44px] ' . e($input) . '" name="items[' . e((string) $index) . '][' . e($key) . ']" rows="4" data-text-editor="html">' . e($value) . '</textarea>'
                         . '<span class="mt-1.5 block text-ink/70">Абзацы разделяются пустой строкой.</span></label>';
                 } else {
                     $rowsHtml .= '<label class="block text-sm"><span class="block font-medium">' . $label . '</span>'
@@ -340,7 +340,7 @@ $sectionForm = static function (array $section) use ($input, $target, $kindSelec
         . '<input class="min-h-[44px] ' . e($input) . '" type="text" name="badge" value="' . e($values('badge')) . '"></label>'
         . '</div>'
         . '<label class="block text-sm"><span class="block font-medium">Текст</span>'
-        . '<textarea class="min-h-[44px] ' . e($input) . '" name="lead_text" rows="3">' . e($values('lead_text')) . '</textarea>'
+        . '<textarea class="min-h-[44px] ' . e($input) . '" name="lead_text" rows="3" data-text-editor="html">' . e($values('lead_text')) . '</textarea>'
         . '<span class="mt-1.5 block text-ink/70">Абзацы разделяются пустой строкой.</span></label>'
         . $layoutBlock
         . $widthBlock($section)

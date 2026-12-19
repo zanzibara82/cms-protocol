@@ -45,9 +45,13 @@ final class TemplateTest extends TestCase
         self::assertSame('обычный <strong>важный</strong> текст', richText('обычный **важный** текст'));
     }
 
-    public function testВыделениеЭкранируетРазметкуВокруг(): void
+    public function testБезопасныеСтрочныеТегиСохраняютсяВместеСоЗвёздочками(): void
     {
-        self::assertSame('&lt;b&gt;и <strong>жирное</strong>&lt;/b&gt;', richText('<b>и **жирное**</b>'));
+        self::assertSame('<b>и <strong>жирное</strong></b>', richText('<b>и **жирное**</b>'));
+        self::assertSame(
+            '&lt;script&gt;x&lt;/script&gt; и &lt;b onclick=&quot;x&quot;&gt; <strong>жирное</strong>',
+            richText('<script>x</script> и <b onclick="x"> **жирное**')
+        );
     }
 
     public function testНезакрытыеЗвёздочкиОстаютсяТекстом(): void

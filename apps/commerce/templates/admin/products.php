@@ -94,12 +94,12 @@ foreach ((array) $listing['rows'] as $row) {
     $rows .= '<tr>'
         . '<td class="border-b border-ink/10 px-2 py-3 font-medium">' . e((string) $row['title'])
         . '<br><span class="text-xs text-ink/70">' . e((string) $row['sku']) . '</span></td>'
-        . '<td class="border-b border-ink/10 px-2 py-3">'
+        . '<td class="border-b border-ink/10 px-2 py-3 whitespace-nowrap">'
         . ($published ? 'в продаже' : 'черновик') . '</td>'
-        . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums">'
+        . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums whitespace-nowrap">'
         . e(commerceFormatMoney(commerceCents((float) ($row['price_promo'] !== null ? $row['price_promo'] : $row['price_retail'])), (string) $row['currency']))
         . '</td>'
-        . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums">' . e((string) $row['stock']) . '</td>'
+        . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums whitespace-nowrap">' . e((string) $row['stock']) . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3">'
         . '<a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-accent" href="'
         . e('/commerce/admin/products/' . rawurlencode((string) $row['id'])) . '">Правка</a></td>'
@@ -124,7 +124,7 @@ if ((int) $listing['pages'] > 1) {
 
 $empty = $rows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Товаров по фильтру нет.</p>'
-    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full min-w-[720px] text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Товар</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Состояние</th>'

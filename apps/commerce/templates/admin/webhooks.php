@@ -107,14 +107,14 @@ foreach ($webhooks as $row) {
 
 $table = $rows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Приёмников пока нет — метод «создание заказа и смена статуса» ни о чём не сообщит.</p>'
-    : '<table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full min-w-[640px] text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Адрес</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Состояние</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Последняя доставка</th>'
         . '<th class="px-2 py-2"></th>'
         . '</tr></thead>'
-        . '<tbody>' . $rows . '</tbody></table>';
+        . '<tbody>' . $rows . '</tbody></table></div>';
 
 $content = $nav
     . '<header class="space-y-2">'

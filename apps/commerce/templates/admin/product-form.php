@@ -83,18 +83,7 @@ $fieldError = static function (string $field) use ($errors): string {
 /** Абзацы тела: из базы при открытии, из отказа при правке. */
 $paragraphs = (array) ($formBody ?? []);
 if ($paragraphs === [] && $isEdit && $product !== null) {
-    $decoded = json_decode((string) ($product['body'] ?? ''), true);
-    if (is_array($decoded)) {
-        foreach ($decoded as $row) {
-            if (!is_array($row)) {
-                continue;
-            }
-            $paragraphs[] = [
-                'title' => (string) ($row['title'] ?? ''),
-                'text' => (string) ($row['text'] ?? ''),
-            ];
-        }
-    }
+    $paragraphs = commerceProductBody($product['body'] ?? null);
 }
 $paragraphs = array_slice($paragraphs, 0, 64);
 
@@ -104,15 +93,20 @@ $paragraphs = array_slice($paragraphs, 0, 64);
  *
  * @param string $max
  */
-$textField = static function (string $id, string $label, string $name, string $max) use ($value, $errors): string {
+$textField = static function (string $id, string $label, string $name, string $max, bool $multiline = false) use ($value, $errors): string {
     $message = (string) ($errors[$id] ?? '');
+    $border = $message !== '' ? ' border-red-400' : ' border-ink/20';
+    $maxAttr = $max !== '' ? ' maxlength="' . e($max) . '"' : '';
+
+    $control = $multiline
+        ? '<textarea class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $border . ' px-3 py-2" id="' . e($id) . '"'
+            . ' name="' . e($name) . '" rows="3"' . $maxAttr . '>' . e($value($id)) . '</textarea>'
+        : '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . $border . ' px-3 py-2" id="' . e($id) . '"'
+            . ' name="' . e($name) . '"' . $maxAttr . ' value="' . e($value($id)) . '">';
 
     return '<label class="block" for="' . e($id) . '">'
         . '<span class="text-sm text-ink/70">' . e($label) . '</span>'
-        . '<input class="mt-1.5 w-full min-h-[44px] rounded-lg border' . ($message !== '' ? ' border-red-400' : ' border-ink/20')
-        . ' px-3 py-2" id="' . e($id) . '" name="' . e($name) . '"'
-        . ($max !== '' ? ' maxlength="' . e($max) . '"' : '')
-        . ' value="' . e($value($id)) . '">'
+        . $control
         . ($message === '' ? '' : '<span class="mt-1.5 block text-sm text-red-700">' . e($message) . '</span>')
         . '</label>';
 };
@@ -128,7 +122,7 @@ $formHead = '<form class="space-y-6 rounded-xl border border-ink/10 bg-white p-6
     . $textField('slug', 'Адрес страницы (пусто — соберётся из названия)', 'slug', (string) COMMERCE_SLUG_MAX)
     . $textField('brand', 'Бренд (необязательно)', 'brand', '120')
     . $textField('barcode', 'Штрихкод (необязательно)', 'barcode', '64')
-    . $textField('lead_text', 'Краткое описание (необязательно)', 'lead_text', (string) COMMERCE_LEAD_MAX)
+    . $textField('lead_text', 'Краткое описание (необязательно)', 'lead_text', (string) COMMERCE_LEAD_MAX, true)
     . '</div>';
 
 $formPrices = '<div class="grid gap-4 sm:grid-cols-3">';
@@ -174,26 +168,24 @@ $formPrices .= '</select>' . $fieldError('status') . '</label>';
 $formPrices .= '</div>';
 
 $fieldset = '<fieldset class="space-y-2 mt-6">'
-    . '<legend class="text-sm text-ink/70">Рубрики товара</legend>';
+    . '<legend class="text-sm text-ink/70">Рубрики товара</legend>'
+    . '<div class="flex flex-wrap gap-x-4">';
 foreach ($categories as $row) {
-    $fieldset .= '<label class="inline-flex min-h-[44px] items-center gap-2 text-sm">'
-        . '<input class="min-h-[44px] h-5 w-5 shrink-0 rounded border border-ink/20 bg-white" type="checkbox" name="categories[]" value="'
-        . e((string) $row['id']) . '"'
-        . (in_array((string) $row['id'], (array) $chosen, true) ? ' checked' : '') . '>'
-        . e((string) $row['title'])
-        . '</label>';
+    $fieldset .= adminCheckbox(
+        'categories[]',
+        (string) $row['title'],
+        (string) $row['id'],
+        in_array((string) $row['id'], (array) $chosen, true)
+    );
 }
 
-$fieldset .= '</fieldset>';
+$fieldset .= '</div></fieldset>';
 
 $indexBlock = '<fieldset class="space-y-2 mt-6">'
     . '<legend class="text-sm text-ink/70">Индексация</legend>'
-    . '<label class="inline-flex min-h-[44px] items-center gap-2 text-sm">'
-    . '<input class="min-h-[44px] h-5 w-5 shrink-0 rounded border border-ink/20 bg-white" type="checkbox" name="noindex"'
-    . ($value('noindex') === '1' ? ' checked' : '') . '>'
-    . 'Не индексировать в поисковиках'
-    . '</label>'
-    . '</fieldset>';
+    . '<div class="flex flex-wrap gap-x-4">'
+    . adminCheckbox('noindex', 'Не индексировать в поисковиках', '1', $value('noindex') === '1')
+    . '</div></fieldset>';
 
 // Характеристики рубрик: набор приходит из выбранных рубрик; значение CHOICE выбирается
 // из справочника рубрики, NUMBER печатается числом без единицы (единица — подпись).
@@ -252,16 +244,20 @@ $seoBlock = '<fieldset class="space-y-2 mt-6">'
     . '</div></fieldset>';
 
 $bodyBlock = '<fieldset class="space-y-3 mt-6">'
-    . '<legend class="text-sm text-ink/70">Описание (абзацы; **выделение** читается)</legend>';
+    . '<legend class="text-sm text-ink/70">Описание</legend>'
+    . '<p class="text-sm text-ink/70">Заголовок абзаца необязателен, пустые абзацы не сохраняются. '
+    . 'В тексте абзаца доступны выделение и курсив.</p>';
 
 $paragraphCount = max(3, count($paragraphs) + 1);
 for ($i = 0; $i < $paragraphCount; $i++) {
     $paragraph = $paragraphs[$i] ?? null;
     $bodyBlock .= '<div class="rounded-lg border border-ink/10 p-3">'
         . '<input class="mb-2 w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" name="body_title[]" maxlength="120"'
-        . ' value="' . e((string) ($paragraph['title'] ?? '')) . '" placeholder="Заголовок абзаца (необязательно)">'
+        . ' value="' . e((string) ($paragraph['title'] ?? '')) . '" placeholder="Заголовок абзаца"'
+        . ' aria-label="Заголовок абзаца (необязательно)">'
         . '<textarea class="w-full min-h-[44px] rounded-lg border border-ink/20 px-3 py-2" name="body_text[]" rows="3"'
-        . ' placeholder="Текст абзаца">' . e((string) ($paragraph['text'] ?? '')) . '</textarea>'
+        . ' data-text-editor="rich" placeholder="Текст абзаца" aria-label="Текст абзаца">'
+        . e((string) ($paragraph['text'] ?? '')) . '</textarea>'
         . '</div>';
 }
 
@@ -274,8 +270,9 @@ $bodyBlock .= '</fieldset>';
 
 $content = $nav
     . ($isEdit
-        ? '<a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 py-2 text-sm hover:bg-ink/5" href="'
-        . e($action . '/variants') . '">Варианты товара</a>'
+        ? '<header class="flex flex-wrap items-center justify-end gap-3">'
+            . '<a class="inline-flex min-h-[44px] items-center rounded-lg border border-ink/20 px-4 py-2 text-sm hover:bg-ink/5" href="'
+            . e($action . '/variants') . '">Варианты товара</a></header>'
         : '')
     . $formHead
     . $formPrices

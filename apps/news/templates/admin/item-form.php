@@ -43,9 +43,10 @@ $row = static function (array $field, array $values, array $errors) use ($INPUT)
     $alert = $error === '' ? '' : ' role="alert"';
     $max = isset($field['max']) ? ' maxlength="' . e((string) $field['max']) . '"' : '';
     $mono = ($field['mono'] ?? false) === true ? ' font-mono' : '';
+    $editor = isset($field['editor']) ? ' data-text-editor="' . e((string) $field['editor']) . '"' : '';
     $control = $field['type'] === 'textarea'
         ? '<textarea class="min-h-[44px] ' . e($INPUT . $mono) . '" id="f-' . e($name) . '" name="' . e($name) . '"'
-            . $max . $invalid . ' rows="' . e((string) ($field['rows'] ?? 4)) . '">' . e($value) . '</textarea>'
+            . $editor . $max . $invalid . ' rows="' . e((string) ($field['rows'] ?? 4)) . '">' . e($value) . '</textarea>'
         : '<input class="min-h-[44px] ' . e($INPUT . $mono) . '" id="f-' . e($name) . '" name="' . e($name) . '"'
             . ' type="' . e((string) $field['type']) . '" value="' . e($value) . '"' . $max . $invalid . '>';
 
@@ -109,9 +110,9 @@ $fields .= $row([
 ], $values, $errors);
 
 $fields .= $row([
-    'name' => 'body', 'label' => 'Текст', 'type' => 'textarea', 'rows' => 16, 'mono' => true,
-    'hint' => 'Абзац — блок строк до пустой строки; первая строка «## » задаёт его заголовок, выделение — **звёздочками**. '
-        . fieldLimit(NEWS_FIELDS, 'paragraphs') . ' абзацев хватает на лонгрид.',
+    'name' => 'body', 'label' => 'Текст', 'type' => 'textarea', 'rows' => 16, 'mono' => true, 'editor' => 'news',
+    'hint' => 'Заголовок абзаца — кнопкой H2, выделение — кнопками B/I. В исходном тексте абзацы разделяются пустой строкой, '
+        . 'заголовок задаётся «## », выделение — **звёздочками**. ' . fieldLimit(NEWS_FIELDS, 'paragraphs') . ' абзацев хватает на лонгрид.',
 ], $values, $errors);
 
 // Обложка — поле пути и поле файла в одной форме. Файл перетирает путь: имя и расширение решает

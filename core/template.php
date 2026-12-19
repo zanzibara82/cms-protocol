@@ -399,11 +399,10 @@ function richText(string $text): string
     $out = [];
 
     foreach (explode("\n", $normalized) as $line) {
-        $out[] = (string) preg_replace_callback(
-            '/\*\*(.+?)\*\*/u',
-            static fn (array $m): string => '<strong>' . $m[1] . '</strong>',
-            e($line)
-        );
+        // textHtml() раскодирует сущности и разрешает безопасные строчные теги; поверх него
+        // поддерживаем прежнее **выделение** из старых материалов.
+        $safe = textHtml($line);
+        $out[] = (string) preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', $safe);
     }
 
     return implode('<br>', $out);

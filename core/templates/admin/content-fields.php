@@ -96,8 +96,9 @@ foreach ($fields as $field) {
         $content .= '<label class="block text-sm"><span class="block font-medium">' . e($label) . $requiredMark . '</span>';
 
         if ($kind === CONTENT_FIELD_TEXTAREA || $kind === CONTENT_FIELD_RICHTEXT) {
+            $editorFormat = $kind === CONTENT_FIELD_RICHTEXT ? 'rich' : 'html';
             $content .= '<textarea class="min-h-[44px] ' . e($input) . '" rows="' . ($kind === CONTENT_FIELD_RICHTEXT ? '8' : '4') . '"'
-                . ' name="' . e($name) . '"' . $star . '>' . e($value) . '</textarea>';
+                . ' data-text-editor="' . $editorFormat . '" name="' . e($name) . '"' . $star . '>' . e($value) . '</textarea>';
         } elseif ($kind === CONTENT_FIELD_SELECT) {
             $content .= '<select class="min-h-[44px] ' . e($input) . '" name="' . e($name) . '"' . $star . '>';
             $choices = contentFieldChoices($field);
@@ -140,7 +141,7 @@ foreach ($fields as $field) {
     }
 
     if ($kind === CONTENT_FIELD_RICHTEXT) {
-        $content .= '<p class="mt-1.5 text-xs text-ink/70">Абзацы разделяйте пустой строкой, выделение — **звёздочками**.</p>';
+        $content .= '<p class="mt-1.5 text-xs text-ink/70">Абзацы разделяйте пустой строкой, выделение — кнопками B/I в редакторе или **звёздочками** в исходном тексте.</p>';
     }
 
     if ($error !== '') {

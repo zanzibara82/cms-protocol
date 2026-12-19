@@ -858,7 +858,7 @@ function coreAdminPageScreen(string $pageId): void
         render('admin/pages-home', $data, [
             'title' => 'Блоки главной — админка',
             'noindex' => true,
-            'head' => ADMIN_SECTIONS_HEAD . ADMIN_AI_HEAD,
+            'head' => ADMIN_SECTIONS_HEAD . ADMIN_AI_HEAD . ADMIN_TEXT_EDITOR_HEAD,
         ]);
 
         return;
@@ -875,7 +875,7 @@ function coreAdminPageScreen(string $pageId): void
     render('admin/pages-edit', $data, [
         'title' => 'Страницы — админка',
         'noindex' => true,
-        'head' => ADMIN_SECTIONS_HEAD . ADMIN_AI_HEAD,
+        'head' => ADMIN_SECTIONS_HEAD . ADMIN_AI_HEAD . ADMIN_TEXT_EDITOR_HEAD,
     ]);
 }
 
@@ -2218,7 +2218,7 @@ function coreAdminTemplates(array $params = []): void
         'category' => $category,
         'pages' => templateLibraryPageOptions(),
         'studioTemplates' => templateStudioAll(),
-    ], ['head' => ADMIN_STUDIO_HEAD, 'title' => 'Библиотека шаблонов — админка', 'noindex' => true]);
+    ], ['head' => ADMIN_STUDIO_HEAD . ADMIN_TEXT_EDITOR_HEAD, 'title' => 'Библиотека шаблонов — админка', 'noindex' => true]);
 }
 
 /**

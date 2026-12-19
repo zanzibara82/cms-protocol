@@ -115,12 +115,9 @@ $formHtml = '<form class="space-y-4 rounded-xl border border-ink/10 bg-white p-6
     . ' id="coupon_max_uses" name="max_uses" type="number" min="0" value="' . e($value('max_uses')) . '">'
     . $fieldError('max_uses')
     . '</label>'
-    . '<label class="mt-6 flex min-h-[44px] items-center gap-2" for="coupon_active">'
-    . '<input id="coupon_active" name="active" type="checkbox" value="1" class="min-h-[44px] h-5 w-5 shrink-0 rounded border border-ink/20 bg-white"'
-    . ($value('active') === '1' ? ' checked' : '')
-    . '> Купон активен (снят — покупатель получит «Купон снят с продаж»)</label>'
     . '</div>'
-    . '<div class="mt-1 flex flex-wrap gap-2">'
+    . adminCheckbox('active', 'Купон активен (снят — покупатель получит «Купон снят с продаж»)', '1', $value('active') === '1')
+    . '<div class="flex flex-wrap gap-2">'
     . '<button class="inline-flex min-h-[44px] items-center rounded-lg bg-ink px-5 py-2 text-sm font-medium text-cream hover:bg-ink/90" type="submit">'
     . e($isEdit ? 'Сохранить купон' : 'Добавить купон') . '</button>'
     . ($isEdit
@@ -174,7 +171,7 @@ foreach ($coupons as $row) {
 
 $table = $rows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Купонов пока нет.</p>'
-    : '<table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full min-w-[760px] text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Код</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Скидка</th>'
@@ -183,7 +180,7 @@ $table = $rows === ''
         . '<th class="px-2 py-2 text-left font-semibold">Визиты</th>'
         . '<th class="px-2 py-2"></th>'
         . '</tr></thead>'
-        . '<tbody>' . $rows . '</tbody></table>';
+        . '<tbody>' . $rows . '</tbody></table></div>';
 
 $content = $nav
     . '<header class="space-y-2">'

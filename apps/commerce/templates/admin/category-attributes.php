@@ -118,14 +118,14 @@ foreach ($attributes as $row) {
 
 $table = $rows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Характеристик пока нет — карточки товара печатаются без блока характеристик.</p>'
-    : '<table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full min-w-[600px] text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Характеристика</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Тип</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Справочник значений</th>'
         . '<th class="px-2 py-2"></th>'
         . '</tr></thead>'
-        . '<tbody>' . $rows . '</tbody></table>';
+        . '<tbody>' . $rows . '</tbody></table></div>';
 
 $content = $nav
     . '<header class="flex flex-wrap items-center justify-end gap-3">'

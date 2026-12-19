@@ -16,7 +16,7 @@ declare(strict_types=1);
  * @var list<array{slug: string, label: string, type: string, unit: ?string, value: string, value_num: ?float}> $specs
  * @var int $cartCount
  */
-$paragraphs = (array) $product['body'];
+$paragraphs = commerceProductBody($product['body'] ?? null);
 $breadcrumbs = [
     ['label' => 'Главная', 'href' => '/'],
     ['label' => 'Каталог', 'href' => '/shop'],
@@ -52,7 +52,7 @@ $breadcrumbs[] = ['label' => (string) $product['title'], 'href' => ''];
     <?php endif; ?>
 
     <?php if ((string) ($product['lead_text'] ?? '') !== ''): ?>
-        <p class="text-lg text-ink/70"><?= e((string) $product['lead_text']) ?></p>
+        <p class="whitespace-pre-line text-lg text-ink/70"><?= e((string) $product['lead_text']) ?></p>
     <?php endif; ?>
 
     <?php if ($variants === [] && $inStock): ?>

@@ -88,6 +88,7 @@ final class CommerceShopTest extends TestCase
         self::assertStringContainsString('"@type":"Product"', $page['body']);
         self::assertStringContainsString('"@type":"Offer"', $page['body']);
         self::assertStringContainsString('COFFEE-1', $page['body']);
+        self::assertStringContainsString('Аппарат для дома и офиса.', $page['body'], 'Описание товара из JSON-абзацев печатается на витрине');
     }
 
     public function testСкрытаяРубрикаОтвечает404(): void

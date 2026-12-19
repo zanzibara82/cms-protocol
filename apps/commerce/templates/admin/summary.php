@@ -48,15 +48,15 @@ foreach ((array) $lowStock as $row) {
         . '<td class="border-b border-ink/10 px-2 py-2">' . e((string) $row['title']) . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-2 tabular-nums">' . e((string) $row['stock']) . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-2"><a class="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-accent" href="'
-        . e('/commerce/admin/products/' . rawurlencode((string) $row['slug'] === '' ? (string) $row['slug'] : (string) $row['slug'])) . '">открыть</a></td>'
+        . e('/commerce/admin/products/' . rawurlencode((string) $row['id'])) . '">открыть</a></td>'
         . '</tr>';
 }
 
 $lowPanel = $lowRows === ''
     ? '<p class="text-sm text-ink/70">Товаров с малым остатком нет.</p>'
-    : '<table class="w-full text-sm"><thead>'
+    : '<div class="relative overflow-x-auto"><table class="w-full min-w-[480px] text-sm"><thead>'
         . '<tr><th class="px-2 py-2 text-left font-semibold">Товар</th><th class="px-2 py-2 text-left font-semibold">Остаток</th><th class="px-2 py-2"></th></tr>'
-        . '</thead><tbody>' . $lowRows . '</tbody></table>';
+        . '</thead><tbody>' . $lowRows . '</tbody></table></div>';
 
 $orderRows = '';
 foreach ((array) $recentOrders as $row) {
@@ -70,9 +70,9 @@ foreach ((array) $recentOrders as $row) {
 
 $recentPanel = $orderRows === ''
     ? '<p class="text-sm text-ink/70">Заказов пока нет.</p>'
-    : '<table class="w-full text-sm"><thead>'
+    : '<div class="relative overflow-x-auto"><table class="w-full min-w-[560px] text-sm"><thead>'
         . '<tr><th class="px-2 py-2 text-left font-semibold">Номер</th><th class="px-2 py-2 text-left font-semibold">Покупатель</th><th class="px-2 py-2 text-left font-semibold">Сумма</th><th class="px-2 py-2 text-left font-semibold">Статус</th></tr>'
-        . '</thead><tbody>' . $orderRows . '</tbody></table>';
+        . '</thead><tbody>' . $orderRows . '</tbody></table></div>';
 
 $analyticsRows = '';
 foreach ((array) $analytics['paid'] as $row) {

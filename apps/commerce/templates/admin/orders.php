@@ -58,16 +58,16 @@ $rowHtml = static function (array $row): string {
     }
 
     return '<tr>'
-        . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums">№' . e((string) $row['number']) . '</td>'
+        . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums whitespace-nowrap">№' . e((string) $row['number']) . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3">' . e((string) $row['customer_name'])
         . '<br><span class="text-xs text-ink/70">' . e((string) $row['customer_email']) . '</span></td>'
-        . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums">'
+        . '<td class="border-b border-ink/10 px-2 py-3 tabular-nums whitespace-nowrap">'
         . e(commerceFormatMoney(commerceCents((float) $row['total']), (string) $row['currency']))
         . '</td>'
-        . '<td class="border-b border-ink/10 px-2 py-3">'
+        . '<td class="border-b border-ink/10 px-2 py-3 whitespace-nowrap">'
         . e((string) (COMMERCE_ORDER_STATUS_LABELS[$status] ?? $status))
         . '</td>'
-        . '<td class="border-b border-ink/10 px-2 py-3">' . e((string) $row['created_at']) . '</td>'
+        . '<td class="border-b border-ink/10 px-2 py-3 whitespace-nowrap">' . e((string) $row['created_at']) . '</td>'
         . '<td class="border-b border-ink/10 px-2 py-3">' . $buttons . '</td>'
         . '</tr>';
 };
@@ -92,7 +92,7 @@ if ((int) $listing['pages'] > 1) {
 
 $empty = $rows === ''
     ? '<p class="rounded-lg border border-ink/10 bg-cream p-6 text-sm text-ink/70">Заказов по фильтру нет.</p>'
-    : '<div class="relative overflow-x-auto"><table class="w-full text-sm">'
+    : '<div class="relative overflow-x-auto"><table class="w-full min-w-[760px] text-sm">'
         . '<thead><tr>'
         . '<th class="px-2 py-2 text-left font-semibold">Номер</th>'
         . '<th class="px-2 py-2 text-left font-semibold">Покупатель</th>'
